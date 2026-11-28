@@ -14,6 +14,11 @@
       "name": "King tursu",
       "scenario": "STRIKE_ESKALATION",
       "priority": 5
+    },
+    {
+      "name": ":)GINA(:",
+      "scenario": "KEINE_TEILNAHME",
+      "priority": 4
     }
   ],
   "smart": [
@@ -245,6 +250,11 @@
     {
       "name": "pacemenn",
       "score": 21.67,
+      "status": "RISIKO"
+    },
+    {
+      "name": ":)GINA(:",
+      "score": 0.0,
       "status": "RISIKO"
     }
   ],
@@ -478,11 +488,28 @@
       "name": "pacemenn",
       "score": 21.67,
       "tip": "Mehr Teilnahme notwendig"
+    },
+    {
+      "name": ":)GINA(:",
+      "score": 0.0,
+      "tip": "Mehr Teilnahme notwendig"
     }
   ],
   "commander": {
     "generated_from": "_prefetch.json",
     "remove": [
+      {
+        "name": ":)GINA(:",
+        "player_tag": "#V9CJGLYR9",
+        "role": "member",
+        "score": 0.0,
+        "strikes": 0,
+        "donations": 28,
+        "participation_count": 0,
+        "trend": "",
+        "reason": "Score unter 40",
+        "recommended_action": "kick_review"
+      },
       {
         "name": "pacemenn",
         "player_tag": "#2R9YVUCU8",
