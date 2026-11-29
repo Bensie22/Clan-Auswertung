@@ -71,7 +71,7 @@
             "#GJVVGUYJC": "20260518T141110.000Z",
             "#UQVCVVVJL": "20261128T164524.000Z",
             "#22CVYQP8R": "20260509T062429.000Z",
-            "#89CJRRV8": "20261128T144821.000Z",
+            "#89CJRRV8": "20261129T013335.000Z",
             "#VL989Y20J": "20260516T051537.000Z",
             "#RULG988Y": "20260606T102155.000Z",
             "#99909G00": "20260512T084926.000Z",
@@ -5997,7 +5997,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/NpCrXDEDBBJgNv9QrBAcJmmMFbS7pe3KCY8xJ5VB18A.png"
                 }
             ],
-            "wins": 11,
+            "wins": 10,
             "losses": 4,
             "players": [
                 "Bensie"
@@ -6089,12 +6089,6 @@
                     "result": "win",
                     "player": "Bensie",
                     "tag": "2QRVR9L8"
-                },
-                {
-                    "time": "20261030T013415.000Z",
-                    "result": "win",
-                    "player": "Bensie",
-                    "tag": "2QRVR9L8"
                 }
             ]
         },
@@ -6141,7 +6135,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
                 }
             ],
-            "wins": 8,
+            "wins": 7,
             "losses": 2,
             "players": [
                 "Bensie"
@@ -6203,12 +6197,6 @@
                     "result": "win",
                     "player": "Bensie",
                     "tag": "2QRVR9L8"
-                },
-                {
-                    "time": "20261030T013206.000Z",
-                    "result": "win",
-                    "player": "Bensie",
-                    "tag": "2QRVR9L8"
                 }
             ]
         },
@@ -6256,7 +6244,7 @@
                 }
             ],
             "wins": 5,
-            "losses": 8,
+            "losses": 9,
             "players": [
                 "SankKiI9"
             ],
@@ -6264,6 +6252,12 @@
                 "89CJRRV8"
             ],
             "recent_matches": [
+                {
+                    "time": "20261129T013335.000Z",
+                    "result": "loss",
+                    "player": "SankKiI9",
+                    "tag": "89CJRRV8"
+                },
                 {
                     "time": "20261128T063524.000Z",
                     "result": "win",
@@ -690821,6 +690815,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000010-26000030-26000032-26000062-26000099-27000000-28000011-28000012": {
+            "cards": [
+                {
+                    "id": 26000030,
+                    "name": "Ice Spirit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lv1budiafU9XmSdrDkk0NYyqASAFYyZ06CPysXKZXlA.png"
+                },
+                {
+                    "id": 26000099,
+                    "name": "Goblinstein",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/mQ20B49dXdk7Nv0lMdLw175M3YvkSpN6KNnho8UKBd8.png"
+                },
+                {
+                    "id": 27000000,
+                    "name": "Cannon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/nZK1y-beLxO5vnlyUhK6-2zH2NzXJwqykcosqQ1cmZ8.png"
+                },
+                {
+                    "id": 26000062,
+                    "name": "Magic Archer",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Avli3W7BxU9HQ2SoLiXnBgGx25FoNXUSFm7OcAk68ek.png"
+                },
+                {
+                    "id": 26000032,
+                    "name": "Miner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Y4yWvdwBCg2FpAZgs8T09Gy34WOwpLZW-ttL52Ae8NE.png"
+                },
+                {
+                    "id": 28000011,
+                    "name": "The Log",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/_iDwuDLexHPFZ_x4_a0eP-rxCS6vwWgTs6DLauwwoaY.png"
+                },
+                {
+                    "id": 28000012,
+                    "name": "Tornado",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/QJB-QK1QJHdw4hjpAwVSyZBozc2ZWAR9pQ-SMUyKaT0.png"
+                },
+                {
+                    "id": 26000010,
+                    "name": "Skeletons",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/oO7iKMU5m0cdxhYPZA3nWQiAUh2yoGgdThLWB1rVSec.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
