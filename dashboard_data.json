@@ -16,6 +16,11 @@
       "priority": 5
     },
     {
+      "name": "KKS-217",
+      "scenario": "KEINE_TEILNAHME",
+      "priority": 4
+    },
+    {
       "name": ":)GINA(:",
       "scenario": "STRIKE",
       "priority": 4
@@ -281,6 +286,11 @@
       "name": "pacemenn",
       "score": 25.2,
       "status": "RISIKO"
+    },
+    {
+      "name": "KKS-217",
+      "score": 0.0,
+      "status": "RISIKO"
     }
   ],
   "coaching": [
@@ -518,11 +528,28 @@
       "name": "pacemenn",
       "score": 25.2,
       "tip": "Mehr Teilnahme notwendig"
+    },
+    {
+      "name": "KKS-217",
+      "score": 0.0,
+      "tip": "Mehr Teilnahme notwendig"
     }
   ],
   "commander": {
     "generated_from": "_prefetch.json",
     "remove": [
+      {
+        "name": "KKS-217",
+        "player_tag": "#Q0YJ2GPYY",
+        "role": "member",
+        "score": 0.0,
+        "strikes": 0,
+        "donations": 0,
+        "participation_count": 0,
+        "trend": "",
+        "reason": "Score unter 40",
+        "recommended_action": "kick_review"
+      },
       {
         "name": "pacemenn",
         "player_tag": "#2R9YVUCU8",
