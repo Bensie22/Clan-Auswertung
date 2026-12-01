@@ -19,9 +19,9 @@
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261201T171818.092Z",
             "#QVQGCV8Y9": "20261201T171444.500Z",
-            "#Q8L0RJ8Y8": "20261201T171749.128Z",
+            "#Q8L0RJ8Y8": "20261201T172757.802Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
-            "#2CPRGY8G": "20261201T145243.916Z",
+            "#2CPRGY8G": "20261201T172756.674Z",
             "#LLQQJCLC": "20261130T172020.000Z",
             "#2VJR80RL": "20261130T013804.000Z",
             "#R0LGYVLP": "20260320T165616.000Z",
@@ -37,7 +37,7 @@
             "#8QYYL8LCQ": "20261201T014633.000Z",
             "#8P0J8P0L": "20261130T193559.000Z",
             "#Y882QLJQJ": "",
-            "#CUJ9PJ2UV": "20261130T211506.000Z",
+            "#CUJ9PJ2UV": "20261201T173107.275Z",
             "#2P0U2RLGY": "20261129T203242.000Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20261129T213516.000Z",
@@ -147,7 +147,7 @@
             "#CUQ2RUYQL": "20261130T160115.000Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261129T184427.000Z",
-            "#Q0YJ2GPYY": "20261201T171800.500Z"
+            "#Q0YJ2GPYY": "20261201T172137.599Z"
         }
     },
     "decks": {
@@ -11713,7 +11713,7 @@
                 }
             ],
             "wins": 1,
-            "losses": 0,
+            "losses": 1,
             "players": [
                 "KKS-217"
             ],
@@ -11721,6 +11721,12 @@
                 "Q0YJ2GPYY"
             ],
             "recent_matches": [
+                {
+                    "time": "20261201T172137.599Z",
+                    "result": "loss",
+                    "player": "KKS-217",
+                    "tag": "Q0YJ2GPYY"
+                },
                 {
                     "time": "20261129T214918.000Z",
                     "result": "win",
@@ -696940,6 +696946,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000012-26000045-26000046-26000049-26000055-26000067-27000010-28000009": {
+            "cards": [
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 26000045,
+                    "name": "Executioner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/9XL5BP2mqzV8kza6KF8rOxrpCZTyuGLp2l413DTjEoM.png"
+                },
+                {
+                    "id": 27000010,
+                    "name": "Furnace",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/iqbDiG7yYRIzvCPXdt9zPb3IvMt7F7Gi4wIPnh2x4aI.png"
+                },
+                {
+                    "id": 26000046,
+                    "name": "Bandit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/QWDdXMKJNpv0go-HYaWQWP6p8uIOHjqn-zX7G0p3DyM.png"
+                },
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000012,
+                    "name": "Skeleton Army",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fAOToOi1pRy7svN2xQS6mDkhQw2pj9m_17FauaNqyl4.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 26000067,
+                    "name": "Elixir Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/puhMsZjCIqy21HW3hYxjrk_xt8NIPyFqjRy-BeLKZwo.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
