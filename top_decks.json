@@ -10,7 +10,7 @@
             "#P0JYR9YUY": "20261130T103816.000Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261203T123413.434Z",
-            "#G02LC9C8": "20261203T125024.292Z",
+            "#G02LC9C8": "20261203T125802.312Z",
             "#2U8288CVY": "20261203T100129.338Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
             "#Y8PVULPU0": "20260410T091410.000Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261202T125539.214Z",
             "#2PUQYJC02": "20261203T100609.888Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261203T124655.193Z",
+            "#2V800VCQ0": "20261203T125529.892Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261203T071247.316Z",
             "#2U09UULRR": "20261202T053911.835Z",
@@ -142,7 +142,7 @@
             "#LYRGV2QGQ": "20261030T212035.000Z",
             "#UCY0RPGV2": "20261026T135508.000Z",
             "#80UYP82PG": "20261026T233457.000Z",
-            "#2R9YVUCU8": "20261203T124833.915Z",
+            "#2R9YVUCU8": "20261203T125225.734Z",
             "#2YPY28Y2": "20261202T200640.057Z",
             "#CUQ2RUYQL": "20261130T160115.000Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
@@ -3887,7 +3887,7 @@
                 }
             ],
             "wins": 19,
-            "losses": 10,
+            "losses": 9,
             "players": [
                 "OmniOni"
             ],
@@ -4060,12 +4060,6 @@
                 {
                     "time": "20261104T134925.000Z",
                     "result": "win",
-                    "player": "OmniOni",
-                    "tag": "UUPCULU9V"
-                },
-                {
-                    "time": "20261103T130037.000Z",
-                    "result": "loss",
                     "player": "OmniOni",
                     "tag": "UUPCULU9V"
                 }
@@ -6466,7 +6460,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/yHGpoEnmUWPGV_hBbhn-Kk-Bs838OjGzWzJJlQpQKQA.png"
                 }
             ],
-            "wins": 8,
+            "wins": 9,
             "losses": 7,
             "players": [
                 "Desteoyer"
@@ -6475,6 +6469,12 @@
                 "2V800VCQ0"
             ],
             "recent_matches": [
+                {
+                    "time": "20261203T125529.892Z",
+                    "result": "win",
+                    "player": "Desteoyer",
+                    "tag": "2V800VCQ0"
+                },
                 {
                     "time": "20261129T130201.000Z",
                     "result": "loss",
@@ -698552,6 +698552,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000001-26000003-26000025-26000035-26000042-26000048-26000069-27000010": {
+            "cards": [
+                {
+                    "id": 27000010,
+                    "name": "Furnace",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/iqbDiG7yYRIzvCPXdt9zPb3IvMt7F7Gi4wIPnh2x4aI.png"
+                },
+                {
+                    "id": 26000069,
+                    "name": "Skeleton King",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dCd69_wN9f8DxwuqOGtR4QgWhHIPIaTNxZ1e23RzAAc.png"
+                },
+                {
+                    "id": 26000001,
+                    "name": "Archers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W4Hmp8MTSdXANN8KdblbtHwtsbt0o749BbxNqmJYfA8.png"
+                },
+                {
+                    "id": 26000042,
+                    "name": "Electro Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/RsFaHgB3w6vXsTjXdPr3x8l_GbV9TbOUCvIx07prbrQ.png"
+                },
+                {
+                    "id": 26000025,
+                    "name": "Guards",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/1ArKfLJxYo6_NU_S9cAeIrfbXqWH0oULVJXedxBXQlU.png"
+                },
+                {
+                    "id": 26000035,
+                    "name": "Lumberjack",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/E6RWrnCuk13xMX5OE1EQtLEKTZQV6B78d00y8PlXt6Q.png"
+                },
+                {
+                    "id": 26000003,
+                    "name": "Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Axr4ox5_b7edmLsoHxBX3vmgijAIibuF6RImTbqLlXE.png"
+                },
+                {
+                    "id": 26000048,
+                    "name": "Night Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NpCrXDEDBBJgNv9QrBAcJmmMFbS7pe3KCY8xJ5VB18A.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
