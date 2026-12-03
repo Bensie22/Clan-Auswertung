@@ -21,6 +21,11 @@
       "priority": 4
     },
     {
+      "name": "tijiboy",
+      "scenario": "KEINE_TEILNAHME",
+      "priority": 4
+    },
+    {
       "name": ":)GINA(:",
       "scenario": "STRIKE",
       "priority": 4
@@ -266,6 +271,11 @@
       "name": "KKS-217",
       "score": 0.0,
       "status": "RISIKO"
+    },
+    {
+      "name": "tijiboy",
+      "score": 0.0,
+      "status": "RISIKO"
     }
   ],
   "coaching": [
@@ -508,6 +518,11 @@
       "name": "KKS-217",
       "score": 0.0,
       "tip": "Mehr Teilnahme notwendig"
+    },
+    {
+      "name": "tijiboy",
+      "score": 0.0,
+      "tip": "Mehr Teilnahme notwendig"
     }
   ],
   "commander": {
@@ -522,6 +537,18 @@
         "donations": 0,
         "participation_count": 0,
         "trend": "🔴",
+        "reason": "Score unter 40",
+        "recommended_action": "kick_review"
+      },
+      {
+        "name": "tijiboy",
+        "player_tag": "#QJVU8YVUC",
+        "role": "member",
+        "score": 0.0,
+        "strikes": 0,
+        "donations": 0,
+        "participation_count": 0,
+        "trend": "",
         "reason": "Score unter 40",
         "recommended_action": "kick_review"
       },
