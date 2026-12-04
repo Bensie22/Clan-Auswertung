@@ -6,7 +6,7 @@
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261204T121730.393Z",
             "#ULYJ2CQP": "20261204T124406.203Z",
-            "#UJ2P9UYUV": "20261204T125833.460Z",
+            "#UJ2P9UYUV": "20261204T130308.862Z",
             "#P0JYR9YUY": "20261130T103816.000Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261203T214246.947Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261202T125539.214Z",
             "#2PUQYJC02": "20261203T100609.888Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261204T125915.838Z",
+            "#2V800VCQ0": "20261204T130540.977Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261204T065353.356Z",
             "#2U09UULRR": "20261203T194340.535Z",
@@ -37,7 +37,7 @@
             "#8QYYL8LCQ": "20261204T020240.397Z",
             "#8P0J8P0L": "20261203T134147.007Z",
             "#Y882QLJQJ": "",
-            "#CUJ9PJ2UV": "20261202T192438.796Z",
+            "#CUJ9PJ2UV": "20261204T130339.693Z",
             "#2P0U2RLGY": "20261203T194621.764Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20261203T202731.092Z",
@@ -127,7 +127,7 @@
             "#Y8LJ8VRJL": "20260926T140816.000Z",
             "#JJVYUP8C": "20260919T184831.000Z",
             "#CCPC2Q9GU": "20260927T092950.000Z",
-            "#G8L2Q900": "20261204T130121.289Z",
+            "#G8L2Q900": "20261204T131029.350Z",
             "#88QGQUUY": "20261204T105418.293Z",
             "#UJCPPUJLJ": "20261118T072016.000Z",
             "#98QP8YG2G": "20261004T195105.000Z",
@@ -7250,7 +7250,7 @@
                 }
             ],
             "wins": 2,
-            "losses": 4,
+            "losses": 5,
             "players": [
                 "AaleDieter"
             ],
@@ -7258,6 +7258,12 @@
                 "CUJ9PJ2UV"
             ],
             "recent_matches": [
+                {
+                    "time": "20261204T130339.693Z",
+                    "result": "loss",
+                    "player": "AaleDieter",
+                    "tag": "CUJ9PJ2UV"
+                },
                 {
                     "time": "20261129T151612.000Z",
                     "result": "win",
@@ -702511,6 +702517,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000002-26000011-26000023-26000049-26000055-28000000-28000004-28000008": {
+            "cards": [
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 26000002,
+                    "name": "Goblins",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/X_DQUye_OaS3QN6VC9CPw05Fit7wvSm3XegXIXKP--0.png"
+                },
+                {
+                    "id": 26000011,
+                    "name": "Valkyrie",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0lIoYf3Y_plFTzo95zZL93JVxpfb3MMgFDDhgSDGU9A.png"
+                },
+                {
+                    "id": 28000004,
+                    "name": "Goblin Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/CoZdp5PpsTH858l212lAMeJxVJ0zxv9V-f5xC8Bvj5g.png"
+                },
+                {
+                    "id": 28000008,
+                    "name": "Zap",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/7dxh2-yCBy1x44GrBaL29vjqnEEeJXHEAlsi5g6D1eY.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000023,
+                    "name": "Ice Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W3dkw0HTw9n1jB-zbknY2w3wHuyuLxSRIAV5fUT1SEY.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
