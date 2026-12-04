@@ -18,7 +18,7 @@
             "#PPR2QQC0U": "20261204T093514.987Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261204T103359.271Z",
-            "#QVQGCV8Y9": "20261204T155730.831Z",
+            "#QVQGCV8Y9": "20261204T160832.302Z",
             "#Q8L0RJ8Y8": "20261204T144915.269Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261204T154102.229Z",
@@ -143,7 +143,7 @@
             "#UCY0RPGV2": "20261026T135508.000Z",
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261203T145811.440Z",
-            "#2YPY28Y2": "20261204T151226.570Z",
+            "#2YPY28Y2": "20261204T160723.344Z",
             "#CUQ2RUYQL": "20261130T160115.000Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261203T142911.623Z",
@@ -9248,7 +9248,7 @@
                 }
             ],
             "wins": 4,
-            "losses": 5,
+            "losses": 4,
             "players": [
                 "chris"
             ],
@@ -9303,12 +9303,6 @@
                     "result": "win",
                     "player": "chris",
                     "tag": "YQ82VR9JQ"
-                },
-                {
-                    "time": "20261104T160534.000Z",
-                    "result": "loss",
-                    "player": "chris",
-                    "tag": "YQ82VR9JQ"
                 }
             ]
         },
@@ -9355,7 +9349,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/QZfHRpLRmutZbCr5fpLnTpIp89vLI6NrAwzGZ8tHEc4.png"
                 }
             ],
-            "wins": 4,
+            "wins": 3,
             "losses": 7,
             "players": [
                 "chris"
@@ -9421,12 +9415,6 @@
                 {
                     "time": "20261106T102511.000Z",
                     "result": "loss",
-                    "player": "chris",
-                    "tag": "YQ82VR9JQ"
-                },
-                {
-                    "time": "20261104T160208.000Z",
-                    "result": "win",
                     "player": "chris",
                     "tag": "YQ82VR9JQ"
                 }
@@ -702805,6 +702793,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000001-26000010-26000023-26000047-26000057-26000102-27000006-28000009": {
+            "cards": [
+                {
+                    "id": 26000001,
+                    "name": "Archers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W4Hmp8MTSdXANN8KdblbtHwtsbt0o749BbxNqmJYfA8.png"
+                },
+                {
+                    "id": 26000023,
+                    "name": "Ice Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W3dkw0HTw9n1jB-zbknY2w3wHuyuLxSRIAV5fUT1SEY.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 26000057,
+                    "name": "Flying Machine",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/hzKNE3QwFcrSrDDRuVW3QY_OnrDPijSiIp-PsWgFevE.png"
+                },
+                {
+                    "id": 26000047,
+                    "name": "Royal Recruits",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jcNyYGUiXXNz3kuz8NBkHNKNREQKraXlb_Ts7rhCIdM.png"
+                },
+                {
+                    "id": 26000102,
+                    "name": "Berserker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NA6W8S1JBYBlOPwD3dNvJLFvVDKq-UuBs_J3i3ewLFI.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 26000010,
+                    "name": "Skeletons",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/oO7iKMU5m0cdxhYPZA3nWQiAUh2yoGgdThLWB1rVSec.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
