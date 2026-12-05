@@ -21,6 +21,11 @@
       "priority": 4
     },
     {
+      "name": "Berkay",
+      "scenario": "KEINE_TEILNAHME",
+      "priority": 4
+    },
+    {
       "name": "tijiboy",
       "scenario": "KEINE_TEILNAHME",
       "priority": 4
@@ -273,6 +278,11 @@
       "status": "RISIKO"
     },
     {
+      "name": "Berkay",
+      "score": 0.0,
+      "status": "RISIKO"
+    },
+    {
       "name": "tijiboy",
       "score": 0.0,
       "status": "RISIKO"
@@ -520,6 +530,11 @@
       "tip": "Mehr Teilnahme notwendig"
     },
     {
+      "name": "Berkay",
+      "score": 0.0,
+      "tip": "Mehr Teilnahme notwendig"
+    },
+    {
       "name": "tijiboy",
       "score": 0.0,
       "tip": "Mehr Teilnahme notwendig"
@@ -537,6 +552,18 @@
         "donations": 0,
         "participation_count": 0,
         "trend": "🔴",
+        "reason": "Score unter 40",
+        "recommended_action": "kick_review"
+      },
+      {
+        "name": "Berkay",
+        "player_tag": "#G8L8UY82Y",
+        "role": "member",
+        "score": 0.0,
+        "strikes": 0,
+        "donations": 0,
+        "participation_count": 0,
+        "trend": "",
         "reason": "Score unter 40",
         "recommended_action": "kick_review"
       },
