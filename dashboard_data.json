@@ -21,6 +21,11 @@
       "priority": 4
     },
     {
+      "name": "Thessa",
+      "scenario": "KEINE_TEILNAHME",
+      "priority": 4
+    },
+    {
       "name": "tijiboy",
       "scenario": "KEINE_TEILNAHME",
       "priority": 4
@@ -273,6 +278,11 @@
       "status": "RISIKO"
     },
     {
+      "name": "Thessa",
+      "score": 0.0,
+      "status": "RISIKO"
+    },
+    {
       "name": "tijiboy",
       "score": 0.0,
       "status": "RISIKO"
@@ -520,6 +530,11 @@
       "tip": "Mehr Teilnahme notwendig"
     },
     {
+      "name": "Thessa",
+      "score": 0.0,
+      "tip": "Mehr Teilnahme notwendig"
+    },
+    {
       "name": "tijiboy",
       "score": 0.0,
       "tip": "Mehr Teilnahme notwendig"
@@ -537,6 +552,18 @@
         "donations": 0,
         "participation_count": 0,
         "trend": "🔴",
+        "reason": "Score unter 40",
+        "recommended_action": "kick_review"
+      },
+      {
+        "name": "Thessa",
+        "player_tag": "#VQU8JRCLG",
+        "role": "member",
+        "score": 0.0,
+        "strikes": 0,
+        "donations": 0,
+        "participation_count": 0,
+        "trend": "",
         "reason": "Score unter 40",
         "recommended_action": "kick_review"
       },
@@ -570,7 +597,7 @@
         "role": "member",
         "score": 26.67,
         "strikes": 0,
-        "donations": 46,
+        "donations": 62,
         "participation_count": 1,
         "trend": "🔴",
         "reason": "Score unter 40",
