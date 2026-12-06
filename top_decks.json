@@ -9,7 +9,7 @@
             "#UJ2P9UYUV": "20261205T101230.908Z",
             "#P0JYR9YUY": "20261206T132309.568Z",
             "#R22R8GYG": "20260512T134220.000Z",
-            "#YQ82VR9JQ": "20261206T145838.742Z",
+            "#YQ82VR9JQ": "20261206T150809.580Z",
             "#G02LC9C8": "20261206T120903.953Z",
             "#2U8288CVY": "20261206T111151.517Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
@@ -147,7 +147,7 @@
             "#CUQ2RUYQL": "20261206T135849.408Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261205T131047.102Z",
-            "#Q0YJ2GPYY": "20261206T134928.456Z",
+            "#Q0YJ2GPYY": "20261206T150641.417Z",
             "#QJVU8YVUC": "20261206T135742.951Z",
             "#G8L8UY82Y": "20261205T092030.735Z",
             "#VQU8JRCLG": "20261205T114441.852Z"
@@ -9316,7 +9316,7 @@
                 }
             ],
             "wins": 3,
-            "losses": 7,
+            "losses": 8,
             "players": [
                 "chris"
             ],
@@ -9324,6 +9324,12 @@
                 "YQ82VR9JQ"
             ],
             "recent_matches": [
+                {
+                    "time": "20261206T150809.580Z",
+                    "result": "loss",
+                    "player": "chris",
+                    "tag": "YQ82VR9JQ"
+                },
                 {
                     "time": "20261205T123343.634Z",
                     "result": "loss",
@@ -572027,8 +572033,8 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/_iDwuDLexHPFZ_x4_a0eP-rxCS6vwWgTs6DLauwwoaY.png"
                 }
             ],
-            "seen": 1,
-            "losses": 1
+            "seen": 2,
+            "losses": 2
         },
         "26000000-26000016-26000040-26000047-26000049-26000106-28000003-28000009": {
             "cards": [
@@ -712279,6 +712285,52 @@
                     "id": 26000026,
                     "name": "Princess",
                     "icon": "https://api-assets.clashroyale.com/cards/300/bAwMcqp9EKVIKH3ZLm_m0MqZFSG72zG-vKxpx8aKoVs.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000007-26000012-26000015-26000023-26000055-26000097-27000009-28000009": {
+            "cards": [
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 26000015,
+                    "name": "Baby Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cjC9n4AvEZJ3urkVh-rwBkJ-aRSsydIMqSAV48hAih0.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 26000023,
+                    "name": "Ice Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W3dkw0HTw9n1jB-zbknY2w3wHuyuLxSRIAV5fUT1SEY.png"
+                },
+                {
+                    "id": 26000097,
+                    "name": "Suspicious Bush",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/vqTzGAjseQv9F5rf4tsFWeocvg0dyPw1j_nB1cmDZfI.png"
+                },
+                {
+                    "id": 26000012,
+                    "name": "Skeleton Army",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fAOToOi1pRy7svN2xQS6mDkhQw2pj9m_17FauaNqyl4.png"
+                },
+                {
+                    "id": 27000009,
+                    "name": "Tombstone",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/LjSfSbwQfkZuRJY4pVxKspZ-a0iM5KAhU8w-a_N5Z7Y.png"
                 }
             ],
             "seen": 1,
