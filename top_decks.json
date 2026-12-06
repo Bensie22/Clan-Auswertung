@@ -9,7 +9,7 @@
             "#UJ2P9UYUV": "20261205T101230.908Z",
             "#P0JYR9YUY": "20261205T183422.650Z",
             "#R22R8GYG": "20260512T134220.000Z",
-            "#YQ82VR9JQ": "20261205T214654.318Z",
+            "#YQ82VR9JQ": "20261206T082833.248Z",
             "#G02LC9C8": "20261205T202025.557Z",
             "#2U8288CVY": "20261205T232932.163Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
@@ -19,7 +19,7 @@
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261206T010211.142Z",
             "#QVQGCV8Y9": "20261205T125019.441Z",
-            "#Q8L0RJ8Y8": "20261206T082018.988Z",
+            "#Q8L0RJ8Y8": "20261206T082325.052Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261205T234639.586Z",
             "#LLQQJCLC": "20261205T110230.122Z",
@@ -845,7 +845,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/BGLo3Grsp81c72EpxLLk-Sofk3VY56zahnUNOv3JcT0.png"
                 }
             ],
-            "wins": 14,
+            "wins": 15,
             "losses": 6,
             "players": [
                 "Erastus"
@@ -854,6 +854,12 @@
                 "Q8L0RJ8Y8"
             ],
             "recent_matches": [
+                {
+                    "time": "20261206T082325.052Z",
+                    "result": "win",
+                    "player": "Erastus",
+                    "tag": "Q8L0RJ8Y8"
+                },
                 {
                     "time": "20261203T174551.252Z",
                     "result": "win",
@@ -6709,7 +6715,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/yHGpoEnmUWPGV_hBbhn-Kk-Bs838OjGzWzJJlQpQKQA.png"
                 }
             ],
-            "wins": 9,
+            "wins": 8,
             "losses": 8,
             "players": [
                 "Desteoyer"
@@ -6811,12 +6817,6 @@
                 {
                     "time": "20261107T075333.000Z",
                     "result": "loss",
-                    "player": "Desteoyer",
-                    "tag": "2V800VCQ0"
-                },
-                {
-                    "time": "20261106T082204.000Z",
-                    "result": "win",
                     "player": "Desteoyer",
                     "tag": "2V800VCQ0"
                 }
@@ -710275,6 +710275,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000055-26000072-26000077-26000097-27000004-28000006-28000009-28000015": {
+            "cards": [
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 26000072,
+                    "name": "Archer Queen",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/p7OQmOAFTery7zCzlpDdm-LOD1kINTm42AwIHchZfWk.png"
+                },
+                {
+                    "id": 26000077,
+                    "name": "Monk",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/2onG4t4-CxqwFVZAn6zpWxFz3_mG2ksSj4Q7zldo1SM.png"
+                },
+                {
+                    "id": 28000006,
+                    "name": "Mirror",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/wC6Cm9rKLEOk72zTsukVwxewKIoO4ZcMJun54zCPWvA.png"
+                },
+                {
+                    "id": 26000097,
+                    "name": "Suspicious Bush",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/vqTzGAjseQv9F5rf4tsFWeocvg0dyPw1j_nB1cmDZfI.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 28000015,
+                    "name": "Barbarian Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Gb0G1yNy0i5cIGUHin8uoFWxqntNtRPhY_jeMXg7HnA.png"
+                },
+                {
+                    "id": 27000004,
+                    "name": "Bomb Tower",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/rirYRyHPc97emRjoH-c1O8uZCBzPVnToaGuNGusF3TQ.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
