@@ -40,7 +40,7 @@
             "#CUJ9PJ2UV": "20261205T140557.849Z",
             "#2P0U2RLGY": "20261205T194803.601Z",
             "#8P89UPQ0": "",
-            "#RLJPJL8C2": "20261205T130007.513Z",
+            "#RLJPJL8C2": "20261206T075942.917Z",
             "#RG02LG88": "20260405T075546.000Z",
             "#29L2P9YJ": "20260331T230948.000Z",
             "#UUPCULU9V": "20261205T215333.123Z",
@@ -641,7 +641,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/cjC9n4AvEZJ3urkVh-rwBkJ-aRSsydIMqSAV48hAih0.png"
                 }
             ],
-            "wins": 4,
+            "wins": 3,
             "losses": 4,
             "players": [
                 "Chico"
@@ -689,12 +689,6 @@
                 {
                     "time": "20261107T103115.000Z",
                     "result": "loss",
-                    "player": "Chico",
-                    "tag": "P0JYR9YUY"
-                },
-                {
-                    "time": "20261106T075703.000Z",
-                    "result": "win",
                     "player": "Chico",
                     "tag": "P0JYR9YUY"
                 }
@@ -8032,7 +8026,7 @@
                 }
             ],
             "wins": 3,
-            "losses": 5,
+            "losses": 6,
             "players": [
                 "kl.kranker Affe"
             ],
@@ -8040,6 +8034,12 @@
                 "RLJPJL8C2"
             ],
             "recent_matches": [
+                {
+                    "time": "20261206T075942.917Z",
+                    "result": "loss",
+                    "player": "kl.kranker Affe",
+                    "tag": "RLJPJL8C2"
+                },
                 {
                     "time": "20261129T131027.000Z",
                     "result": "win",
@@ -710131,6 +710131,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000005-26000007-26000011-26000012-26000085-27000010-28000018-28000023": {
+            "cards": [
+                {
+                    "id": 26000085,
+                    "name": "Electro Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/_uChZkNHAMq6tPb3v6A49xinOe3CnhjstOhG6OZbPYc.png"
+                },
+                {
+                    "id": 26000012,
+                    "name": "Skeleton Army",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fAOToOi1pRy7svN2xQS6mDkhQw2pj9m_17FauaNqyl4.png"
+                },
+                {
+                    "id": 26000011,
+                    "name": "Valkyrie",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0lIoYf3Y_plFTzo95zZL93JVxpfb3MMgFDDhgSDGU9A.png"
+                },
+                {
+                    "id": 27000010,
+                    "name": "Furnace",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/iqbDiG7yYRIzvCPXdt9zPb3IvMt7F7Gi4wIPnh2x4aI.png"
+                },
+                {
+                    "id": 28000018,
+                    "name": "Royal Delivery",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/LPg7AGjGI3_xmi7gLLgGC50yKM1jJ2teWkZfoHJcIZo.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000005,
+                    "name": "Minions",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/yHGpoEnmUWPGV_hBbhn-Kk-Bs838OjGzWzJJlQpQKQA.png"
+                },
+                {
+                    "id": 28000023,
+                    "name": "Void",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BykyeWDqzn4PlHSszu3NbrXT1mHxW2EA8vHbQGR5LDE.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
