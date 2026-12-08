@@ -9,7 +9,7 @@
             "#UJ2P9UYUV": "20261207T111715.643Z",
             "#P0JYR9YUY": "20261208T090730.158Z",
             "#R22R8GYG": "20260512T134220.000Z",
-            "#YQ82VR9JQ": "20261208T145128.115Z",
+            "#YQ82VR9JQ": "20261208T174418.323Z",
             "#G02LC9C8": "20261208T060016.684Z",
             "#2U8288CVY": "20261206T175126.049Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
@@ -19,9 +19,9 @@
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261208T173958.711Z",
             "#QVQGCV8Y9": "20261208T172724.428Z",
-            "#Q8L0RJ8Y8": "20261206T140632.996Z",
+            "#Q8L0RJ8Y8": "20261208T174902.245Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
-            "#2CPRGY8G": "20261208T172117.347Z",
+            "#2CPRGY8G": "20261208T174831.394Z",
             "#LLQQJCLC": "20261208T080126.584Z",
             "#2VJR80RL": "20261206T125004.538Z",
             "#R0LGYVLP": "20260320T165616.000Z",
@@ -81,10 +81,10 @@
             "#YPURGGJQ": "20260528T170655.000Z",
             "#YUQVVVLQ": "20261208T172215.559Z",
             "#JVRRPYQ9Q": "20260520T044915.000Z",
-            "#VP82QGC8Y": "20261208T174026.686Z",
+            "#VP82QGC8Y": "20261208T174954.352Z",
             "#GLGY98U08": "20260712T133249.000Z",
             "#GRGCY0R8": "20261207T190440.130Z",
-            "#P2YQ2QQUV": "20261208T173809.851Z",
+            "#P2YQ2QQUV": "20261208T175049.742Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
             "#JQ08UR882": "20260619T100820.000Z",
@@ -713,7 +713,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/Axr4ox5_b7edmLsoHxBX3vmgijAIibuF6RImTbqLlXE.png"
                 }
             ],
-            "wins": 7,
+            "wins": 6,
             "losses": 2,
             "players": [
                 "Swordfish"
@@ -766,12 +766,6 @@
                 },
                 {
                     "time": "20261112T120938.000Z",
-                    "result": "win",
-                    "player": "Swordfish",
-                    "tag": "2CPRGY8G"
-                },
-                {
-                    "time": "20261108T174231.000Z",
                     "result": "win",
                     "player": "Swordfish",
                     "tag": "2CPRGY8G"
@@ -5856,7 +5850,7 @@
                 }
             ],
             "wins": 10,
-            "losses": 8,
+            "losses": 9,
             "players": [
                 "Erastus"
             ],
@@ -5864,6 +5858,12 @@
                 "Q8L0RJ8Y8"
             ],
             "recent_matches": [
+                {
+                    "time": "20261208T174902.245Z",
+                    "result": "loss",
+                    "player": "Erastus",
+                    "tag": "Q8L0RJ8Y8"
+                },
                 {
                     "time": "20261205T084240.128Z",
                     "result": "loss",
@@ -715115,6 +715115,52 @@
                     "id": 26000041,
                     "name": "Goblin Gang",
                     "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000006-26000014-26000035-26000040-26000041-26000074-28000000-28000017": {
+            "cards": [
+                {
+                    "id": 26000035,
+                    "name": "Lumberjack",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/E6RWrnCuk13xMX5OE1EQtLEKTZQV6B78d00y8PlXt6Q.png"
+                },
+                {
+                    "id": 26000074,
+                    "name": "Golden Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/WJd207D0O1sN-l1FTb8P9KhYL2oF5jY26vRUfTUW3FQ.png"
+                },
+                {
+                    "id": 28000017,
+                    "name": "Giant Snowball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/7MaJLa6hK9WN2_VIshuh5DIDfGwm0wEv98gXtAxLDPs.png"
+                },
+                {
+                    "id": 26000014,
+                    "name": "Musketeer",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Tex1C48UTq9FKtAX-3tzG0FJmc9jzncUZG3bb5Vf-Ds.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 26000040,
+                    "name": "Dart Goblin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                },
+                {
+                    "id": 26000006,
+                    "name": "Balloon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/qBipxLo-3hhCnPrApp2Nn3b2NgrSrvwzWytvREev0CY.png"
                 }
             ],
             "seen": 1,
