@@ -40,7 +40,7 @@
             "#CUJ9PJ2UV": "20261209T190651.894Z",
             "#2P0U2RLGY": "20261207T112747.156Z",
             "#8P89UPQ0": "",
-            "#RLJPJL8C2": "20261209T162010.764Z",
+            "#RLJPJL8C2": "20261209T202654.789Z",
             "#RG02LG88": "20260405T075546.000Z",
             "#29L2P9YJ": "20260331T230948.000Z",
             "#UUPCULU9V": "20261209T180745.718Z",
@@ -84,7 +84,7 @@
             "#VP82QGC8Y": "20261208T212607.742Z",
             "#GLGY98U08": "20260712T133249.000Z",
             "#GRGCY0R8": "20261207T190440.130Z",
-            "#P2YQ2QQUV": "20261209T195758.578Z",
+            "#P2YQ2QQUV": "20261209T202723.748Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
             "#JQ08UR882": "20260619T100820.000Z",
@@ -144,10 +144,10 @@
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261208T123145.123Z",
             "#2YPY28Y2": "20261209T194354.466Z",
-            "#CUQ2RUYQL": "20261209T201603.397Z",
+            "#CUQ2RUYQL": "20261209T203034.377Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261207T094550.724Z",
-            "#Q0YJ2GPYY": "20261209T201948.096Z",
+            "#Q0YJ2GPYY": "20261209T202234.879Z",
             "#QJVU8YVUC": "20261209T142631.390Z",
             "#G8L8UY82Y": "20261205T092030.735Z",
             "#VQU8JRCLG": "20261205T114441.852Z"
@@ -10766,7 +10766,7 @@
                 }
             ],
             "wins": 4,
-            "losses": 2,
+            "losses": 3,
             "players": [
                 "KKS-217"
             ],
@@ -10774,6 +10774,12 @@
                 "Q0YJ2GPYY"
             ],
             "recent_matches": [
+                {
+                    "time": "20261209T202234.879Z",
+                    "result": "loss",
+                    "player": "KKS-217",
+                    "tag": "Q0YJ2GPYY"
+                },
                 {
                     "time": "20261206T134411.458Z",
                     "result": "win",
@@ -716207,6 +716213,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000020-26000034-26000036-26000050-26000052-26000061-26000083-28000001": {
+            "cards": [
+                {
+                    "id": 26000036,
+                    "name": "Battle Ram",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dyc50V2cplKi4H7pq1B3I36pl_sEH5DQrNHboS_dbbM.png"
+                },
+                {
+                    "id": 26000034,
+                    "name": "Bowler",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/SU4qFXmbQXWjvASxVI6z9IJuTYolx4A0MKK90sTIE88.png"
+                },
+                {
+                    "id": 26000050,
+                    "name": "Royal Ghost",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/3En2cz0ISQAaMTHY3hj3rTveFN2kJYq-H4VxvdJNvCM.png"
+                },
+                {
+                    "id": 26000061,
+                    "name": "Fisherman",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/U2KZ3g0wyufcuA5P2Xrn3Z3lr1WiJmc5S0IWOZHgizQ.png"
+                },
+                {
+                    "id": 26000020,
+                    "name": "Giant Skeleton",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0p0gd0XaVRu1Hb1iSG1hTYbz2AN6aEiZnhaAib5O8Z8.png"
+                },
+                {
+                    "id": 26000083,
+                    "name": "Mother Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fO-Xah8XZkYKaSK9SCp3wnzwxtvIhun9NVY-zzte1Ng.png"
+                },
+                {
+                    "id": 26000052,
+                    "name": "Zappies",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/QZfHRpLRmutZbCr5fpLnTpIp89vLI6NrAwzGZ8tHEc4.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
