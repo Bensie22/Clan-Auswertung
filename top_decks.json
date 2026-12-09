@@ -17,8 +17,8 @@
             "#9CG2CRRJG": "20260510T191323.000Z",
             "#PPR2QQC0U": "20261208T223620.239Z",
             "#QULCQGGG": "20261129T130441.000Z",
-            "#JRGC9RRQG": "20261209T110324.342Z",
-            "#QVQGCV8Y9": "20261209T131354.367Z",
+            "#JRGC9RRQG": "20261209T155951.616Z",
+            "#QVQGCV8Y9": "20261209T155603.856Z",
             "#Q8L0RJ8Y8": "20261208T174902.245Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261209T152000.130Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261202T125539.214Z",
             "#2PUQYJC02": "20261209T133526.419Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261208T192027.491Z",
+            "#2V800VCQ0": "20261209T155338.009Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261207T220320.699Z",
             "#2U09UULRR": "20261209T054009.047Z",
@@ -43,7 +43,7 @@
             "#RLJPJL8C2": "20261209T151511.040Z",
             "#RG02LG88": "20260405T075546.000Z",
             "#29L2P9YJ": "20260331T230948.000Z",
-            "#UUPCULU9V": "20261209T140659.206Z",
+            "#UUPCULU9V": "20261209T155916.578Z",
             "#202VP2QL9P": "20260724T185949.000Z",
             "#LVUGLUCP9": "20261204T212257.895Z",
             "#20QGJVPG8Q": "20260712T214357.000Z",
@@ -144,7 +144,7 @@
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261208T123145.123Z",
             "#2YPY28Y2": "20261209T122230.348Z",
-            "#CUQ2RUYQL": "20261209T154619.864Z",
+            "#CUQ2RUYQL": "20261209T155956.276Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261207T094550.724Z",
             "#Q0YJ2GPYY": "20261208T210706.012Z",
@@ -1938,7 +1938,7 @@
                 }
             ],
             "wins": 12,
-            "losses": 15,
+            "losses": 16,
             "players": [
                 "Desteoyer"
             ],
@@ -1946,6 +1946,12 @@
                 "2V800VCQ0"
             ],
             "recent_matches": [
+                {
+                    "time": "20261209T155338.009Z",
+                    "result": "loss",
+                    "player": "Desteoyer",
+                    "tag": "2V800VCQ0"
+                },
                 {
                     "time": "20261208T182157.240Z",
                     "result": "loss",
@@ -715461,6 +715467,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000013-26000016-26000033-26000041-26000045-26000055-27000006-28000003": {
+            "cards": [
+                {
+                    "id": 26000045,
+                    "name": "Executioner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/9XL5BP2mqzV8kza6KF8rOxrpCZTyuGLp2l413DTjEoM.png"
+                },
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                },
+                {
+                    "id": 28000003,
+                    "name": "Rocket",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Ie07nQNK9CjhKOa4-arFAewi4EroqaA-86Xo7r5tx94.png"
+                },
+                {
+                    "id": 26000016,
+                    "name": "Prince",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/3JntJV62aY0G1Qh6LIs-ek-0ayeYFY3VItpG7cb9I60.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 26000033,
+                    "name": "Sparky",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/2GKMkBrArZXgQxf2ygFjDs4VvGYPbx8F6Lj_68iVhIM.png"
+                },
+                {
+                    "id": 26000013,
+                    "name": "Bomber",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
