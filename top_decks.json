@@ -2,7 +2,7 @@
     "_metadata": {
         "last_battles": {
             "#22Q920RLR": "20261210T064559.162Z",
-            "#L8PV090J": "20261210T181946.799Z",
+            "#L8PV090J": "20261210T182936.927Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261210T181433.462Z",
             "#ULYJ2CQP": "20261207T095010.932Z",
@@ -21,7 +21,7 @@
             "#QVQGCV8Y9": "20261210T174907.376Z",
             "#Q8L0RJ8Y8": "20261208T174902.245Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
-            "#2CPRGY8G": "20261210T171314.074Z",
+            "#2CPRGY8G": "20261210T183001.767Z",
             "#LLQQJCLC": "20261208T080126.584Z",
             "#2VJR80RL": "20261206T125004.538Z",
             "#R0LGYVLP": "20260320T165616.000Z",
@@ -83,7 +83,7 @@
             "#JVRRPYQ9Q": "20260520T044915.000Z",
             "#VP82QGC8Y": "20261209T213437.734Z",
             "#GLGY98U08": "20260712T133249.000Z",
-            "#GRGCY0R8": "20261210T050904.256Z",
+            "#GRGCY0R8": "20261210T182313.615Z",
             "#P2YQ2QQUV": "20261210T165344.222Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
@@ -197,7 +197,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/7dxh2-yCBy1x44GrBaL29vjqnEEeJXHEAlsi5g6D1eY.png"
                 }
             ],
-            "wins": 14,
+            "wins": 15,
             "losses": 2,
             "players": [
                 "HardcoreSoldier"
@@ -206,6 +206,12 @@
                 "GRGCY0R8"
             ],
             "recent_matches": [
+                {
+                    "time": "20261210T182313.615Z",
+                    "result": "win",
+                    "player": "HardcoreSoldier",
+                    "tag": "GRGCY0R8"
+                },
                 {
                     "time": "20261206T190123.379Z",
                     "result": "win",
@@ -718205,6 +718211,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000007-26000022-26000039-26000043-26000069-26000106-27000000-28000015": {
+            "cards": [
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000039,
+                    "name": "Mega Minion",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/-T_e4YLbuhPBKbYnBwQfXgynNpp5eOIN_0RracYwL9c.png"
+                },
+                {
+                    "id": 26000069,
+                    "name": "Skeleton King",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dCd69_wN9f8DxwuqOGtR4QgWhHIPIaTNxZ1e23RzAAc.png"
+                },
+                {
+                    "id": 26000022,
+                    "name": "Minion Horde",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Wyjq5l0IXHTkX9Rmpap6HaH08MvjbxFp1xBO9a47YSI.png"
+                },
+                {
+                    "id": 28000015,
+                    "name": "Barbarian Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Gb0G1yNy0i5cIGUHin8uoFWxqntNtRPhY_jeMXg7HnA.png"
+                },
+                {
+                    "id": 26000043,
+                    "name": "Elite Barbarians",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/C88C5JH_F3lLZj6K-tLcMo5DPjrFmvzIb1R2M6xCfTE.png"
+                },
+                {
+                    "id": 27000000,
+                    "name": "Cannon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/nZK1y-beLxO5vnlyUhK6-2zH2NzXJwqykcosqQ1cmZ8.png"
+                },
+                {
+                    "id": 26000106,
+                    "name": "Ronin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/X0dTFs7OGUavreDEzOtYd_YNZ8Zly6qgAE-dd-bNfWU.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
