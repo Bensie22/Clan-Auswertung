@@ -70,6 +70,9 @@ API_TOKEN = os.environ.get("SUPERCELL_API_TOKEN")
 # Fehlt es, wird der Bereich gar nicht erst erzeugt (nie im Klartext!).
 ADMIN_PASSPHRASE = os.environ.get("ADMIN_PASSPHRASE", "")
 CLAN_TAG = "%23Y9YQC8UG"
+# Derselbe Tag unkodiert. Stand bisher als Literal "#Y9YQC8UG" mitten in
+# der Warlog-Verarbeitung - zwei Schreibweisen derselben Konstante.
+CLAN_TAG_RAW = "#Y9YQC8UG"
 CLAN_NAME = "HAMBURG"
 CLAN_URL = "clan-hamburg.de"
 BASE_URL = "https://proxy.royaleapi.dev/v1"
@@ -496,6 +499,19 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
     races = log_resp.json().get("items", [])
     print(f"✅ {len(races)} Kriege gefunden. Verarbeite Spielerdaten...")
 
+    # Kriegsverlauf fuer die Website gleich hier erzeugen - die Daten liegen
+    # vor, ein zweiter Abruf ueber einen fremden Dienst ist unnoetig.
+    # Begruendung siehe baue_warlog_cache().
+    _warlog_cache = baue_warlog_cache(races)
+    _warlog_pfad = BASE_DIR / "warlog_cache.json"
+    try:
+        _warlog_pfad.write_text(
+            json.dumps(_warlog_cache, ensure_ascii=False, indent=2), encoding="utf-8")
+        _mit_daten = sum(1 for v in _warlog_cache.values() if v)
+        print(f"✅ Kriegsverlauf gebaut: {_mit_daten} Spieler mit Daten aus {len(races)} Kriegen.")
+    except OSError as e:
+        print(f"⚠️ warlog_cache.json nicht schreibbar, Kriegsverlauf bleibt wie er war. ({e})")
+
     players_data = {}
     race_ids = []
 
@@ -506,7 +522,7 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
 
         my_clan = None
         for standing in race.get("standings", []):
-            if standing.get("clan", {}).get("tag") == "#Y9YQC8UG":
+            if standing.get("clan", {}).get("tag") == CLAN_TAG_RAW:
                 my_clan = standing.get("clan", {})
                 break
 
@@ -1333,6 +1349,59 @@ def esc(text) -> str:
     return html.escape(str(text), quote=True)
 
 
+def baue_warlog_cache(races: list) -> dict:
+    """Kriegsverlauf je Spieler aus dem bereits geladenen riverracelog.
+
+    Vorher nahm dieser Verlauf einen Umweg: prefetch_warlog.py fragte die
+    Render-API 50-mal einzeln - ein Request pro Spieler - nach Daten, die jene
+    API selbst wieder von Supercell holte. Derselbe riverracelog liegt in
+    diesem Lauf aber schon vollstaendig vor (Schritt 2). Der Umweg war also
+    nicht nur 50 Requests fuer null Mehrwert, er war auch die einzige Stelle,
+    an der ein fremder Dienst den Kriegsverlauf lahmlegen konnte: Von Anfang
+    Oktober bis Mitte Dezember 2026 stand die Render-Instanz auf "suspended"
+    (HTTP 503), und die Seite zeigte zwei Monate lang fuer alle 50 Spieler
+    "Keine Kriegsdaten vorhanden". Dazu ueberschrieb das Skript den Cache auch
+    bei Totalausfall und verbrauchte sein Wochenfenster - am 05.10.2026 hat es
+    so 39 vorhandene Spielerverlaeufe geloescht.
+
+    Die Tabelle im Browser braucht genau fuenf Felder, siehe buildTable():
+    created_date (JJJJMMTT), fame, decks_used, boat_attacks, our_rank.
+    """
+    cache: dict = {}
+    for race in races:
+        standings = race.get("standings", [])
+        unser_platz = None
+        unser_clan = None
+        for i, standing in enumerate(standings):
+            if standing.get("clan", {}).get("tag") == CLAN_TAG_RAW:
+                unser_platz = i + 1
+                unser_clan = standing.get("clan", {})
+                break
+        if not unser_clan:
+            continue
+
+        # buildTable schneidet das Datum per slice(6,8)+slice(4,6)+slice(0,4),
+        # erwartet also JJJJMMTT - genau die ersten acht Zeichen von createdDate.
+        raw_date = str(race.get("createdDate", ""))[:8]
+
+        for teilnehmer in unser_clan.get("participants", []):
+            tag = teilnehmer.get("tag")
+            if not tag:
+                continue
+            cache.setdefault(tag, []).append({
+                "created_date": raw_date,
+                "fame": teilnehmer.get("fame", 0),
+                "decks_used": teilnehmer.get("decksUsed", 0),
+                "boat_attacks": teilnehmer.get("boatAttacks", 0),
+                "our_rank": unser_platz,
+            })
+
+    # Neueste zuerst: buildTable zeigt die ersten 12 Eintraege.
+    for tag in cache:
+        cache[tag].sort(key=lambda w: w["created_date"], reverse=True)
+    return cache
+
+
 def kriegswoche(jetzt=None) -> tuple:
     """(Jahr, Kalenderwoche) der laufenden Woche in Europe/Berlin.
 
@@ -1383,12 +1452,17 @@ def wochenlauf_faellig(strikes_data: dict, jetzt=None) -> tuple[bool, str]:
     if gleiche_woche(strikes_data.get("last_strike_week", 0), kriegswoche(jetzt)):
         return False, ""
 
-    # Das Fenster oeffnet montags 12:00 Europe/Berlin - nicht frueher. Das
-    # Flussrennen endet 10:00 UTC, und prefetch_warlog.py frischt den
-    # Warlog-Cache erst ab Montag 12:00 Berlin auf. Ein Lauf davor wuerde den
-    # gerade beendeten Krieg nicht sehen und auf veralteten Daten bewerten.
-    if jetzt.weekday() == 0 and jetzt.hour < 12:
-        return False, "Fenster öffnet montags 12:00"
+    # Das Fenster oeffnet montags 14:00 Europe/Berlin - also genau dann, wann
+    # auch der schedule-Auslöser feuert (0 12 * * 1 UTC = 14:00 Berlin im
+    # Sommer, 13:00 im Winter). Der Nachholer darf nie FRUEHER laufen als der
+    # Auslöser, den er ersetzt: Das Flussrennen endet 10:00 UTC, und Supercells
+    # riverracelog fuehrt den gerade beendeten Krieg nicht im selben Moment.
+    # 14:00 Berlin liegt in beiden Zeitzonen-Varianten mindestens zwei Stunden
+    # dahinter. (Frueher stand hier 12:00, weil prefetch_warlog.py den Cache ab
+    # 12:00 Berlin auffrischte - dieser Umweg ist entfallen, der Verlauf
+    # entsteht jetzt im Lauf selbst.)
+    if jetzt.weekday() == 0 and jetzt.hour < 14:
+        return False, "Fenster öffnet montags 14:00"
 
     return True, jetzt.strftime("%d.%m.%Y %H:%M")
 
@@ -2944,6 +3018,7 @@ def generate_html_report(
     opponent_decks: dict = None,
     player_war_decks: dict = None,
     current_war_participants: dict = None,
+    warlog_data: dict = None,
 ) -> Tuple[str, pd.DataFrame, str, dict, dict, dict]:
     player_stats = []
     urlauber_liste = []
@@ -4579,13 +4654,18 @@ def generate_html_report(
         f"{_stand.strftime('%H:%M')} {_stand.strftime('%Z')}"
     )
 
-    warlog_cache_path = Path(__file__).parent / "warlog_cache.json"
-    if warlog_cache_path.exists():
+    # Uebergebener Verlauf hat Vorrang - sonst waere der Kriegsverlauf nur mit
+    # der echten warlog_cache.json im Repo pruefbar, und genau deshalb hat zwei
+    # Monate lang kein Test gemerkt, dass sie fuer alle Spieler leer war.
+    warlog_cache_path = BASE_DIR / "warlog_cache.json"
+    if warlog_data is None and warlog_cache_path.exists():
         warlog_data = json.loads(warlog_cache_path.read_text(encoding="utf-8"))
         warlog_data.pop("_meta", None)
-    else:
+    elif warlog_data is None:
         warlog_data = {}
-        print("HINWEIS: warlog_cache.json fehlt – Kriegsverlauf wird im Bericht leer angezeigt, bitte prefetch_warlog.py ausführen.")
+        print("⚠️ warlog_cache.json fehlt – Kriegsverlauf bleibt leer. "
+              "Die Datei entsteht in Schritt 2 aus dem riverracelog; "
+              "wenn sie fehlt, ist der Abruf dort fehlgeschlagen.")
 
     html = render_html_template(
         clan_name=CLAN_NAME,

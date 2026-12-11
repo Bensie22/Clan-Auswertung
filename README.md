@@ -65,9 +65,14 @@ gestartet hat, entscheidet allein über `RUN_MODE`:
 | `workflow_dispatch` von Hand (Actions → Run workflow) | frei wählbar | zum Testen des Wochenlaufs, ohne bis Montag zu warten |
 
 Der Zeitpunkt des Wochenlaufs ist nicht beliebig: Das Flussrennen endet montags um 10:00 UTC,
-und `prefetch_warlog.py` frischt den Warlog-Cache erst ab Montag 12:00 Europe/Berlin auf. Ein
-früherer Lauf würde den gerade beendeten Krieg noch nicht sehen. `tests/test_seite.py` hält
-das fest.
+und Supercells `riverracelog` führt den gerade beendeten Krieg nicht im selben Moment. Ein
+früherer Lauf würde auf veralteten Daten bewerten. `tests/test_seite.py` hält das fest.
+
+Der `schedule`-Auslöser von GitHub ist dabei **nicht** verlässlich: zwischen 28.09. und
+08.12.2026 kam er 7 bis 13,5 Stunden zu spät und fiel an drei Montagen ganz aus. Deshalb holt
+`Master_Auswertung_GitHub.py` einen fehlenden Wochenlauf selbst nach, sobald das Fenster offen
+ist (montags ab 14:00 Europe/Berlin) und für die Kalenderwoche nichts gebucht wurde —
+siehe `wochenlauf_faellig()`. Ein verpasster Auslöser kostet damit zehn Minuten statt einer Woche.
 
 > **Historie:** Von April bis September 2026 gab es den `schedule`-Block nicht und `RUN_MODE`
 > stand fest auf `radar`. Dadurch lief der Wochenlauf fünf Monate lang überhaupt nicht – ohne
@@ -76,8 +81,7 @@ das fest.
 
 Der Job führt der Reihe nach aus:
 
-0. `prefetch_warlog.py` (Warlog-Cache, faktisch nur einmal pro Woche)
-1. `Master_Auswertung_GitHub.py` (Datenabruf + State-Mutation; im `weekly`-Lauf zusätzlich Maßnahmen + Bericht)
+1. `Master_Auswertung_GitHub.py` (Datenabruf + State-Mutation; baut `warlog_cache.json` für den Kriegsverlauf; im `weekly`-Lauf zusätzlich Maßnahmen + Bericht)
 2. `prefetch.py` → `_prefetch.json`
 3. `full_auto.py`, `smart_mode.py`, `coaching_mode.py`, `commander_mode.py`
 4. `merge_outputs.py` → `dashboard_data.json`

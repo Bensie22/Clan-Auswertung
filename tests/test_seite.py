@@ -16,12 +16,15 @@ Aufruf:  python -m pytest tests/ -q
 import base64
 import datetime
 import hashlib
+import ast
 import importlib.util
+import inspect
 import json
 import os
 import re
 import shutil
 import sys
+import textwrap
 
 import pytest
 
@@ -140,6 +143,16 @@ def seite():
             # Bilder ins Leere – dort stand der kaputte Inline-Stil noch, waehrend
             # der Clan-Deck-Pfad laengst korrigiert war.
             opponent_decks={"g1": {"cards": karten, "seen": 10, "losses": 9}},
+            # Der Kriegsverlauf gehoert in die Fixture. Ohne ihn las
+            # generate_html_report die echte warlog_cache.json - und als die von
+            # Oktober bis Dezember 2026 fuer alle 50 Spieler leer war, fiel es
+            # keinem Test auf.
+            warlog_data={"#AAA": [
+                {"created_date": "20261207", "fame": 2800, "decks_used": 16,
+                 "boat_attacks": 3, "our_rank": 1},
+                {"created_date": "20261130", "fame": 2100, "decks_used": 12,
+                 "boat_attacks": 0, "our_rank": 4},
+            ]},
             echte_neulinge=["Neuling"], rueckkehrer=[], warn_rueckkehrer=[],
             kicked_players={}, is_weekly_run=True,
             player_profiles={"#AAA": {"exp_level": 60, "best_trophies": 9000,
@@ -774,11 +787,10 @@ def test_zehn_minuten_lauf_bleibt_radar():
 def test_wochenlauf_startet_erst_nach_dem_warlog_refresh():
     """Montags, aber nicht zu frueh.
 
-    Zwei harte Grenzen liegen davor: Das Flussrennen endet um 10:00 UTC
-    (is_clan_war_period), und prefetch_warlog.py frischt den Warlog-Cache erst
-    ab Montag 12:00 Europe/Berlin auf (= 11:00 UTC in der Winterzeit). Ein Lauf
-    davor kennt den gerade beendeten Krieg noch nicht und wuerde auf veralteten
-    Daten bewerten – der Fehler waere still, die Zahlen einfach falsch.
+    Das Flussrennen endet um 10:00 UTC (is_clan_war_period), und Supercells
+    riverracelog fuehrt den gerade beendeten Krieg nicht im selben Moment. Ein
+    Lauf direkt danach wuerde auf veralteten Daten bewerten – der Fehler waere
+    still, die Zahlen einfach falsch. Deshalb 12:00 UTC.
     """
     treffer = re.findall(r"-\s*cron:\s*['\"]([^'\"]+)['\"]", _workflow_text())
     assert treffer, "kein cron-Eintrag gefunden"
@@ -894,30 +906,34 @@ def test_ausgefallener_wochenlauf_wird_nachgeholt():
     m = _mg()
     strikes = {"last_strike_week": [2026, 43]}  # Vorwoche gebucht, KW 44 nicht
 
-    # Montag 26.10.2026, 12:10 Berlin – Fenster offen, nichts gebucht.
-    mo = datetime.datetime(2026, 10, 26, 12, 10, tzinfo=ZoneInfo("Europe/Berlin"))
+    # Montag 26.10.2026, 14:10 Berlin – Fenster offen, nichts gebucht.
+    mo = datetime.datetime(2026, 10, 26, 14, 10, tzinfo=ZoneInfo("Europe/Berlin"))
     faellig, wann = m.wochenlauf_faellig(strikes, jetzt=mo)
     assert faellig, "ausgefallener Wochenlauf wird nicht nachgeholt"
     assert "26.10.2026" in wann
 
 
-def test_nachholen_wartet_auf_den_warlog_refresh():
-    """Vor Montag 12:00 Berlin ist der Warlog-Cache noch der alte.
+def test_nachholen_laeuft_nie_vor_dem_schedule():
+    """Der Nachholer darf nicht früher feuern als der Auslöser, den er ersetzt.
 
-    prefetch_warlog.py frischt erst ab Montag 12:00 Europe/Berlin auf. Ein
-    Lauf davor wuerde den gerade beendeten Krieg nicht sehen.
+    Das Flussrennen endet montags 10:00 UTC, und Supercells riverracelog führt
+    den gerade beendeten Krieg nicht im selben Moment. Der schedule steht auf
+    12:00 UTC = 14:00 Berlin (Sommer) bzw. 13:00 (Winter); das Nachhol-Fenster
+    liegt deshalb bei 14:00 Berlin und damit in beiden Varianten mindestens
+    zwei Stunden hinter dem Rennende.
     """
     m = _mg()
     strikes = {"last_strike_week": [2026, 43]}
 
-    frueh = datetime.datetime(2026, 10, 26, 9, 30, tzinfo=ZoneInfo("Europe/Berlin"))
-    faellig, grund = m.wochenlauf_faellig(strikes, jetzt=frueh)
-    assert not faellig, "Wochenlauf vor dem Warlog-Refresh nachgeholt"
-    assert "12:00" in grund
+    for stunde in (9, 12, 13):
+        frueh = datetime.datetime(2026, 10, 26, stunde, 30, tzinfo=ZoneInfo("Europe/Berlin"))
+        faellig, grund = m.wochenlauf_faellig(strikes, jetzt=frueh)
+        assert not faellig, f"um {stunde}:30 Berlin schon nachgeholt – zu früh"
+        assert "14:00" in grund
 
-    spaet = datetime.datetime(2026, 10, 26, 12, 0, tzinfo=ZoneInfo("Europe/Berlin"))
+    spaet = datetime.datetime(2026, 10, 26, 14, 0, tzinfo=ZoneInfo("Europe/Berlin"))
     assert m.wochenlauf_faellig(strikes, jetzt=spaet)[0], \
-        "ab 12:00 muss nachgeholt werden"
+        "ab 14:00 muss nachgeholt werden"
 
 
 def test_nachholen_auch_spaeter_in_der_woche():
@@ -930,3 +946,115 @@ def test_nachholen_auch_spaeter_in_der_woche():
         jetzt = datetime.datetime(2026, monat, tag, 3, 0, tzinfo=ZoneInfo("Europe/Berlin"))
         assert m.wochenlauf_faellig(strikes, jetzt=jetzt)[0], \
             f"am {label} wird der fehlende Wochenlauf nicht nachgeholt"
+
+
+# ── Kriegsverlauf ohne Render-Umweg ─────────────────────────────────────────
+#
+# Der Verlauf kam bis 12/2026 über prefetch_warlog.py von der Render-API: 50
+# Einzel-Requests für Daten, die der Lauf selbst schon hatte. Als die
+# Render-Instanz von Anfang Oktober bis Mitte Dezember 2026 auf "suspended"
+# stand, zeigte die Seite zwei Monate lang für ALLE Spieler "Keine
+# Kriegsdaten vorhanden" - und kein Test schlug an, weil die Fixture nie
+# warlog_data übergab.
+
+
+def _race(datum, teilnehmer, unser_platz=1, fremde_clans=0):
+    """Ein riverracelog-Eintrag, wie Supercell ihn liefert."""
+    standings = [{"clan": {"tag": f"#FREMD{i}", "participants": []}}
+                 for i in range(fremde_clans)]
+    unser = {"clan": {"tag": "#Y9YQC8UG", "participants": teilnehmer}}
+    standings.insert(unser_platz - 1, unser)
+    return {"createdDate": datum, "standings": standings}
+
+
+def test_warlog_cache_entsteht_aus_dem_riverracelog():
+    """Die fünf Felder, die buildTable() im Browser braucht."""
+    m = _mg()
+    races = [_race("20261207T100000.000Z",
+                   [{"tag": "#AAA", "fame": 2800, "decksUsed": 16, "boatAttacks": 3}],
+                   unser_platz=2, fremde_clans=4)]
+
+    cache = m.baue_warlog_cache(races)
+
+    assert "#AAA" in cache, "Spieler fehlt im Kriegsverlauf"
+    krieg = cache["#AAA"][0]
+    assert krieg["created_date"] == "20261207", \
+        "buildTable zerlegt das Datum per slice – es muss JJJJMMTT sein"
+    assert krieg["fame"] == 2800
+    assert krieg["decks_used"] == 16
+    assert krieg["boat_attacks"] == 3
+    assert krieg["our_rank"] == 2, "Platzierung wird aus der standings-Reihenfolge gelesen"
+
+
+def test_warlog_cache_sortiert_neueste_zuerst():
+    """buildTable zeigt die ersten 12 Einträge – also müssen die aktuellen vorn stehen."""
+    m = _mg()
+    races = [
+        _race("20261123", [{"tag": "#AAA", "fame": 1000, "decksUsed": 8}]),
+        _race("20261207", [{"tag": "#AAA", "fame": 3000, "decksUsed": 16}]),
+        _race("20261130", [{"tag": "#AAA", "fame": 2000, "decksUsed": 12}]),
+    ]
+
+    daten = m.baue_warlog_cache(races)["#AAA"]
+    assert [w["created_date"] for w in daten] == ["20261207", "20261130", "20261123"]
+
+
+def test_warlog_cache_ueberspringt_fremde_kriege():
+    """Kriege ohne unseren Clan in den standings liefern keine Zeilen."""
+    m = _mg()
+    races = [{"createdDate": "20261207",
+              "standings": [{"clan": {"tag": "#ANDERER",
+                                      "participants": [{"tag": "#XXX", "fame": 9}]}}]}]
+
+    cache = m.baue_warlog_cache(races)
+    assert cache == {}, "Teilnehmer eines fremden Clans im Kriegsverlauf"
+
+
+def test_warlog_cache_braucht_keinen_fremden_dienst():
+    """Kein Netzzugriff in baue_warlog_cache.
+
+    Das war die Ursache des Zwei-Monats-Ausfalls: Die Daten lagen im Lauf
+    bereits vor, wurden aber über einen fremden Dienst nochmal geholt.
+
+    Geprüft wird der Syntaxbaum, nicht der Text - der Docstring der Funktion
+    nennt "Requests" und "Render" absichtlich, um den Vorfall festzuhalten.
+    """
+    m = _mg()
+    baum = ast.parse(textwrap.dedent(inspect.getsource(m.baue_warlog_cache)))
+
+    namen = {n.id for n in ast.walk(baum) if isinstance(n, ast.Name)}
+    namen |= {n.attr for n in ast.walk(baum) if isinstance(n, ast.Attribute)}
+    # Bewusst nur eindeutige Namen: ein pauschales "get" würde dict.get treffen.
+    for verboten in ("requests", "httpx", "urlopen", "urlretrieve", "urlretrieve"):
+        assert verboten not in namen, \
+            f"baue_warlog_cache ruft '{verboten}' auf – holt die Daten also wieder aus der Ferne"
+
+    # Auch keine URL als Literal.
+    texte = [n.value for n in ast.walk(baum) if isinstance(n, ast.Constant)
+             and isinstance(n.value, str)]
+    for t in texte:
+        assert "://" not in t, f"URL im Code von baue_warlog_cache: {t!r}"
+
+
+def test_seite_bettet_den_kriegsverlauf_ein(seite):
+    """WARLOG_DATA darf nicht für alle Spieler leer sein.
+
+    Genau dieser Zustand stand zwei Monate live: 50 Tags, überall 0 Kriege.
+    Die Seite sah dabei vollständig aus - nur klappte jeder Spieler eine
+    leere Tabelle auf.
+    """
+    treffer = re.search(r"var WARLOG_DATA = (\{.*?\});\n", seite, re.S)
+    assert treffer, "WARLOG_DATA steht nicht in der Seite"
+
+    daten = json.loads(treffer.group(1).replace("<\\/", "</"))
+    assert daten, "WARLOG_DATA ist ein leeres Objekt"
+
+    mit_kriegen = {tag: w for tag, w in daten.items() if w}
+    assert mit_kriegen, \
+        "kein einziger Spieler hat Kriegsdaten – der Verlauf bleibt für alle leer"
+
+    krieg = mit_kriegen["#AAA"][0]
+    # Die Felder, die buildTable() liest. Fehlt eines, bleibt die Spalte leer,
+    # ohne dass irgendwo ein Fehler auftaucht.
+    for feld in ("created_date", "fame", "decks_used", "boat_attacks", "our_rank"):
+        assert feld in krieg, f"buildTable braucht '{feld}', es fehlt im eingebetteten Verlauf"

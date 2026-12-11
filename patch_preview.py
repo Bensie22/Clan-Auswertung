@@ -17,7 +17,7 @@ if cache_path.exists():
     print(f'Kriegsdaten geladen: {len(warlog_by_tag)} Spieler aus warlog_cache.json')
 else:
     warlog_by_tag = {}
-    print('HINWEIS: warlog_cache.json fehlt – bitte zuerst prefetch_warlog.py ausführen.')
+    print('HINWEIS: warlog_cache.json fehlt – bitte zuerst Master_Auswertung_GitHub.py ausführen.')
 
 # --- HTML laden ---
 html = (BASE / 'preview' / 'index.html').read_text(encoding='utf-8')

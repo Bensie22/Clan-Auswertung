@@ -24,10 +24,10 @@ on:
     # Montag 12:00 UTC = 14:00 Berlin (Sommerzeit) bzw. 13:00 (Winterzeit).
     # Bewusst am frühen Nachmittag und nicht früher:
     #   - Das Flussrennen endet montags um 10:00 UTC (siehe is_clan_war_period).
-    #   - prefetch_warlog.py frischt den Warlog-Cache erst ab Montag 12:00
-    #     Europe/Berlin auf. Ein Lauf davor würde den gerade beendeten Krieg
-    #     noch nicht sehen und auf veralteten Daten bewerten.
-    # 12:00 UTC liegt in beiden Zeitzonen-Varianten sicher hinter beiden Grenzen.
+    #   - Supercells riverracelog führt den gerade beendeten Krieg nicht im
+    #     selben Moment. Ein Lauf direkt um 10:00 UTC würde auf veralteten
+    #     Daten bewerten.
+    # 12:00 UTC liegt in beiden Zeitzonen-Varianten sicher dahinter.
     - cron: '0 12 * * 1'
     #
     # Dieser Auslöser ist NICHT verlässlich: zwischen 28.09. und 08.12.2026
@@ -89,9 +89,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install python-dotenv
-
-      - name: Warlog Cache aktualisieren (nur wenn seit letztem Montag 12 Uhr nicht erfolgt)
-        run: python prefetch_warlog.py
 
       - name: Auswertung starten
         run: python Master_Auswertung_GitHub.py
