@@ -12,6 +12,7 @@ BASE_DIR = Path(__file__).parent.parent.resolve()
 
 STRIKES_PATH       = BASE_DIR / "strikes.json"
 RECORDS_PATH       = BASE_DIR / "records.json"
+KENNZAHLEN_PATH    = BASE_DIR / "clan_kennzahlen.json"
 SCORE_HISTORY_PATH = BASE_DIR / "score_history.csv"
 MEMBER_MEMORY_PATH = BASE_DIR / "member_memory.json"
 KICKED_PLAYERS_PATH    = BASE_DIR / "kicked_players.json"
@@ -45,6 +46,16 @@ def load_strikes_raw() -> Dict[str, Any]:
 
 def load_records() -> Dict[str, Any]:
     return load_json(RECORDS_PATH, {})
+
+
+def load_clan_kennzahlen() -> Dict[str, Any]:
+    """Clan-Kennzahlen, wie Master_Auswertung_GitHub.py sie berechnet hat.
+
+    Damit API und Website dieselbe Zahl nennen. Fehlt die Datei (erster Lauf
+    nach dem Deploy), gibt es ein leeres Dict – die Aufrufer fallen dann auf
+    ihre eigene Rechnung zurueck und melden das.
+    """
+    return load_json(KENNZAHLEN_PATH, {})
 
 
 def load_kicked_players() -> List[Any]:

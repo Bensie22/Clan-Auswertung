@@ -30,14 +30,13 @@ def compute_trend(scores: List[float]) -> str:
     ])
 
 
-def compute_streak(scores: List[float]) -> int:
-    streak = 0
-    for s in reversed(scores):
-        if s >= 100.0:
-            streak += 1
-        else:
-            break
-    return streak
+# compute_streak() ist entfallen. Sie zaehlte Wochen mit Score >= 100 – das hat
+# nie jemand erreicht (Hoechstwert ueber 278 Eintraege der Score-Historie: 94,67;
+# fuer 100 braeuchte es 225 Fame/Deck). Die API meldete deshalb fuer alle 0,
+# waehrend auf der Website 33 Spieler das 🔥-Abzeichen trugen – gleicher Name,
+# andere Kennzahl. Den Streak definiert jetzt Master_Auswertung_GitHub.py
+# (alle 16 Decks in jedem gewerteten Krieg, mind. 3) und exportiert ihn nach
+# player_stats.json; hier wird er nur noch gelesen.
 
 
 def get_focus_badge(score: float, fame_per_deck: float, participation_count: int) -> Dict[str, str]:
@@ -194,6 +193,8 @@ def build_players_enriched() -> Dict[str, Dict[str, Any]]:
                 "participation_count": stat_entry.get("participation_count", 0),
                 "total_decks": stat_entry.get("total_decks", 0),
                 "wars_in_window": stat_entry.get("wars_in_window", 0),
+                # Vom Batch berechnet, siehe Hinweis bei compute_streak oben.
+                "streak": stat_entry.get("streak", 0),
             }
         _players_cache = enriched
         _players_cache_ts = time.monotonic()

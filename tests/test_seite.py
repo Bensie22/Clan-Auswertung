@@ -31,6 +31,42 @@ import pytest
 from zoneinfo import ZoneInfo
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Zustandsdateien, die generate_html_report nebenbei ins Repo schreibt.
+# Wer hier eine vergisst, hinterlaesst Testdaten in einer Datei, die der Cron
+# committet. Frueher stand nur player_stats.json in der Sicherung, und die
+# stellte auch nur wieder her, was vorher schon existierte - als
+# clan_kennzahlen.json dazukam, blieb sie nach jedem Testlauf mit
+# synthetischen Zahlen liegen.
+NEBENWIRKUNGEN = ("player_stats.json", "clan_kennzahlen.json")
+
+
+def zustand_sichern() -> dict:
+    """Legt Kopien der Zustandsdateien an und merkt sich, welche es schon gab."""
+    vorher = {}
+    for datei in NEBENWIRKUNGEN:
+        pfad = os.path.join(REPO, datei)
+        if os.path.exists(pfad):
+            shutil.copy2(pfad, pfad + ".pytest-backup")
+            vorher[pfad] = True
+        else:
+            vorher[pfad] = False
+    return vorher
+
+
+def zustand_zurueck(vorher: dict) -> None:
+    """Stellt den Ausgangszustand her – auch für Dateien, die es nicht gab.
+
+    Die alte Sicherung stellte nur wieder her, was vorher schon existierte.
+    Als clan_kennzahlen.json dazukam, legte sie der erste Testlauf mit
+    synthetischen Zahlen an und sie blieb liegen.
+    """
+    for pfad, gab_es in vorher.items():
+        if gab_es:
+            shutil.copy2(pfad + ".pytest-backup", pfad)
+            os.remove(pfad + ".pytest-backup")
+        elif os.path.exists(pfad):
+            os.remove(pfad)
 sys.path.insert(0, REPO)
 
 TESTPASSWORT = "Test-Passwort-fuer-die-Testsuite"
@@ -82,14 +118,10 @@ def seite():
     os.environ.setdefault("SUPERCELL_API_TOKEN", "dummy")
     os.environ["ADMIN_PASSPHRASE"] = TESTPASSWORT
 
-    zustand = os.path.join(REPO, "player_stats.json")
-    sicherung = zustand + ".pytest-backup"
-    vorhanden = os.path.exists(zustand)
-    if vorhanden:
-        shutil.copy2(zustand, sicherung)
 
     alter_pfad = os.getcwd()
     os.chdir(REPO)
+    _gesichert = zustand_sichern()
     try:
         spec = importlib.util.spec_from_file_location(
             "master_fuer_test", os.path.join(REPO, "Master_Auswertung_GitHub.py"))
@@ -162,9 +194,7 @@ def seite():
         return html
     finally:
         os.chdir(alter_pfad)
-        if vorhanden:
-            shutil.copy2(sicherung, zustand)
-            os.remove(sicherung)
+        zustand_zurueck(_gesichert)
 
 
 @pytest.fixture(scope="module")
@@ -287,13 +317,9 @@ def test_kein_leitungsinhalt_im_klartext(seite):
 def test_ohne_passwort_kein_leitungsbereich():
     """Fehlt ADMIN_PASSPHRASE, darf der Bereich fehlen – nie unverschlüsselt drin sein."""
     import pandas as pd
-    zustand = os.path.join(REPO, "player_stats.json")
-    sicherung = zustand + ".pytest-backup2"
-    vorhanden = os.path.exists(zustand)
-    if vorhanden:
-        shutil.copy2(zustand, sicherung)
     alter_pfad, altes_pw = os.getcwd(), os.environ.pop("ADMIN_PASSPHRASE", None)
     os.chdir(REPO)
+    _gesichert = zustand_sichern()
     try:
         spec = importlib.util.spec_from_file_location(
             "master_ohne_pw", os.path.join(REPO, "Master_Auswertung_GitHub.py"))
@@ -316,11 +342,9 @@ def test_ohne_passwort_kein_leitungsbereich():
         assert "chatbox_0" not in html and "<textarea" not in html
     finally:
         os.chdir(alter_pfad)
+        zustand_zurueck(_gesichert)
         if altes_pw is not None:
             os.environ["ADMIN_PASSPHRASE"] = altes_pw
-        if vorhanden:
-            shutil.copy2(sicherung, zustand)
-            os.remove(sicherung)
 
 
 def test_keine_oeffentliche_spenden_markierung(seite, zeilen):
@@ -712,13 +736,9 @@ def _lauf_mit_karenz(karenz_bis, is_weekly=True):
     """Erzeugt einen Wochenlauf mit einem Spieler, der klar unter der Grenze liegt."""
     import pandas as pd
     import shutil
-    zustand = os.path.join(REPO, "player_stats.json")
-    sicherung = zustand + ".pytest-karenz"
-    vorhanden = os.path.exists(zustand)
-    if vorhanden:
-        shutil.copy2(zustand, sicherung)
     alter_pfad = os.getcwd()
     os.chdir(REPO)
+    _gesichert = zustand_sichern()
     try:
         m = _mg()
         m.STRIKES_AUSGESETZT_BIS = karenz_bis
@@ -742,9 +762,7 @@ def _lauf_mit_karenz(karenz_bis, is_weekly=True):
         return html, strikes_nachher, gekickt
     finally:
         os.chdir(alter_pfad)
-        if vorhanden:
-            shutil.copy2(sicherung, zustand)
-            os.remove(sicherung)
+        zustand_zurueck(_gesichert)
 
 
 def test_karenzzeit_verhindert_jede_massnahme():
@@ -1307,12 +1325,196 @@ def test_deck_formel_beschreibt_die_tatsaechliche_rechnung(seite):
         pytest.skip("altes Modell rechnet gegen die Kriege mit Teilnahme")
 
     quelle = _master_quelle()
-    assert "max_moegliche_decks = wars_in_history_window * 16" in quelle, \
-        "Der Nenner wird nicht mehr aus den Kriegen im Clan gebildet – Text prüfen"
+    assert 'max_moegliche_decks   = deck_quote["moeglich"]' in quelle, \
+        "Der Score bildet den Nenner nicht mehr aus den gewerteten Kriegen – Text prüfen"
 
     nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
     text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
     assert "in denen du dabei warst × 16" not in text, \
         "alte Formel zurück: zählt verpasste Kriege nicht in den Nenner"
-    assert "im Clan warst × 16" in text, "Y wird nicht über die Kriege im Clan erklärt"
+    assert "gewerteten Kriege × 16" in text, "Y wird nicht über die gewerteten Kriege erklärt"
     assert "0 von 16" in text, "dass ein verpasster Krieg als 0 von 16 zählt, steht nirgends"
+    assert "in dem du beigetreten bist" in text, \
+        "dass der Beitrittskrieg herausfällt, steht nicht auf der Seite"
+
+
+# ── Beitrittskrieg: ein Massstab für Score und Deck-Quote ───────────────────
+
+
+def test_beitrittskrieg_zaehlt_im_score_genauso_wie_in_der_deckquote():
+    """Wer mit 2 Decks einsteigt und danach alles spielt, ist nicht auffällig.
+
+    Gemeldet und nachgerechnet: Die Deck-Quote ließ den angebrochenen
+    Beitrittskrieg aus, der Score rechnete für denselben Krieg trotzdem mit 16
+    möglichen Decks. Ergebnis für 2 Decks beim Einstieg und danach 16/16:
+    Quote 100 %, Score 48,33 – unter der Warngrenze von 50, bei perfekter
+    Deck-Nutzung. Der Welpenschutz fing das nicht ab, der deckt nur den
+    allerersten Krieg (MIN_PARTICIPATION = 1), und hier ist es der zweite.
+    """
+    from config import (SCORE_GEWICHT_ERFUELLUNG, SCORE_GEWICHT_QUALITAET,
+                        SCORE_MODELL_ERFUELLUNG, STRIKE_THRESHOLD)
+    if not SCORE_MODELL_ERFUELLUNG:
+        pytest.skip("gilt nur für das Erfüllungs-Modell")
+    m = _mg()
+
+    # Krieg 1: nicht im Clan. Krieg 2: Beitritt mitten drin, 2 Decks.
+    # Krieg 3: voll dabei, alle 16 gespielt.
+    kriege = [{"decks": 0, "im_clan": False},
+              {"decks": 2, "im_clan": True},
+              {"decks": 16, "im_clan": True}]
+    quote = m.bewerte_deck_quote(kriege)
+    assert quote["moeglich"] == 16 and quote["decks"] == 16, \
+        "bewerte_deck_quote wertet den Beitrittskrieg plötzlich mit"
+
+    # Derselbe Maßstab im Score: Erfüllung aus den gewerteten Kriegen.
+    erfuellung = quote["decks"] / quote["moeglich"]
+    qualitaet = max(0.0, min(1.0, (100 - 75) / 150))   # magere 100 Fame/Deck
+    score = round(SCORE_GEWICHT_ERFUELLUNG * erfuellung + SCORE_GEWICHT_QUALITAET * qualitaet, 2)
+    assert score >= STRIKE_THRESHOLD, (
+        f"Score {score} liegt unter der Warngrenze {STRIKE_THRESHOLD}, obwohl jedes "
+        f"spielbare Deck gespielt wurde"
+    )
+
+
+def test_score_und_deckquote_nutzen_dieselbe_grundlage():
+    """Beide Zahlen müssen aus bewerte_deck_quote kommen, nicht aus zwei Quellen.
+
+    Die Spalte zeigte die rohen Decks (18), der Score rechnete mit 16 – das wäre
+    derselbe Widerspruch an anderer Stelle gewesen.
+    """
+    quelle = _master_quelle()
+    assert 'max_moegliche_decks   = deck_quote["moeglich"]' in quelle
+    assert 'decks_gewertet        = deck_quote["decks"]' in quelle
+    assert '"total_decks": decks_gewertet if SCORE_MODELL_ERFUELLUNG else decks_total' in quelle, \
+        "Die Tabelle zeigt wieder die rohen Decks statt der gewerteten"
+    # Reihenfolge: die Quote muss VOR dem Score stehen, sonst gibt es sie dort nicht.
+    assert quelle.index("deck_quote = bewerte_deck_quote(") < quelle.index("# Score-Logik."), \
+        "bewerte_deck_quote läuft wieder nach der Score-Berechnung"
+
+
+# ── Spenden-Gedächtnis, Prognose, Wortwahl ─────────────────────────────────
+
+
+def test_spenden_reset_prueft_die_woche_wie_die_strikes():
+    """Der Donnerstags-Reset darf nicht bei jedem Lauf greifen.
+
+    json.dump schreibt das Tupel (2026, 50) als Liste [2026, 50], und
+    list != tuple ist in Python immer True. Der alte Vergleich
+    `memory.get("last_reset_week") != curr_week` hielt deshalb nie – das
+    Spenden-Gedächtnis, das den Höchststand hält, wurde donnerstags bei jedem
+    10-Minuten-Lauf geleert. Derselbe Fehler wie früher bei last_strike_week;
+    dies war die letzte Stelle dieser Art im Repo.
+    """
+    quelle = _master_quelle()
+    assert 'gleiche_woche(memory.get("last_reset_week", 0), curr_week)' in quelle, \
+        "Der Spenden-Reset vergleicht die Woche wieder direkt"
+    assert 'memory.get("last_reset_week") != curr_week' not in quelle
+
+    # Und der Helfer muss den JSON-Umweg wirklich überleben.
+    m = _mg()
+    gespeichert = json.loads(json.dumps(m.kriegswoche()))
+    assert isinstance(gespeichert, list), "Annahme geändert: JSON liefert keine Liste mehr"
+    assert m.gleiche_woche(gespeichert, m.kriegswoche()) is True
+
+
+def test_keine_weiteren_wochenvergleiche_ohne_helfer():
+    """Sucht im ganzen Repo nach Wiederholungen des Liste-gegen-Tupel-Fehlers."""
+    import glob
+    treffer = []
+    for pfad in glob.glob(os.path.join(REPO, "**", "*.py"), recursive=True):
+        if os.sep + "tests" + os.sep in pfad or "__pycache__" in pfad:
+            continue
+        with open(pfad, encoding="utf-8") as f:
+            for nr, zeile in enumerate(f, 1):
+                if re.search(r"_week[\"']?\)?\s*[!=]=", zeile) and "gleiche_woche" not in zeile:
+                    treffer.append(f"{os.path.basename(pfad)}:{nr}")
+    assert not treffer, f"Wochenvergleich ohne gleiche_woche(): {treffer}"
+
+
+def test_prognose_rechnet_den_best_case_fuer_uns():
+    """Best Case heißt bestes Ergebnis für uns, nicht gleicher Ertrag für alle.
+
+    Vorher bekam im Best Case jeder Clan 200 Medaillen pro Deck, auch die
+    Gegner. Wer zurücklag, aber pro Deck mehr holen konnte, las deshalb
+    "Platz 1 nicht mehr erreichbar", obwohl Platz 1 möglich war.
+    """
+    with open(os.path.join(REPO, "app", "routes", "war.py"), encoding="utf-8") as f:
+        quelle = f.read()
+    assert "gegner_pro_deck" in quelle, "Prognose trennt uns nicht mehr von den Gegnern"
+    assert "project_rank(clans, 250, gegner_pro_deck=75)" in quelle, "Best Case ist nicht unserer"
+    assert "project_rank(clans, 75, gegner_pro_deck=250)" in quelle, "Worst Case ist nicht unserer"
+    assert "project_rank(clans, 200)" not in quelle
+
+
+def test_tagespunkte_null_bleibt_null():
+    """0 Tagespunkte ist eine Antwort, kein fehlender Wert.
+
+    `c.get("periodPoints", 0) or sum(fame)` griff auch bei echten 0 Punkten –
+    normal, solange am Kriegstag noch niemand gespielt hat – und setzte dann
+    die Fame des ganzen Kriegs als Tagesleistung an.
+    """
+    with open(os.path.join(REPO, "app", "routes", "war.py"), encoding="utf-8") as f:
+        quelle = f.read()
+    assert 'c.get("periodPoints", 0) or sum(' not in quelle, "der alte or-Rückfall ist zurück"
+    assert "_period if _period is not None else" in quelle
+
+
+def test_seite_verwechselt_kriegstag_nicht_mit_krieg(seite):
+    """Ein Kriegstag hat 4 Decks, ein ganzer Krieg 16.
+
+    Die Score-Erklärung schrieb "Ein ausgelassener Kriegstag zählt als 0 von
+    16", während dieselbe Seite den Kriegstag zwei Absätze höher korrekt als
+    "0 von 4 Kämpfen" definiert – dasselbe Wort in zwei Bedeutungen.
+    """
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    for treffer in re.finditer(r"Kriegstag(.{0,40})", text):
+        rest = treffer.group(1)
+        assert "16" not in rest, (
+            f"'Kriegstag{rest}' – ein Kriegstag hat 4 Decks, nicht 16. Gemeint ist der Krieg."
+        )
+    assert "ausgelassener Krieg zählt als 0 von 16" in text, \
+        "die Erklärung nennt den ausgelassenen Krieg nicht mehr"
+
+
+def test_nebenwirkungen_liste_ist_vollstaendig():
+    """Jede Datei, die generate_html_report schreibt, muss gesichert werden.
+
+    Die Liste von Hand zu pflegen reicht nicht: Als clan_kennzahlen.json
+    dazukam, fiel erst beim git status auf, dass jeder Testlauf sie mit
+    synthetischen Zahlen im Repo liegen ließ – in einer Datei, die der Cron
+    committet. Dieser Test sucht die Schreibzugriffe im AST, damit die nächste
+    neue Zustandsdatei nicht wieder durchrutscht.
+
+    Lesezugriffe zählen nicht: warlog_cache.json wird hier nur gelesen,
+    geschrieben wird sie an anderer Stelle.
+    """
+    with open(os.path.join(REPO, "Master_Auswertung_GitHub.py"), encoding="utf-8") as f:
+        baum = ast.parse(f.read())
+    fn = next(n for n in ast.walk(baum)
+              if isinstance(n, ast.FunctionDef) and n.name == "generate_html_report")
+
+    # Variablen, die auf BASE_DIR / "datei" zeigen
+    pfade = {}
+    for n in ast.walk(fn):
+        if (isinstance(n, ast.Assign) and len(n.targets) == 1
+                and isinstance(n.targets[0], ast.Name)
+                and isinstance(n.value, ast.BinOp) and isinstance(n.value.op, ast.Div)
+                and isinstance(n.value.left, ast.Name) and n.value.left.id == "BASE_DIR"
+                and isinstance(n.value.right, ast.Constant)):
+            pfade[n.targets[0].id] = n.value.right.value
+
+    geschrieben = set()
+    for n in ast.walk(fn):
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                and n.func.attr in ("write_text", "write_bytes")
+                and isinstance(n.func.value, ast.Name)
+                and n.func.value.id in pfade):
+            geschrieben.add(pfade[n.func.value.id])
+
+    assert geschrieben, "keine Schreibzugriffe gefunden – prüft der Test noch das Richtige?"
+    fehlt = geschrieben - set(NEBENWIRKUNGEN)
+    assert not fehlt, (
+        f"generate_html_report schreibt {sorted(fehlt)}, aber NEBENWIRKUNGEN sichert das "
+        f"nicht – ein Testlauf hinterlässt Testdaten in einer Datei, die der Cron committet."
+    )

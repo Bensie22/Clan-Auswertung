@@ -452,10 +452,19 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
         except Exception as e:
             print(f"⚠️ Gedächtnis konnte nicht geladen werden: {e}")
 
-    now = datetime.now(timezone.utc)
-    curr_week = now.isocalendar()[:2]  # (Jahr, Woche) – verhindert Fehler beim Jahreswechsel
+    # Europe/Berlin wie bei jeder anderen Wochengrenze (Regel 6). In UTC lag der
+    # Donnerstag im Sommer zwei Stunden daneben.
+    now = datetime.now(ZoneInfo("Europe/Berlin"))
+    curr_week = kriegswoche(now)
 
-    if now.weekday() == 3 and memory.get("last_reset_week") != curr_week:
+    # gleiche_woche statt "!=", sonst greift der Reset JEDEN Donnerstagslauf:
+    # json.dump schreibt das Tupel (2026, 50) als Liste [2026, 50], und
+    # list != tuple ist in Python immer True. Das Gedaechtnis haelt den
+    # Hoechststand der Spenden - bei jedem 10-Minuten-Lauf geleert, faellt es
+    # auf den aktuellen API-Wert zurueck und der Hoechststand ist weg.
+    # Exakt derselbe Fehler wie frueher bei last_strike_week; dort behoben,
+    # hier uebersehen. Es ist die letzte Stelle dieser Art im Repo.
+    if now.weekday() == 3 and not gleiche_woche(memory.get("last_reset_week", 0), curr_week):
         print("🧹 Donnerstag: Spenden-Gedächtnis wird für den neuen Krieg zurückgesetzt.")
         memory = {"last_reset_week": curr_week, "players": {}}
 
@@ -3270,6 +3279,23 @@ def generate_html_report(
         player_tag = str(getattr(row, "player_tag", "") or "")
         profile = _player_profiles.get(player_tag, {})
 
+        # Deck-Vollstaendigkeit ueber die abgeschlossenen Kriege, chronologisch
+        # (aeltester zuerst), damit bewerte_deck_quote den Beitrittskrieg erkennt.
+        _kriege_chrono = []
+        for fame_col in reversed([c for c in fame_columns_all if "zzzcurrent" not in c]):
+            decks_col = fame_col.replace("_fame", "_decks_used")
+            in_clan_col = fame_col.replace("_fame", "_in_clan")
+            _roh = getattr(row, in_clan_col, None)
+            # Aeltere CSV-Staende ohne _in_clan-Spalte: 0 Decks + 0 Fame als "nicht im Clan"
+            if _roh is None or pd.isna(_roh):
+                _im_clan = not (int(getattr(row, decks_col, 0) or 0) == 0
+                                and int(getattr(row, fame_col, 0) or 0) == 0)
+            else:
+                _im_clan = bool(int(_roh))
+            _kriege_chrono.append({"decks": int(getattr(row, decks_col, 0) or 0),
+                                   "im_clan": _im_clan})
+        deck_quote = bewerte_deck_quote(_kriege_chrono)
+
         # Score-Logik. Welches Modell gilt, entscheidet SCORE_MODELL_ERFUELLUNG,
         # die Gewichte stehen in config.py (SCORE_GEWICHT_*). Hier keine Prozent-
         # werte nennen - sonst driftet der Kommentar von der Rechnung weg.
@@ -3307,8 +3333,24 @@ def generate_html_report(
             # statt wie bisher aus dem Nenner zu fallen und die Quote zu verbessern.
             # Die Anwesenheit ist dadurch implizit enthalten und entfaellt als
             # eigener Posten - heute schenkt sie 30 der 50 noetigen Punkte.
-            max_moegliche_decks = wars_in_history_window * 16
-            deck_vollstaendigkeit = (decks_total / max_moegliche_decks) if max_moegliche_decks > 0 else 0.0
+            # Gleicher Massstab wie bewerte_deck_quote: Ein angebrochener
+            # Beitritts- oder Rueckkehrkrieg zaehlt nicht mit. Vorher rechnete der
+            # Score mit 16 moeglichen Decks fuer einen Krieg, in dem der Spieler
+            # gar nicht 16 spielen KONNTE - waehrend die Deck-Quote denselben
+            # Krieg aussparte. Zwei Zahlen, ein Spieler, zwei Urteile: Wer mit 2
+            # Decks einstieg und danach 16 von 16 spielte, stand bei Quote 100%
+            # und Score 48,33 - unter der Warngrenze, trotz perfekter Nutzung.
+            # Der Welpenschutz faengt das nicht ab, der deckt nur den ersten Krieg.
+            if deck_quote["moeglich"] > 0:
+                max_moegliche_decks   = deck_quote["moeglich"]
+                decks_gewertet        = deck_quote["decks"]
+            else:
+                # Nur der Beitrittskrieg im Fenster: es gibt keinen wertbaren Krieg.
+                # Hier bleibt die alte Rechnung, weil es nichts Besseres gibt - und
+                # der Welpenschutz greift in genau diesem Fall ohnehin.
+                max_moegliche_decks   = wars_in_history_window * 16
+                decks_gewertet        = decks_total
+            deck_vollstaendigkeit = (decks_gewertet / max_moegliche_decks) if max_moegliche_decks > 0 else 0.0
             score = round(
                 SCORE_GEWICHT_ERFUELLUNG * deck_vollstaendigkeit +
                 SCORE_GEWICHT_QUALITAET * qualitaet,
@@ -3354,22 +3396,6 @@ def generate_html_report(
         if aktueller_trophy > records.setdefault("trophies", {"name": "-", "val": 0})["val"]:
             records["trophies"] = {"name": name, "val": aktueller_trophy}
 
-        # Deck-Vollstaendigkeit ueber die abgeschlossenen Kriege, chronologisch
-        # (aeltester zuerst), damit bewerte_deck_quote den Beitrittskrieg erkennt.
-        _kriege_chrono = []
-        for fame_col in reversed([c for c in fame_columns_all if "zzzcurrent" not in c]):
-            decks_col = fame_col.replace("_fame", "_decks_used")
-            in_clan_col = fame_col.replace("_fame", "_in_clan")
-            _roh = getattr(row, in_clan_col, None)
-            # Aeltere CSV-Staende ohne _in_clan-Spalte: 0 Decks + 0 Fame als "nicht im Clan"
-            if _roh is None or pd.isna(_roh):
-                _im_clan = not (int(getattr(row, decks_col, 0) or 0) == 0
-                                and int(getattr(row, fame_col, 0) or 0) == 0)
-            else:
-                _im_clan = bool(int(_roh))
-            _kriege_chrono.append({"decks": int(getattr(row, decks_col, 0) or 0),
-                                   "im_clan": _im_clan})
-        deck_quote = bewerte_deck_quote(_kriege_chrono)
 
         # Wer offiziell im Urlaub ist, wird laut Regelwerk aus beiden Clan-Werten
         # herausgenommen – dann darf er auch hier nicht als auffaellig gelten.
@@ -3426,20 +3452,29 @@ def generate_html_report(
 
         trend_scores = vergangene_scores + [score]
 
-        # Streak-Logik: alle Decks in allen Kriegen seit Clan-Beitritt gespielt
-        # Bedingung: kein Krieg verpasst UND immer alle 16 Decks gespielt, mind. 3 Kriege
+        # Streak: in JEDEM gewerteten Krieg alle 16 Decks gespielt, mind. 3 Kriege.
+        # Grundlage ist bewerte_deck_quote, derselbe Massstab wie bei Score und
+        # Tabelle - sonst haette ein Spieler, der mitten im Krieg beitrat und
+        # danach alles spielte, keinen Streak, obwohl er nichts ausgelassen hat.
+        # "decks == moeglich" schliesst einen verpassten Krieg automatisch aus:
+        # der ist gewertet und steht mit 0 Decks drin.
+        #
+        # Diese Zahl wird exportiert und von der API uebernommen. Vorher zaehlte
+        # app/services.py::compute_streak Wochen mit Score >= 100 - erreicht hat
+        # das nie jemand (Hoechstwert ueber 278 Eintraege: 94,67; fuer 100 waeren
+        # 225 Fame/Deck noetig). Auf der Website trugen 33 Spieler das Abzeichen,
+        # in der API hatte keiner einen Streak.
+        streak_kriege = deck_quote["kriege"] if (
+            deck_quote["moeglich"] > 0 and deck_quote["decks"] == deck_quote["moeglich"]
+        ) else 0
         streak_badge = ""
-        if (
-            wars_with_participation >= 3
-            and wars_with_participation == wars_in_history_window
-            and decks_total == wars_with_participation * 16
-        ):
+        if streak_kriege >= 3:
             _streak_tip = t(
-                f"{wars_with_participation}x alle Decks gespielt – ohne Ausnahme!",
-                f"{wars_with_participation}x played every deck – without exception!"
+                f"{streak_kriege}x alle Decks gespielt – ohne Ausnahme!",
+                f"{streak_kriege}x played every deck – without exception!"
             )
             streak_badge = (
-                f" <span class='custom-tooltip align-left' style='font-size: 0.9em;'>🔥 {wars_with_participation}"
+                f" <span class='custom-tooltip align-left' style='font-size: 0.9em;'>🔥 {streak_kriege}"
                 f"<span class='tooltip-text'>{_streak_tip}</span></span>"
             )
 
@@ -3564,6 +3599,7 @@ def generate_html_report(
             "trophy_push": trophy_push,
             "trophies": aktueller_trophy,
             "streak_badge": streak_badge,
+            "streak": streak_kriege if streak_kriege >= 3 else 0,
             "strike_badge": strike_badge,
             "welpenschutz_badge": welpenschutz_badge,
             "focus_badge": focus_badge,
@@ -3576,7 +3612,10 @@ def generate_html_report(
             "war_day_wins": profile.get("war_day_wins", 0),
             "favourite_card": profile.get("favourite_card", ""),
             "tag": player_tag,
-            "total_decks": decks_total,
+            # Zeigt die gewerteten Decks, nicht die rohen - sonst widerspricht die
+            # Spalte dem Score, der seit 12/2026 denselben Massstab nutzt.
+            "total_decks": decks_gewertet if SCORE_MODELL_ERFUELLUNG else decks_total,
+            "total_decks_roh": decks_total,
             "deck_vollstaendigkeit": deck_vollstaendigkeit,
             "quote_warnung": quote_warnung,
             "fame_tip": _fame_tip,
@@ -3618,6 +3657,8 @@ def generate_html_report(
                 "participation_count": p["teilnahme_int"],
                 "total_decks": p["total_decks"],
                 "wars_in_window": p["wars_in_window"],
+                # Eine Definition fuer Website und API (siehe Streak-Block oben).
+                "streak": p["streak"],
                 "war_points_total": p["war_points_total"],
                 "donations": p["donations"],
                 "donations_received": p["donations_received"],
@@ -3651,6 +3692,24 @@ def generate_html_report(
     clan_total_decks      = _decks_sum
     clan_avg_points_per_deck = round(clan_total_fame / clan_total_decks) if clan_total_decks > 0 else 0
     clan_teamplay, teamplay_details = calculate_teamplay_score(aktive_spieler)
+
+    # Clan-Kennzahlen fuer die API exportieren, statt sie dort ein zweites Mal
+    # zu definieren. Die API bildete die Kampfqualitaet bisher als Mittel der
+    # einzelnen fame_per_deck-Werte ueber die Historie, die Website als
+    # Summe Fame / Summe Decks des angezeigten Kriegs. Zwei Rechenwege, zwei
+    # Zeitraeume, ein Name - und zwei verschiedene Zahlen fuer dieselbe Frage.
+    _kennzahlen_pfad = BASE_DIR / "clan_kennzahlen.json"
+    try:
+        _kennzahlen_pfad.write_text(json.dumps({
+            "stand": heute_datum,
+            "avg_points_per_deck": clan_avg_points_per_deck,
+            "total_fame": clan_total_fame,
+            "total_decks": clan_total_decks,
+            "avg_score_pct": clan_avg,
+            "aktive_spieler": len(aktive_spieler),
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError as e:
+        print(f"⚠️ clan_kennzahlen.json nicht schreibbar, die API rechnet dann selbst. ({e})")
 
     # --- KAMPFQUALITÄT: Verteilung & Trend ---
 
@@ -4600,14 +4659,14 @@ def generate_html_report(
         score_erklaerung = t(
             f"Im Hintergrund läuft ein gewichtetes Bewertungs-System aus zwei Faktoren: "
             f"<b>{SCORE_GEWICHT_ERFUELLUNG}% Erfüllung</b> (wie viele deiner möglichen Decks hast du gespielt? "
-            f"Ein ausgelassener Kriegstag zählt als 0 von 16) und "
+            f"Ein ausgelassener Krieg zählt als 0 von 16) und "
             f"<b>{SCORE_GEWICHT_QUALITAET}% Qualität</b> (wie viele Punkte pro Deck?). "
             f"Die Anwesenheit steckt in der Erfüllung und wird nicht extra belohnt – "
             f"wer immer auftaucht, aber kaum spielt, kommt damit nicht mehr durch. "
             f"Dieser Score ist die Grundlage für Verwarnungen und Beförderungen.",
             f"Behind the scenes a weighted scoring system runs on two factors: "
             f"<b>{SCORE_GEWICHT_ERFUELLUNG}% fulfilment</b> (how many of your possible decks did you play? "
-            f"A skipped war day counts as 0 out of 16) and "
+            f"A war you sat out counts as 0 out of 16) and "
             f"<b>{SCORE_GEWICHT_QUALITAET}% quality</b> (how many points per deck?). "
             f"Attendance is part of fulfilment and is no longer rewarded separately – "
             f"showing up without playing is not enough any more. "
@@ -4644,14 +4703,18 @@ def generate_html_report(
     )
     if SCORE_MODELL_ERFUELLUNG:
         deck_nenner_satz = t(
-            "Y = Anzahl der Kriege, in denen du <b>im Clan</b> warst × 16 "
-            "(= 4 Decks pro Tag × 4 Kriegstage). Ein komplett ausgelassener Krieg "
-            "bleibt also im Nenner und zählt als 0 von 16 – er fällt nicht heraus. "
-            "Kriege vor deinem Beitritt zählen nicht mit.",
-            "Y = number of wars you were <b>in the clan</b> × 16 "
-            "(= 4 decks per day × 4 war days). A war you sat out completely stays "
-            "in the denominator and counts as 0 out of 16 – it is not dropped. "
-            "Wars before you joined are not counted.",
+            "Y = Anzahl der <b>gewerteten</b> Kriege × 16 (= 4 Decks pro Tag × 4 Kriegstage). "
+            "Gewertet ist ein Krieg, wenn du schon beim Start im Clan warst. "
+            "Ein komplett ausgelassener Krieg bleibt dabei im Nenner und zählt als "
+            "0 von 16 – er fällt nicht heraus. Nicht mitgezählt werden Kriege vor "
+            "deinem Beitritt und der Krieg, in dem du beigetreten bist: Dort konntest "
+            "du gar nicht alle 16 Decks spielen. Dasselbe gilt nach einer Pause.",
+            "Y = number of <b>countable</b> wars × 16 (= 4 decks per day × 4 war days). "
+            "A war counts once you were already in the clan when it started. "
+            "A war you sat out completely stays in the denominator and counts as "
+            "0 out of 16 – it is not dropped. Not counted are wars before you joined "
+            "and the war you joined during: you could not have played all 16 decks "
+            "there. The same applies after a break.",
         )
     else:
         deck_nenner_satz = t(
@@ -4674,7 +4737,7 @@ def generate_html_report(
             _inhalt = (
                 f"<p style='margin:0 0 8px 0;'><b>{t('Neue Bewertung aktiv – Schonfrist bis', 'New scoring active – grace period until')} {karenz_bis}.</b></p>"
                 f"<p style='margin:0; color:#cbd5e1;'>"
-                f"{t('Die Kriege zählen jetzt anders: Ein ausgelassener Kriegstag senkt deine Deck-Quote, statt wie bisher aus der Rechnung zu fallen. Bis zum Stichtag gibt es dafür keine Verwarnungen, Degradierungen oder Ausschlüsse – schau dir deinen neuen Wert in Ruhe an.', 'Wars now count differently: a skipped war day lowers your deck rate instead of dropping out of the calculation as before. Until the deadline there are no warnings, demotions or removals – take your time to look at your new value.')}"
+                f"{t('Die Kriege zählen jetzt anders: Ein ausgelassener Krieg senkt deine Deck-Quote, statt wie bisher aus der Rechnung zu fallen. Bis zum Stichtag gibt es dafür keine Verwarnungen, Degradierungen oder Ausschlüsse – schau dir deinen neuen Wert in Ruhe an.', 'Wars now count differently: a war you sat out lowers your deck rate instead of dropping out of the calculation as before. Until the deadline there are no warnings, demotions or removals – take your time to look at your new value.')}"
                 f"</p>"
             )
         elif _passiert == 0:

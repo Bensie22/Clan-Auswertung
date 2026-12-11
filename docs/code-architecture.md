@@ -109,6 +109,7 @@ Clan-Auswertung/
 | `top_decks.json` (~4 MB) | Master | `/players/meta`, frontend | Top-Decks der Klanmitglieder |
 | `player_war_decks.json` (~4 MB) | Master | `/player/{tag}/decks` | War-Deck-Historie je Spieler |
 | `war_radar_cache.json` | Master | Master (Delta zwischen Cron-Läufen) | `periodPoints` Snapshot je Clan |
+| `clan_kennzahlen.json` | Master | `app/data.py::load_clan_kennzahlen` → `app/routes/analytics.py` | Clan-Werte so, wie die Website sie zeigt: `avg_points_per_deck` (Summe Fame / Summe Decks), `avg_score_pct`. Damit API und Seite dieselbe Zahl nennen, statt sie zweimal verschieden zu berechnen. |
 | `urlaub.txt` | Manuell | Master | Urlaubsmeldungen (Welpenschutz) |
 | `website_opt_out.json` | Manuell | Master | Spieler/Tags die im Web ausgeblendet werden |
 | `_prefetch.json` | `prefetch.py` | mode scripts | leaderboard + warnings + promotions Snapshot |

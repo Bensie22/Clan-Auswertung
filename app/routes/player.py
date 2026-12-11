@@ -4,7 +4,7 @@ from typing import Any, Dict
 from app.utils import validate_tag, normalize_name
 from app.data import load_top_decks, score_history_by_player
 from app.services import (
-    build_players_enriched, get_focus_badge, compute_trend, compute_streak,
+    build_players_enriched, get_focus_badge, compute_trend,
     build_promotion_status,
 )
 from app.cr_api import cr_api_get, fetch_riverracelog, CLAN_TAG_RAW
@@ -34,7 +34,7 @@ def player_history(player_tag: str):
     entries = history.get(normalize_name(player_name), [])
     scores = [e["score"] for e in entries]
 
-    streak = compute_streak(scores)
+    streak = all_players[tag].get("streak", 0)
     return {
         "tag": tag,
         "name": player_name,
@@ -188,7 +188,7 @@ def player_focus(player_tag: str):
         "welpenschutz": is_welpenschutz,
         "wars_until_evaluated": max(0, MIN_PARTICIPATION + 1 - p.get("participation_count", 0)) if is_welpenschutz else 0,
         "trend": compute_trend(scores) if scores else "",
-        "streak": compute_streak(scores),
+        "streak": p.get("streak", 0),
     }
 
 
@@ -203,7 +203,7 @@ def player_streak(player_tag: str):
     history = score_history_by_player()
     entries = history.get(normalize_name(p["name"]), [])
     scores = [e["score"] for e in entries]
-    streak = compute_streak(scores)
+    streak = p.get("streak", 0)
 
     return {
         "name": p["name"],
@@ -239,7 +239,7 @@ def player_stats_combined(player_tag: str):
     entries = history.get(normalize_name(p["name"]), [])
     scores = [e["score"] for e in entries]
     focus = get_focus_badge(p.get("score", 0), p.get("fame_per_deck", 0), p.get("participation_count", 0))
-    streak = compute_streak(scores)
+    streak = p.get("streak", 0)
     is_welpenschutz = p.get("participation_count", 0) <= MIN_PARTICIPATION
 
     return {
@@ -296,6 +296,8 @@ def player_battlelog(player_tag: str):
         })
 
     wins = sum(1 for b in result if b["result"] == "win")
+    losses = sum(1 for b in result if b["result"] == "loss")
+    draws = sum(1 for b in result if b["result"] == "draw")
     total = len(result)
     return {
         "tag": tag,
@@ -303,7 +305,10 @@ def player_battlelog(player_tag: str):
         "battles": result,
         "total_battles": total,
         "wins": wins,
-        "losses": total - wins,
+        # Gezaehlt statt gerechnet: "total - wins" schlug jedes Remis den
+        # Niederlagen zu, obwohl die Kampfzeile daneben korrekt "draw" meldete.
+        "losses": losses,
+        "draws": draws,
         "winrate_pct": round(wins / total * 100, 1) if total > 0 else 0,
     }
 

@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException, Query
 
 from app.utils import normalize_tag, normalize_name, parse_float, parse_int, parse_battle_date
-from app.data import load_top_decks, load_records, score_history_by_player
+from app.data import load_top_decks, load_records, score_history_by_player, load_clan_kennzahlen
 from app.services import (
-    build_players_enriched, get_focus_badge, compute_trend, compute_streak,
+    build_players_enriched, get_focus_badge, compute_trend,
     calculate_teamplay_score_from_stats, build_promotion_status, build_promotion_candidates,
 )
 from config import (
@@ -27,10 +27,25 @@ def analytics_clan_quality():
     all_players = list(build_players_enriched().values())
     clan_records = load_records()
 
-    fame_values = [p.get("fame_per_deck", 0) for p in all_players if p.get("fame_per_deck", 0) > 0]
+    # Die Kampfqualitaet kommt aus clan_kennzahlen.json, also aus derselben
+    # Rechnung, die auch auf der Website steht: Summe Fame / Summe Decks des
+    # angezeigten Kriegs. Vorher mittelte die API hier die historischen
+    # fame_per_deck-Werte der einzelnen Spieler - ein anderer Rechenweg ueber
+    # einen anderen Zeitraum, unter demselben Namen und mit anderem Ergebnis.
+    kennzahlen = load_clan_kennzahlen()
     scores = [p.get("score", 0) for p in all_players]
-    avg_fame = round(sum(fame_values) / len(fame_values), 1) if fame_values else 0
-    avg_score = round(sum(scores) / len(scores), 2) if scores else 0
+
+    if kennzahlen.get("avg_points_per_deck") is not None:
+        avg_fame = kennzahlen["avg_points_per_deck"]
+        avg_score = kennzahlen.get("avg_score_pct", round(sum(scores) / len(scores), 2) if scores else 0)
+        quelle = "clan_kennzahlen.json"
+    else:
+        # Nur bis der erste Batch-Lauf die Datei geschrieben hat. Der Wert kann
+        # vom Website-Wert abweichen, deshalb steht die Quelle in der Antwort.
+        fame_values = [p.get("fame_per_deck", 0) for p in all_players if p.get("fame_per_deck", 0) > 0]
+        avg_fame = round(sum(fame_values) / len(fame_values), 1) if fame_values else 0
+        avg_score = round(sum(scores) / len(scores), 2) if scores else 0
+        quelle = "fallback: Mittel der Spielerwerte"
 
     quality_signal = (
         "⭐ stark 🟢" if avg_fame >= BADGE_STARK_FAME else
@@ -45,6 +60,7 @@ def analytics_clan_quality():
     return {
         "avg_fame_per_deck": avg_fame,
         "avg_score_pct": avg_score,
+        "quelle": quelle,
         "quality_signal": quality_signal,
         "reliability_signal": reliability_signal,
         "record_clan_quality": clan_records.get("clan_quality", {}).get("val") if isinstance(clan_records.get("clan_quality"), dict) else None,
@@ -77,7 +93,7 @@ def players_leaderboard():
             "participation_count": p.get("participation_count", 0),
             "focus_badge": focus["badge"],
             "trend": compute_trend(scores) if scores else "",
-            "streak": compute_streak(scores),
+            "streak": p.get("streak", 0),
         })
     result.sort(key=lambda x: (-x["score"], -x["fame_per_deck"], -x["trophies"]))
     for i, entry in enumerate(result):
@@ -95,7 +111,7 @@ def players_trends():
         entries = history.get(normalize_name(p["name"]), [])
         scores = [e["score"] for e in entries]
         trend = compute_trend(scores) if scores else "–"
-        streak = compute_streak(scores)
+        streak = p.get("streak", 0)
         delta = round(scores[-1] - scores[-2], 2) if len(scores) >= 2 else None
         result.append({
             "name": p["name"],
@@ -120,7 +136,7 @@ def players_streaks():
     for tag, p in all_players.items():
         entries = history.get(normalize_name(p["name"]), [])
         scores = [e["score"] for e in entries]
-        streak = compute_streak(scores)
+        streak = p.get("streak", 0)
         if streak >= 2:
             result.append({"name": p["name"], "tag": tag, "streak": streak, "badge": f"🔥 {streak}x 100%", "score": p.get("score", 0)})
     result.sort(key=lambda x: -x["streak"])
@@ -271,7 +287,7 @@ def players_meta():
         entries = history.get(normalize_name(p["name"]), [])
         scores = [e["score"] for e in entries]
         trend = compute_trend(scores) if scores else "–"
-        streak = compute_streak(scores)
+        streak = p.get("streak", 0)
         delta = round(scores[-1] - scores[-2], 2) if len(scores) >= 2 else None
         trends.append({"name": p["name"], "tag": tag, "score": p.get("score", 0), "trend": trend, "streak": streak, "streak_badge": f"🔥 {streak}" if streak >= 3 else None, "delta": delta, "delta_symbol": "📈" if delta is not None and delta > 5 else "📉" if delta is not None and delta < -5 else "➡️" if delta is not None else "–"})
         if streak >= 2:
@@ -317,7 +333,7 @@ def compare(tags: str = Query(..., description="Kommagetrennte Spieler-Tags (max
             "donations_received": p.get("donations_received", 0), "strikes": p.get("strikes", 0),
             "participation_count": p.get("participation_count", 0), "focus": focus,
             "trend": compute_trend(scores) if scores else "",
-            "streak": compute_streak(scores),
+            "streak": p.get("streak", 0),
             "promotion_progress_pct": promo_status["overall_progress_pct"],
             "promotion_ready": promo_status["eligible"],
         })

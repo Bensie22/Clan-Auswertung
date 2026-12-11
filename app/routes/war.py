@@ -229,7 +229,12 @@ def war_prognose():
     for c in clans_data:
         is_us = c.get("tag") == CLAN_TAG_RAW
         participants = c.get("participants", [])
-        medals = c.get("periodPoints", 0) or sum(p.get("fame", 0) for p in participants)
+        # "or" griff auch bei echten 0 Tagespunkten - normal, solange am
+        # Kriegstag noch niemand gespielt hat - und setzte dann die Fame des
+        # GANZEN Kriegs als Tagesleistung an. Nur ein fehlender Schluessel
+        # rechtfertigt den Rueckfall, eine 0 ist eine Antwort.
+        _period = c.get("periodPoints")
+        medals = _period if _period is not None else sum(p.get("fame", 0) for p in participants)
         decks_used = sum(p.get("decksUsedToday", 0) for p in participants)
         member_count = max(len(participants), 1)
         max_decks = member_count * 4
@@ -254,10 +259,20 @@ def war_prognose():
     if not us:
         return {"state": state, "message": "Unser Clan nicht im Rennen gefunden."}
 
-    def project_rank(clan_list, medals_per_deck: int):
+    def project_rank(clan_list, medals_per_deck: int, gegner_pro_deck: int | None = None):
+        """Projiziert den Platz. gegner_pro_deck trennt uns von den anderen.
+
+        Vorher bekam jeder Clan denselben Ertrag pro Deck, auch im Best Case.
+        Das ist kein bester Fall, sondern ein gleichfoermiger: Wer zurueckliegt,
+        aber pro Deck mehr holen kann, bekam trotzdem "Platz 1 nicht mehr
+        erreichbar" zu lesen. Beispiel: Gegner 2000 Medaillen, wir 1600, je 20
+        Decks offen. Mit einheitlich 200/Deck sind es 6000 zu 5600 - Platz 2.
+        Mit uns bei 250 und dem Gegner bei 75 sind es 6600 zu 3500 - Platz 1.
+        """
         results = []
         for c in clan_list:
-            projected = c["medals"] + c["remaining_decks"] * medals_per_deck
+            pro_deck = medals_per_deck if (c["is_us"] or gegner_pro_deck is None) else gegner_pro_deck
+            projected = c["medals"] + c["remaining_decks"] * pro_deck
             results.append({"name": c["name"], "is_us": c["is_us"],
                             "projected": int(projected), "remaining": c["remaining_decks"]})
         results.sort(key=lambda x: x["projected"], reverse=True)
@@ -280,8 +295,11 @@ def war_prognose():
         raise HTTPException(status_code=503, detail="Eigener Clan nicht in realistischer Projektionsliste gefunden")
     rank_real = real_projections.index(our_real) + 1
 
-    rank_worst, medals_worst, _ = project_rank(clans, 100)
-    rank_best, medals_best, _   = project_rank(clans, 200)
+    # Worst Case: wir am unteren Rand, die Gegner am oberen. Best Case umgekehrt.
+    # 75 und 250 sind dieselben Grenzen, auf die oben schon die gemessene
+    # Effizienz gekappt wird - ausserhalb davon ist nichts beobachtet worden.
+    rank_worst, medals_worst, _ = project_rank(clans, 75, gegner_pro_deck=250)
+    rank_best, medals_best, _   = project_rank(clans, 250, gegner_pro_deck=75)
     medals_real = our_real["projected"]
     our_eff_real = our_real["eff"]
 
@@ -384,12 +402,17 @@ def war_history():
 
     wins = sum(1 for h in history if h["our_rank"] == 1)
     top2 = sum(1 for h in history if h["our_rank"] and h["our_rank"] <= 2)
+    # Geteilt wird durch die Eintraege MIT Platz, der Schutz prueft also auch
+    # die. Vorher stand dort "if history": sind Rennen vorhanden, in denen der
+    # Clan nicht in den Standings steht, ist our_rank ueberall None - nicht
+    # leer, aber auch nicht teilbar. Das war ein ZeroDivisionError.
+    mit_platz = [h["our_rank"] for h in history if h["our_rank"]]
     return {
         "races": history,
         "total_races": len(history),
         "wins": wins,
         "top2_finishes": top2,
-        "avg_rank": round(sum(h["our_rank"] for h in history if h["our_rank"]) / len([h for h in history if h["our_rank"]]), 1) if history else None,
+        "avg_rank": round(sum(mit_platz) / len(mit_platz), 1) if mit_platz else None,
     }
 
 

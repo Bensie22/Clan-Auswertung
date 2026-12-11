@@ -3,7 +3,7 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.services import compute_trend, compute_streak, get_focus_badge, build_promotion_status
+from app.services import compute_trend, get_focus_badge, build_promotion_status
 
 
 def test_compute_trend_alle_gruen():
@@ -24,16 +24,28 @@ def test_compute_trend_max_6_eintraege():
     assert len(compute_trend(scores)) == len("🟢") * 6
 
 
-def test_compute_streak_kein_streak():
-    assert compute_streak([80, 90, 95]) == 0
+def test_streak_kommt_aus_der_zustandsdatei_statt_aus_den_scores():
+    """Der Streak wird nicht mehr in der API gerechnet, sondern gelesen.
 
+    compute_streak() zaehlte Wochen mit Score >= 100. Erreicht hat das nie
+    jemand: Hoechstwert ueber 278 Eintraege der Score-Historie ist 94,67, fuer
+    100 braeuchte es 225 Fame/Deck. Die API meldete also fuer jeden 0, waehrend
+    auf der Website 33 Spieler das Abzeichen trugen - gleicher Name, andere
+    Kennzahl. Definiert wird der Streak jetzt einmal im Batch.
+    """
+    import app.services as services
+    assert not hasattr(services, "compute_streak"), \
+        "compute_streak ist zurueck - damit gibt es wieder zwei Definitionen"
 
-def test_compute_streak_aktiver_streak():
-    assert compute_streak([80, 100, 100, 100]) == 3
+    REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    quelle = open(os.path.join(REPO, "app", "services.py"), encoding="utf-8").read()
+    assert '"streak": stat_entry.get("streak", 0)' in quelle, \
+        "build_players_enriched reicht den exportierten Streak nicht durch"
 
-
-def test_compute_streak_leer():
-    assert compute_streak([]) == 0
+    for datei in ("analytics.py", "player.py"):
+        pfad = os.path.join(REPO, "app", "routes", datei)
+        inhalt = open(pfad, encoding="utf-8").read()
+        assert "compute_streak" not in inhalt, f"{datei} rechnet den Streak wieder selbst"
 
 
 def test_get_focus_badge_newcomer():
