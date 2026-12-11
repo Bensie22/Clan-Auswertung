@@ -204,8 +204,34 @@ def test_kein_i18n_markup_in_attributwerten(seite):
 # ── Datenschutz: keine Drittanbieter, kein Klartext im Leitungs-Bereich ─────
 
 def test_keine_externen_ressourcen(seite):
-    for host in ("fonts.googleapis.com", "fonts.gstatic.com", "hdqwalls.com"):
-        assert host not in seite, f"{host} wird nachgeladen"
+    """Regel 10: Die oeffentliche Seite laedt von keinem fremden Host.
+
+    Frueher stand hier eine Negativliste (Google Fonts, hdqwalls). Die schuetzt
+    nur gegen das, was schon einmal passiert ist - ein neuer fetch() oder ein
+    neues <link> an irgendeinen anderen Host waere glatt durchgelaufen.
+    Geprueft werden deshalb alle Positionen, die tatsaechlich etwas LADEN.
+    Prosa zaehlt nicht: Datenschutz und Impressum nennen royaleapi.com und
+    supercell.com als Text, das verraet keine Besucher-IP.
+    """
+    ERLAUBT = {
+        # Kartenbilder im Decks-Reiter, in der Datenschutzerklaerung benannt.
+        "api-assets.clashroyale.com",
+    }
+    ladepositionen = (
+        r'\bsrc\s*=\s*[\'"](https?://[^\'"]+)',
+        r'<link[^>]+href\s*=\s*[\'"](https?://[^\'"]+)',
+        r'url\(\s*[\'"]?(https?://[^)\'"]+)',
+        r'@import[^;]*[\'"](https?://[^\'"]+)',
+        r'fetch\(\s*[\'"](https?://[^\'"]+)',
+        r'new\s+(?:XMLHttpRequest|EventSource|WebSocket)\b[^;]{0,120}?[\'"](https?://[^\'"]+)',
+    )
+    fremd = set()
+    for muster in ladepositionen:
+        for url in re.findall(muster, seite, re.I):
+            host = url.split("/")[2].lower()
+            if host not in ERLAUBT:
+                fremd.add(host)
+    assert not fremd, f"Seite laedt von fremden Hosts: {sorted(fremd)}"
 
 
 def test_schrift_wird_selbst_ausgeliefert(seite):
@@ -647,8 +673,12 @@ def test_kartenbilder_haben_alt_und_laden_verzoegert(seite):
 
 def test_keine_deutschen_reste_in_der_englischen_ansicht(seite):
     ohne_deutsch = re.sub(r"<span class=['\"]i18n-de['\"]>.*?</span>", "", seite, flags=re.S)
-    reste = [m for m in ("Gespendet:", "Lieblingskarte", "Kriegssiege", "Boot-Angriffe",
-                         "Welpenschutz aktiv", " Uhr") if m in ohne_deutsch]
+    # Wortgrenze am Ende, sonst schlaegt "Uhr" auch in deutschen Code-Kommentaren
+    # an ("Uhrzeit"). Die sind nie sichtbar, ein Treffer dort waere ein
+    # Fehlalarm - und ein Test, der ohne Grund meckert, wird bald ignoriert.
+    marker = (r"Gespendet:", r"Lieblingskarte", r"Kriegssiege", r"Boot-Angriffe",
+              r"Welpenschutz aktiv", r"\d\sUhr\b")
+    reste = [m for m in marker if re.search(m, ohne_deutsch)]
     assert not reste, f"deutsche Reste in der EN-Ansicht: {reste}"
 
 
@@ -1117,3 +1147,37 @@ def test_seite_bettet_nur_spieler_mit_zeile_ein(seite):
     ohne_zeile = set(daten) - zeilen_tags
     assert not ohne_zeile, \
         f"Kriegsdaten ohne Tabellenzeile in der öffentlichen Seite: {sorted(ohne_zeile)}"
+
+
+# ── Seitenkopf und Aktualitaetshinweis ──────────────────────────────────────
+
+
+def test_seitenkopf_ist_vollstaendig(seite):
+    """Beschreibung und Favicon - die Seite ist oeffentlich und wird indexiert."""
+    kopf = seite[:seite.find("</head>")]
+    assert re.search(r'<meta\s+name="description"\s+content="[^"]{60,}"', kopf), \
+        "keine (oder zu knappe) meta-description – bestimmt den Suchmaschinen-Eintrag"
+    assert re.search(r'<link\s+rel="icon"', kopf), \
+        "kein Favicon – jeder Browser fragt /favicon.ico an und bekommt 404"
+    # Regel 10 gilt auch hier: das Favicon darf nicht von fremdem Host kommen.
+    icon = re.search(r'<link\s+rel="icon"[^>]*href="([^"]+)"', kopf)
+    assert icon and not icon.group(1).startswith("http"), \
+        "Favicon von einem fremden Host statt inline"
+
+
+def test_kein_dauerhafter_aufruf_zum_neuladen(seite):
+    """Die Seite weist nicht mehr pauschal auf F5 hin.
+
+    Der Hinweis stand dauerhaft im Kopf, auch wenn die Seite die aktuellste
+    war, und half genau dann nicht, wenn man ihn gebraucht haette. Ersetzt
+    durch eine Pruefung, die sich nur meldet, wenn es wirklich Neues gibt.
+    """
+    # Erst Skript und Stil raus, dann die Tags. Deren Inhalt ueberlebt das
+    # Tag-Strippen als Textknoten, und die Kommentare in diesem Projekt zitieren
+    # absichtlich alte Formulierungen, um festzuhalten was warum geaendert
+    # wurde. Ein Test, der darauf anspringt, verbietet genau diese Kommentare.
+    ohne_code = re.sub(r"<(script|style)\b.*?</\1>", " ", seite, flags=re.S | re.I)
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", ohne_code, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    assert "manuell neu laden" not in text, "alter Dauerhinweis auf F5 ist zurück"
+    assert "document.lastModified" in seite, "Versionsprüfung fehlt"

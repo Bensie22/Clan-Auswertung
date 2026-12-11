@@ -1609,6 +1609,12 @@ def render_html_template(
         <meta charset='utf-8'>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Auswertung: {clan_name}</title>
+        <meta name="description" content="Wöchentliche Clan-Auswertung von {clan_name} ({CLAN_TAG_RAW}): Kriegsteilnahme, Deck-Nutzung und Fame je Mitglied, Top-Decks und Clan-Regeln.">
+        <meta name="theme-color" content="#0f172a">
+        <!-- Favicon als Inline-SVG: keine zusaetzliche Datei, keine zweite Anfrage
+             und vor allem kein fremder Host (Regel 10). Ohne das fragt jeder
+             Browser /favicon.ico an und bekommt eine 404. -->
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Crect x='7' y='16' width='4.5' height='9' rx='1.2' fill='%2338bdf8'/%3E%3Crect x='13.75' y='11' width='4.5' height='14' rx='1.2' fill='%2310b981'/%3E%3Crect x='20.5' y='7' width='4.5' height='18' rx='1.2' fill='%23fbbf24'/%3E%3C/svg%3E">
         <style>
             /* Nunito wird selbst ausgeliefert, NICHT von Google Fonts geladen – sonst ginge bei
                jedem Seitenaufruf die IP der Besucher an einen Google-Server (in DE abmahnrelevant).
@@ -1649,12 +1655,43 @@ def render_html_template(
             .header-title {{ font-weight: 800; color: #ffffff; font-size: 2.2em; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5); letter-spacing: 1px; }}
             .header-date {{ font-weight: 400; font-size: 0.45em; color: #cbd5e1; display: block; margin-top: 10px; letter-spacing: 0px; }}
             .header-mobile-tip {{ display: block; font-size: 0.55em; color: #f8fafc; margin-top: 15px; font-weight: 800; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }}
+            /* Der Quer-halten-Tipp stand auch am Desktop, wo er nichts besagt.
+               Oberhalb von 768px gibt es kein Platzproblem, also weg damit. */
+            @media (min-width: 769px) {{ .header-mobile-tip.nur-schmal {{ display: none; }} }}
+
+            /* Hinweis auf eine neuere Fassung. Ersetzt den fruehren Dauertext
+               "bitte die Seite manuell neu laden (F5)": Der stand immer da,
+               auch wenn die Seite die aktuellste war, und half genau dann
+               nicht, wenn man ihn gebraucht haette. Jetzt erscheint er nur,
+               wenn es wirklich etwas Neues gibt. */
+            .neue-version {{ position: fixed; left: 50%; transform: translateX(-50%) translateY(140%);
+                bottom: 18px; z-index: 2000; display: flex; align-items: center; gap: 12px;
+                max-width: calc(100vw - 24px); padding: 12px 16px; border-radius: 10px;
+                background: #38bdf8; color: #0f172a; font-weight: 700;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.45); transition: transform 0.25s ease; }}
+            .neue-version.sichtbar {{ transform: translateX(-50%) translateY(0); }}
+            .neue-version button {{ background: #0f172a; color: #e2e8f0; border: 0; border-radius: 7px;
+                padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }}
+            .neue-version button:hover {{ background: #1e293b; }}
+            .neue-version button:focus-visible {{ outline: 3px solid #0f172a; outline-offset: 2px; }}
+            @media (prefers-reduced-motion: reduce) {{ .neue-version {{ transition: none; }} }}
 
             .tab-container {{ display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 15px; position: sticky; top: -1px; background: rgba(15, 23, 42, 0.98); z-index: 1000; padding-top: 15px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }}
             .tab-container::-webkit-scrollbar {{ display: none; }}
             .tab-btn {{ flex: 1; background: rgba(30, 41, 59, 0.8); color: #94a3b8; border: 1px solid rgba(255,255,255,0.1); padding: 14px 20px; border-radius: 8px; font-weight: 600; font-size: 1.05em; cursor: pointer; transition: all 0.2s ease; font-family: inherit; min-width: max-content; }}
             .tab-btn:hover {{ background: rgba(56, 189, 248, 0.2); color: #fff; }}
             .tab-btn.active {{ background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 800; box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3); }}
+
+            /* Im Hochformat passt nur ein Reiter nebeneinander: gemessen auf 375 px
+               waren 351 px sichtbar bei 747 px Inhalt, also war allein "Übersicht"
+               zu sehen. Wischen ging zwar, nur sah man das nirgends. Bei vier
+               Reitern reicht ein Umbruch auf zwei Zeilen, dann sind alle sichtbar.
+               white-space und min-width muessen mit zurueckgesetzt werden, sonst
+               verhindern sie den Umbruch. */
+            @media (max-width: 640px) {{
+                .tab-container {{ flex-wrap: wrap; white-space: normal; overflow-x: visible; gap: 8px; }}
+                .tab-btn {{ flex: 1 1 calc(50% - 4px); min-width: 0; padding: 12px 10px; font-size: 0.95em; }}
+            }}
             .tab-content {{ display: none; animation: fadeIn 0.4s ease-in-out; }}
             .tab-content.active {{ display: block; }}
             /* Bewusst nur opacity: ein transform auf .tab-content erzeugt einen Containing Block
@@ -1926,8 +1963,7 @@ def render_html_template(
                 </div>
                 <h1 class="header-title"><button type="button" onclick="toggleChat()" aria-controls="admin-chat-container" aria-expanded="false" data-i18n-attr="title" data-i18n-de="Bereich der Clanleitung ein-/ausblenden" data-i18n-en="Toggle clan leadership area" title="Bereich der Clanleitung ein-/ausblenden" style="background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer;"><span aria-hidden="true">📊</span><span class="visually-hidden">{t('Bereich der Clanleitung', 'Clan leadership area')}</span></button> {t('Clan-Auswertung', 'Clan Report')}: {clan_name} <br>
                 <span class="header-date">{t('Stand', 'As of')}: {heute_datum}</span>
-                <span class="header-mobile-tip">{t('📱 Tipp: Für die beste Übersicht am Handy bitte quer halten 🔄', '📱 Tip: For the best view on mobile, hold the device sideways 🔄')}</span>
-                <span class="header-mobile-tip" style="margin-top: 2px;">{t('🔄 An Kriegstagen wird alle 10 Minuten eine neue Version erstellt – zum Anzeigen der neuesten Daten bitte die Seite manuell neu laden (F5).', '🔄 On war days a new version is generated every 10 minutes – to see the latest data please reload the page manually (F5).')}</span></h1>
+                <span class="header-mobile-tip nur-schmal">{t('📱 Tipp: Für die beste Übersicht am Handy bitte quer halten 🔄', '📱 Tip: For the best view on mobile, hold the device sideways 🔄')}</span></h1>
             </div>
 
             <div class="tab-container">
@@ -3006,6 +3042,60 @@ var WARLOG_DATA = {warlog_json};
     }} else {{
       box.select();done(document.execCommand('copy')?'✅':'❌');
     }}
+  }});
+}})();
+
+// ── Hinweis auf eine neuere Fassung ────────────────────────────────────────
+// Frueher stand oben im Kopf dauerhaft "zum Anzeigen der neuesten Daten bitte
+// die Seite manuell neu laden (F5)". Das war eine stehende Arbeitsanweisung an
+// alle Besucher, auch wenn die Seite die aktuellste war - und half genau dann
+// nicht weiter, wenn man sie gebraucht haette, weil niemand weiss, WANN es
+// etwas Neues gibt. Jetzt fragt die Seite das selbst nach.
+//
+// Verglichen wird gegen document.lastModified, also den Stand der gerade
+// geladenen Datei, nicht gegen eine eingebaute Uhrzeit: Zwischen Skriptlauf,
+// Commit und GitHub-Pages-Deploy liegen Minuten, ein Vergleich mit der
+// Bauzeit haette direkt nach dem Laden falschen Alarm ausgeloest.
+//
+// Der Abruf geht an die eigene Seite (Regel 10: keine Anfragen an Dritte).
+(function(){{
+  var STAND = new Date(document.lastModified).getTime();
+  if (!isFinite(STAND)) return;   // ohne belastbaren Stand lieber gar nichts
+  var gemeldet = false;
+
+  function zeigeHinweis() {{
+    if (gemeldet) return;
+    gemeldet = true;
+    var box = document.createElement('div');
+    box.className = 'neue-version';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<span>{t('🔄 Es gibt neuere Daten.', '🔄 Newer data is available.')}</span>'
+      + '<button type="button">{t('Jetzt laden', 'Load now')}</button>';
+    box.querySelector('button').addEventListener('click', function(){{
+      location.reload();
+    }});
+    document.body.appendChild(box);
+    // Erst im naechsten Frame sichtbar schalten, sonst faehrt der Balken nicht ein.
+    requestAnimationFrame(function(){{ box.classList.add('sichtbar'); }});
+  }}
+
+  function pruefe() {{
+    if (gemeldet || document.hidden) return;
+    fetch(location.pathname, {{ method: 'HEAD', cache: 'no-store' }})
+      .then(function(r){{
+        var lm = r.headers.get('Last-Modified');
+        if (!lm) return;
+        var neu = new Date(lm).getTime();
+        if (isFinite(neu) && neu > STAND) zeigeHinweis();
+      }})
+      .catch(function(){{ /* offline oder Abruf blockiert: still bleiben */ }});
+  }}
+
+  // Alle fuenf Minuten, und sobald der Reiter wieder nach vorn kommt - dann
+  // ist der Bedarf am groessten und ein Aufruf am billigsten.
+  setInterval(pruefe, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function(){{
+    if (!document.hidden) pruefe();
   }});
 }})();
 </script>
