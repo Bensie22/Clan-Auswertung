@@ -38,7 +38,7 @@
             "#8P0J8P0L": "20261210T151105.617Z",
             "#Y882QLJQJ": "",
             "#CUJ9PJ2UV": "20261211T200618.843Z",
-            "#2P0U2RLGY": "20261211T201103.686Z",
+            "#2P0U2RLGY": "20261211T201420.273Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20261211T165900.310Z",
             "#RG02LG88": "20260405T075546.000Z",
@@ -144,7 +144,7 @@
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261211T195648.657Z",
             "#2YPY28Y2": "20261211T122532.446Z",
-            "#CUQ2RUYQL": "20261210T135533.610Z",
+            "#CUQ2RUYQL": "20261211T202300.603Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261207T094550.724Z",
             "#Q0YJ2GPYY": "20261211T123054.859Z",
@@ -6774,16 +6774,22 @@
                 }
             ],
             "wins": 5,
-            "losses": 6,
+            "losses": 7,
             "players": [
-                "Bensie",
-                "mauza"
+                "mauza",
+                "Bensie"
             ],
             "tags": [
-                "2QRVR9L8",
-                "2P0U2RLGY"
+                "2P0U2RLGY",
+                "2QRVR9L8"
             ],
             "recent_matches": [
+                {
+                    "time": "20261211T201420.273Z",
+                    "result": "loss",
+                    "player": "mauza",
+                    "tag": "2P0U2RLGY"
+                },
                 {
                     "time": "20261211T175821.262Z",
                     "result": "win",
@@ -723145,6 +723151,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000000-26000008-26000018-26000021-26000045-26000064-27000000-28000001": {
+            "cards": [
+                {
+                    "id": 26000064,
+                    "name": "Firecracker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
+                },
+                {
+                    "id": 26000045,
+                    "name": "Executioner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/9XL5BP2mqzV8kza6KF8rOxrpCZTyuGLp2l413DTjEoM.png"
+                },
+                {
+                    "id": 26000018,
+                    "name": "Mini P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Fmltc4j3Ve9vO_xhHHPEO3PRP3SmU2oKp2zkZQHRZT4.png"
+                },
+                {
+                    "id": 26000021,
+                    "name": "Hog Rider",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Ubu0oUl8tZkusnkZf8Xv9Vno5IO29Y-jbZ4fhoNJ5oc.png"
+                },
+                {
+                    "id": 27000000,
+                    "name": "Cannon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/nZK1y-beLxO5vnlyUhK6-2zH2NzXJwqykcosqQ1cmZ8.png"
+                },
+                {
+                    "id": 26000008,
+                    "name": "Barbarians",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/TvJsuu2S4yhyk1jVYUAQwdKOnW4U77KuWWOTPOWnwfI.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
