@@ -1441,6 +1441,8 @@ def render_html_template(
     konsequenzen_html="",
     leistungstraeger_html="",
     fame_zeitraum="",
+    score_erklaerung="",
+    score_gewichte_kurz="",
     opponent_meta_html="",
     warlog_data=None,
     join_cta_html=""
@@ -1957,7 +1959,7 @@ def render_html_template(
                         <li><span class="i18n-de"><b>Anwesenheit:</b> In wie vielen Kriegen seit deinem Beitritt warst du aktiv dabei? <br><span style="color:#94a3b8; font-size:0.9em;">Beispiel: 8/10 bedeutet du hast 8 von 10 möglichen Kriegen mitgespielt. Die Kriege vor deinem Beitritt zählen nie gegen dich.</span></span><span class="i18n-en"><b>Attendance:</b> In how many wars since you joined were you actively present? <br><span style="color:#94a3b8; font-size:0.9em;">Example: 8/10 means you participated in 8 out of 10 possible wars. Wars before you joined never count against you.</span></span></li>
                         <li><span class="i18n-de"><b>Farben:</b> 🟢 ≥ 80% Anwesenheit, 🟡 ≥ 50%, 🔴 unter 50%, 🔵 Welpenschutz (nur erster Clankrieg)</span><span class="i18n-en"><b>Colors:</b> 🟢 ≥ 80% attendance, 🟡 ≥ 50%, 🔴 below 50%, 🔵 Pup protection (first clan war only)</span></li>
                     </ul>
-                    <p style="color:#94a3b8; font-size:0.9em;"><span class="i18n-de">Im Hintergrund läuft ein gewichtetes Bewertungs-System aus drei Faktoren: <b>50% Deck-Nutzung</b> (hast du alle Decks gespielt?), <b>30% Dabei-Quote</b> (warst du in den Kriegen dabei?) und <b>20% Qualität</b> (wie viele Punkte pro Deck?). Dieser Score ist die Grundlage für Strikes und Beförderungen.</span><span class="i18n-en">Behind the scenes, a weighted scoring system runs on three factors: <b>50% Deck Usage</b> (did you play all your decks?), <b>30% Attendance Rate</b> (were you present in the wars?) and <b>20% Quality</b> (how many points per deck?). This score is the basis for strikes and promotions.</span></p>
+                    <p style="color:#94a3b8; font-size:0.9em;">{score_erklaerung}</p>
                     <div style="overflow-x:auto;">
                         <table class="wiki-table">
                             <tr><th><span class="i18n-de">Spieler</span><span class="i18n-en">Player</span></th><th><span class="i18n-de">Check</span><span class="i18n-en">Check</span></th><th><span class="i18n-de">Status</span><span class="i18n-en">Status</span></th><th><span class="i18n-de">Dabei</span><span class="i18n-en">Present</span></th><th><span class="i18n-de">Deck-Nutzung</span><span class="i18n-en">Deck Usage</span></th><th><span class="i18n-de">Ø Fame/Deck</span><span class="i18n-en">Avg Fame/Deck</span></th><th><span class="i18n-de">Fame gesamt</span><span class="i18n-en">Total Fame</span></th><th><span class="i18n-de">Trend</span><span class="i18n-en">Trend</span></th><th>🃏 <span class="i18n-de">Spenden</span><span class="i18n-en">Donations</span></th></tr>
@@ -2061,7 +2063,7 @@ def render_html_template(
                 <div class="accordion-content">
                     <p><span class="i18n-de">In der Übersicht seht ihr zwei Clan-Werte, die absichtlich zwei verschiedene Fragen beantworten: <b>Wie zuverlässig spielen wir unsere Decks aus?</b> und <b>wie stark kämpfen wir pro Deck?</b></span><span class="i18n-en">In the overview you see two clan values that intentionally answer two different questions: <b>How reliably do we play our decks?</b> and <b>how strongly do we fight per deck?</b></span></p>
                     <ul>
-                        <li><span class="i18n-de"><b>📈 Clan-Durchschnitt:</b> Zeigt den Durchschnitt des gewichteten Scores aller aktiven Mitglieder (50% Deck-Nutzung, 30% Anwesenheit, 20% Kampfqualität). Beispiel: <b>90%+</b> ist stark, weil fast alle ihre Decks sauber spielen. Ein Wert um <b>60%</b> oder darunter zeigt, dass dem Clan viele Decks fehlen.</span><span class="i18n-en"><b>📈 Clan Average:</b> Shows the average of the weighted score of all active members (50% deck usage, 30% attendance, 20% battle quality). Example: <b>90%+</b> is strong because almost everyone plays their decks cleanly. A value around <b>60%</b> or below shows that the clan is missing many decks.</span></li>
+                        <li><span class="i18n-de"><b>📈 Clan-Durchschnitt:</b> Zeigt den Durchschnitt des gewichteten Scores aller aktiven Mitglieder ({score_gewichte_kurz}). Beispiel: <b>90%+</b> ist stark, weil fast alle ihre Decks sauber spielen. Ein Wert um <b>60%</b> oder darunter zeigt, dass dem Clan viele Decks fehlen.</span><span class="i18n-en"><b>📈 Clan Average:</b> Shows the average of the weighted score of all active members. Example: <b>90%+</b> is strong because almost everyone plays their decks cleanly. A value around <b>60%</b> or below shows that the clan is missing many decks.</span></li>
                         <li><span class="i18n-de"><b>⚔️ Clan-Ø Punkte:</b> Dieser Wert teilt die <b>gesamten aktuellen Kriegspunkte</b> des Clans durch die <b>gesamt gespielten Decks</b> der aktiven Mitglieder. Er zeigt also, wie stark der Clan pro eingesetztem Deck kämpft. Beispiel: Ein Wert von <b>185+</b> ist stark (viele Siege). <b>162</b> ist ein solider Durchschnitt. Werte unter <b>130</b> sind auffällig schwach und deuten auf Bootsangriffe oder viele Niederlagen hin.</span><span class="i18n-en"><b>⚔️ Clan Avg Points:</b> This value divides the <b>total current war points</b> of the clan by the <b>total decks played</b> by active members. It shows how strongly the clan fights per deployed deck. Example: A value of <b>185+</b> is strong (many wins). <b>162</b> is a solid average. Values below <b>130</b> are notably weak and indicate boat attacks or many losses.</span></li>
                         <li><span class="i18n-de"><b>Verteilungsampel (🟢 🟡 🔴):</b> Direkt unter dem Clan-Ø Punkte-Wert seht ihr wie viele aktive Spieler in welchem Bereich liegen: 🟢 stark (≥ 162 Punkte/Deck), 🟡 solide (130–161), 🔴 auffällig (&lt; 130). So sieht man auf einen Blick, ob ein niedriger Clan-Wert an wenigen Ausreißern oder am gesamten Clan liegt.</span><span class="i18n-en"><b>Distribution traffic light (🟢 🟡 🔴):</b> Directly below the Clan Avg Points value you can see how many active players are in which range: 🟢 strong (≥ 162 points/deck), 🟡 solid (130–161), 🔴 notable (&lt; 130). This shows at a glance whether a low clan value is due to a few outliers or the entire clan.</span></li>
                         <li><span class="i18n-de"><b>Trend-Pfeil (▲ / ▼):</b> Zeigt die Veränderung des Clan-Ø Punkte-Werts gegenüber der Vorwoche. Erscheint ab dem zweiten Weekly Run nach einem Update.</span><span class="i18n-en"><b>Trend arrow (▲ / ▼):</b> Shows the change of the Clan Avg Points value compared to the previous week. Appears from the second weekly run after an update.</span></li>
@@ -2982,10 +2984,13 @@ def generate_html_report(
         player_tag = str(getattr(row, "player_tag", "") or "")
         profile = _player_profiles.get(player_tag, {})
 
-        # Score-Logik: Gewichteter 3-Faktor-Score
-        # 50% Deck-Vollstaendigkeit: Wie viele der moeglichen Decks wurden gespielt?
-        # 30% Dabei-Quote (Anwesenheit): In wie vielen Kriegen war der Spieler dabei?
-        # 20% Qualitaet: Normierter Ø Fame/Deck-Wert (75 = min, 225 = max)
+        # Score-Logik. Welches Modell gilt, entscheidet SCORE_MODELL_ERFUELLUNG,
+        # die Gewichte stehen in config.py (SCORE_GEWICHT_*). Hier keine Prozent-
+        # werte nennen - sonst driftet der Kommentar von der Rechnung weg.
+        #   Erfuellung: gespielte Decks / (Kriege im Clan x 16). Ein verpasster
+        #               Krieg zaehlt als 0 von 16, die Anwesenheit steckt darin.
+        #   Qualitaet : Normierter Ø Fame/Deck-Wert (75 = min, 225 = max)
+        # anwesenheits_rate wird im alten Modell gebraucht und bleibt deshalb.
         anwesenheits_rate = (wars_with_participation / wars_in_history_window) if wars_in_history_window > 0 else 0.0
         max_moegliche_decks   = wars_with_participation * 16
         deck_vollstaendigkeit = (decks_total / max_moegliche_decks) if max_moegliche_decks > 0 else 0.0
@@ -3006,7 +3011,7 @@ def generate_html_report(
             + f" ({_fame_zeitraum_en.replace('Avg ', '')}). The running war is not counted."
         )
 
-        # Score-Berechnung: 50% Deck-Vollständigkeit + 30% Dabei-Quote + 20% Qualität
+        # Score-Berechnung: Gewichte stehen in config.py (SCORE_GEWICHT_*)
         qualitaet = max(0.0, min(1.0, (fame_per_deck - 75) / 150)) if fame_per_deck > 0 else 0.0
 
         if SCORE_MODELL_ERFUELLUNG:
@@ -4295,6 +4300,50 @@ def generate_html_report(
     # das ist ein haeufiger Grund, warum gute Spieler still den Clan verlassen.
     # Bewusst nur Zahlen: Namen gehoeren in den Leitungsbereich, nicht auf die
     # oeffentliche Seite (dieselbe Linie wie bei den Spenden-Auffaelligkeiten).
+    # ── Erklaertext zur Score-Formel ──────────────────────────────────────────
+    # Die Gewichte kommen aus config.py und werden NICHT noch einmal in den Text
+    # geschrieben. Vorher stand "50% Deck-Nutzung, 30% Anwesenheit, 20% Kampf-
+    # qualitaet" fest im Template. Nach der Umstellung auf SCORE_MODELL_ERFUELLUNG
+    # am 22.09.2026 erklaerte die Regelseite dadurch fast drei Monate lang eine
+    # Formel, die es nicht mehr gab - gerechnet wurde laengst anders.
+    if SCORE_MODELL_ERFUELLUNG:
+        score_gewichte_kurz = t(
+            f"{SCORE_GEWICHT_ERFUELLUNG}% Erfüllung, {SCORE_GEWICHT_QUALITAET}% Kampfqualität",
+            f"{SCORE_GEWICHT_ERFUELLUNG}% fulfilment, {SCORE_GEWICHT_QUALITAET}% battle quality",
+        )
+        score_erklaerung = t(
+            f"Im Hintergrund läuft ein gewichtetes Bewertungs-System aus zwei Faktoren: "
+            f"<b>{SCORE_GEWICHT_ERFUELLUNG}% Erfüllung</b> (wie viele deiner möglichen Decks hast du gespielt? "
+            f"Ein ausgelassener Kriegstag zählt als 0 von 16) und "
+            f"<b>{SCORE_GEWICHT_QUALITAET}% Qualität</b> (wie viele Punkte pro Deck?). "
+            f"Die Anwesenheit steckt in der Erfüllung und wird nicht extra belohnt – "
+            f"wer immer auftaucht, aber kaum spielt, kommt damit nicht mehr durch. "
+            f"Dieser Score ist die Grundlage für Verwarnungen und Beförderungen.",
+            f"Behind the scenes a weighted scoring system runs on two factors: "
+            f"<b>{SCORE_GEWICHT_ERFUELLUNG}% fulfilment</b> (how many of your possible decks did you play? "
+            f"A skipped war day counts as 0 out of 16) and "
+            f"<b>{SCORE_GEWICHT_QUALITAET}% quality</b> (how many points per deck?). "
+            f"Attendance is part of fulfilment and is no longer rewarded separately – "
+            f"showing up without playing is not enough any more. "
+            f"This score is the basis for warnings and promotions.",
+        )
+    else:
+        _rest = max(0, 100 - SCORE_GEWICHT_QUALITAET)
+        score_gewichte_kurz = t(
+            f"{_rest}% Deck-Nutzung und Anwesenheit, {SCORE_GEWICHT_QUALITAET}% Kampfqualität",
+            f"{_rest}% deck usage and attendance, {SCORE_GEWICHT_QUALITAET}% battle quality",
+        )
+        score_erklaerung = t(
+            f"Im Hintergrund läuft ein gewichtetes Bewertungs-System: "
+            f"<b>{_rest}% Deck-Nutzung und Anwesenheit</b> und "
+            f"<b>{SCORE_GEWICHT_QUALITAET}% Qualität</b> (wie viele Punkte pro Deck?). "
+            f"Dieser Score ist die Grundlage für Verwarnungen und Beförderungen.",
+            f"Behind the scenes a weighted scoring system runs: "
+            f"<b>{_rest}% deck usage and attendance</b> and "
+            f"<b>{SCORE_GEWICHT_QUALITAET}% quality</b> (how many points per deck?). "
+            f"This score is the basis for warnings and promotions.",
+        )
+
     konsequenzen_html = ""
     if ZEIGE_KONSEQUENZEN_BLOCK:
         _demoted = len(strikes_data.get("demoted_this_week", []))
@@ -4506,6 +4555,8 @@ def generate_html_report(
         konsequenzen_html=konsequenzen_html,
         leistungstraeger_html=leistungstraeger_html,
         fame_zeitraum=t(_fame_zeitraum_de, _fame_zeitraum_en),
+        score_erklaerung=score_erklaerung,
+        score_gewichte_kurz=score_gewichte_kurz,
         opponent_meta_html=opponent_meta_html,
         warlog_data=warlog_data,
         join_cta_html=join_cta_html

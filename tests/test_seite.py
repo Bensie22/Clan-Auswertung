@@ -784,3 +784,58 @@ def test_wochenlauf_startet_erst_nach_dem_warlog_refresh():
         assert wochentag == "1", f"Wochenlauf soll montags starten, steht aber auf {wochentag}"
         assert int(stunde) >= 12, f"{ausdruck} liegt vor dem Warlog-Refresh"
         assert minute.isdigit(), f"{ausdruck} laeuft mehrmals pro Stunde"
+
+
+# ── Erklaertext zur Score-Formel ────────────────────────────────────────────
+
+
+def test_regelseite_nennt_die_geltenden_gewichte(seite):
+    """Jedes Gewicht im Erklaertext muss zu config.py passen.
+
+    Vom 22.09. bis 11.12.2026 stand auf der Regelseite "50% Deck-Nutzung,
+    30% Anwesenheit, 20% Kampfqualität", obwohl SCORE_MODELL_ERFUELLUNG
+    laengst mit 80/20 rechnete. Fast drei Monate lang erklaerte die Seite
+    damit eine Formel, die es nicht mehr gab - und niemandem fiel es auf,
+    weil nichts kaputt war, nur falsch.
+    """
+    from config import (
+        SCORE_GEWICHT_ERFUELLUNG,
+        SCORE_GEWICHT_QUALITAET,
+        SCORE_MODELL_ERFUELLUNG,
+    )
+
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    nur_text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+
+    erwartet = {
+        "Erfüllung": SCORE_GEWICHT_ERFUELLUNG,
+        "Qualität": SCORE_GEWICHT_QUALITAET,
+        "Kampfqualität": SCORE_GEWICHT_QUALITAET,
+    }
+    # Nur GEWICHTE pruefen, keine Schwellwerte. Die Farblegende sagt zu Recht
+    # "🟢 ≥ 80% Anwesenheit" - das ist eine Grenze, kein Gewicht. Ein Test, der
+    # darauf anspringt, meckert bei harmlosem Text und wird bald ignoriert.
+    VERGLEICH = ("≥", "≤", ">", "<", "unter", "über", "ab ", "mindestens", "mehr als")
+    muster = r"(\d+)\s?%\s?(Erfüllung|Kampfqualität|Qualität|Deck-Nutzung|Anwesenheit|Dabei-Quote)"
+
+    treffer = []
+    for m in re.finditer(muster, nur_text):
+        davor = nur_text[max(0, m.start() - 14):m.start()]
+        if any(v in davor for v in VERGLEICH):
+            continue
+        treffer.append((m.group(1), m.group(2)))
+    assert treffer, "die Seite erklaert die Score-Formel gar nicht mehr"
+
+    for wert, faktor in treffer:
+        assert faktor in erwartet, (
+            f"'{wert}% {faktor}' benennt einen Faktor, den es im aktiven Modell "
+            f"nicht gibt (SCORE_MODELL_ERFUELLUNG={SCORE_MODELL_ERFUELLUNG})"
+        )
+        assert int(wert) == erwartet[faktor], (
+            f"Seite sagt '{wert}% {faktor}', config.py sagt {erwartet[faktor]}%"
+        )
+
+    # Die Summe muss 100 ergeben, sonst erklaert die Seite eine Rechnung,
+    # die nicht aufgeht - egal ob die Einzelwerte zu config.py passen.
+    assert SCORE_GEWICHT_ERFUELLUNG + SCORE_GEWICHT_QUALITAET == 100, \
+        "SCORE_GEWICHT_ERFUELLUNG + SCORE_GEWICHT_QUALITAET ergibt nicht 100"
