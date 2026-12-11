@@ -25,8 +25,10 @@ import smtplib
 # === 1. Konfiguration & Pfade ===
 
 from app.promotion import ist_befoerderungsreif
-from app.verwarnung import karenzzeit_aktiv, verwarnungs_gruende
+from app.utils import normalize_tag
+from app.verwarnung import karenzzeit_aktiv, verwarnungs_gruende, massnahme_fuer
 from config import (
+    APP_CONFIG,
     STRIKE_THRESHOLD, DROPPER_THRESHOLD, MIN_PARTICIPATION,
     BADGE_STARK_SCORE, BADGE_STARK_FAME,
     BADGE_STABIL_SCORE, BADGE_STABIL_FAME,
@@ -41,22 +43,12 @@ from config import (
     ZEIGE_ERWARTUNG_BEITRITT, ERWARTUNG_DECKS_PRO_KRIEG,
     FAME_SCHNITT_ALLE_KRIEGE,
     QUALITAET_SPIELER_GUT, QUALITAET_SPIELER_SOLIDE, STREAK_MIN_KRIEGE,
+    DECK_QUOTE_GUT, DECK_QUOTE_SOLIDE,
+    PROGNOSE_EFF_RUECKFALL, PROGNOSE_EFF_MIN, PROGNOSE_EFF_MAX,
 )
 
-APP_CONFIG = {
-    "STRIKE_THRESHOLD":    STRIKE_THRESHOLD,
-    "DROPPER_THRESHOLD":   DROPPER_THRESHOLD,
-    "MIN_PARTICIPATION":   MIN_PARTICIPATION,
-    "BADGE_STARK_SCORE":   BADGE_STARK_SCORE,
-    "BADGE_STARK_FAME":    BADGE_STARK_FAME,
-    "BADGE_STABIL_SCORE":  BADGE_STABIL_SCORE,
-    "BADGE_STABIL_FAME":   BADGE_STABIL_FAME,
-    "TIER_SEHR_STARK":     TIER_SEHR_STARK,
-    "TIER_SOLIDE":         TIER_SOLIDE,
-    "CLAN_RELIABLE_GREEN": CLAN_RELIABLE_GREEN,
-    "CLAN_RELIABLE_YELLOW":CLAN_RELIABLE_YELLOW,
-    "PROMOTION_FAME_MIN":  PROMOTION_FAME_MIN,
-}
+# APP_CONFIG kommt aus config.py - siehe dort, warum es nicht mehr
+# zweimal handgepflegt wird (der Batch kannte 12 der 16 Schluessel).
 
 CHAT_COLORS = ["#38bdf8", "#a855f7", "#ef4444", "#f97316", "#10b981", "#fbbf24", "#6366f1", "#ec4899"]
 MAHNWACHE_COLORS = ["#7dd3fc", "#fdba74"]
@@ -130,7 +122,15 @@ def t(de: str, en: str) -> str:
 
 
 def normalize_player_tag(tag: str) -> str:
-    return str(tag or "").strip().upper()
+    """Delegiert an app/utils.py::normalize_tag – CLAUDE.md Regel 12.
+
+    Die eigene Fassung liess das fuehrende "#" weg und dekodierte kein "%23".
+    Sie funktionierte nur, weil die CSV-Tags es schon mitbringen: alle vier
+    Schluessel in strikes.json tragen es. Haette eine Zeile einmal einen Tag
+    ohne "#" geliefert, waere die Verwarnung unter einem Schluessel gelandet,
+    den die API (die normalize_tag benutzt) nie gefunden haette.
+    """
+    return normalize_tag(tag)
 
 
 def normalize_player_name(name: str) -> str:
@@ -2130,7 +2130,7 @@ def render_html_template(
 
                 <button class="accordion-btn">⚖️ {t('Regeln bei Inaktivität', 'Rules on Inactivity')}</button>
                 <div class="accordion-content">
-                    <p><span class="i18n-de">Wer verhindert ist, meldet sich vorher ab — das ist jederzeit okay. Wer ohne Abmeldung gar nicht kämpft (0 von 4 Decks), muss mit sofortiger Degradierung oder Rauswurf rechnen.</span><span class="i18n-en">If you can't make it, just let us know in advance — that's always fine. Anyone who doesn't fight at all without prior notice (0 out of 4 decks) faces immediate demotion or removal.</span></p>
+                    <p><span class="i18n-de">Wer verhindert ist, meldet sich vorher ab — das ist jederzeit okay. Maßgeblich ist danach der Score: Wer unter <b>{STRIKE_THRESHOLD}</b> liegt, bekommt eine Verwarnung — das sind über das Bewertungsfenster hinweg weniger als etwa die Hälfte der möglichen Decks, nicht erst gar kein Kampf. <b>Ältester, Vize und Anführer</b> werden dann eine Rang-Stufe tiefer gesetzt, <b>Mitglieder</b> stehen direkt auf der Verabschiedungsliste — diese Stufe der zweiten Chance gibt es für sie nicht.</span><span class="i18n-en">If you can't make it, just let us know in advance — that's always fine. After that the score decides: anyone below <b>{STRIKE_THRESHOLD}</b> gets a warning — over the rating window that means fewer than roughly half of the possible decks, not only those who don't fight at all. <b>Elders, co-leaders and the leader</b> are then moved down one rank, <b>members</b> go straight onto the farewell list — they don't have that second-chance step.</span></p>
                     <p style="background: rgba(56,189,248,0.08); border-left: 3px solid #38bdf8; padding: 10px 14px; border-radius: 6px;"><span class="i18n-de"><b>Zwei getrennte Dinge — bitte nicht verwechseln:</b><br>
                     <b>1. Der Kriegstag.</b> Ein komplett ausgelassener Kriegstag ohne Abmeldung wird von der Clanleitung von Hand angesprochen. Das ist eine Entscheidung von Menschen, keine Rechnung.<br>
                     <b>2. Die Wochen-Auswertung.</b> Einmal pro Woche läuft die automatische Bewertung über den Score (siehe unten). Wer dabei unter <b>{strike_threshold_txt}</b> liegt, bekommt einen internen Hinweis; wer darüber liegt, baut einen bestehenden Hinweis wieder ab. Ein einzelner schwacher Kriegstag führt hier nicht automatisch zu einer Maßnahme — entscheidend ist das Wochenbild.<br>
@@ -2181,7 +2181,7 @@ def render_html_template(
                     <p><span class="i18n-de">Die <b>Deck-Nutzung</b>-Spalte zeigt, wie viele deiner möglichen Kriegs-Decks du tatsächlich gespielt hast — das ist der <b>wichtigste Einzelfaktor</b> im Bewertungs-System</span><span class="i18n-en">The <b>Deck Usage</b> column shows how many of your available war decks you actually played — this is the <b>most important single factor</b> in the scoring system</span> {deck_anteil_satz}</p>
                     <p><span class="i18n-de">Die Zahl <b>X/Y</b> bedeutet: Du hast X von maximal Y Decks gespielt.</span><span class="i18n-en">The number <b>X/Y</b> means: You played X out of a maximum of Y decks.</span> <br><span style="color:#94a3b8; font-size:0.9em;">{deck_nenner_satz}</span></p>
                     <ul>
-                        <li><span class="i18n-de"><b>Farben:</b> 🟢 ≥ 90% gespielt, 🟡 ≥ 70%, 🔴 unter 70%</span><span class="i18n-en"><b>Colors:</b> 🟢 ≥ 90% played, 🟡 ≥ 70%, 🔴 below 70%</span></li>
+                        <li><span class="i18n-de"><b>Farben:</b> 🟢 ≥ {DECK_QUOTE_GUT:.0%} gespielt, 🟡 ≥ {DECK_QUOTE_SOLIDE:.0%}, 🔴 unter {DECK_QUOTE_SOLIDE:.0%}</span><span class="i18n-en"><b>Colors:</b> 🟢 ≥ {DECK_QUOTE_GUT:.0%} played, 🟡 ≥ {DECK_QUOTE_SOLIDE:.0%}, 🔴 below {DECK_QUOTE_SOLIDE:.0%}</span></li>
                         <li><span class="i18n-de"><b>Warum so wichtig?</b> Jedes nicht gespielte Deck kostet den Clan direkt Medaillen. Wer zuverlässig alle Decks einsetzt, ist für das Team wertvoller als jemand, der zwar hervorragende Einzelkämpfe liefert, aber oft Decks stehen lässt.</span><span class="i18n-en"><b>Why so important?</b> Every unplayed deck directly costs the clan medals. Anyone who reliably plays all decks is more valuable to the team than someone who delivers outstanding battles but often leaves decks unused.</span></li>
                         <li><span class="i18n-de"><b>Beispiel:</b> 160/160 🟢 = Alle Decks in allen Kriegen gespielt. Perfekt!</span><span class="i18n-en"><b>Example:</b> 160/160 🟢 = All decks played in all wars. Perfect!</span></li>
                         <li><span class="i18n-de"><b>Beispiel:</b> 95/160 🔴 = Trotz voller Anwesenheit wurden viele Decks nicht gespielt — hier liegt der größte Verbesserungshebel.</span><span class="i18n-en"><b>Example:</b> 95/160 🔴 = Despite full attendance many decks were not played — this is where the biggest room for improvement lies.</span></li>
@@ -2201,7 +2201,7 @@ def render_html_template(
 
                 <button class="accordion-btn">🟢🟡🔴 {t('Der Trend (Deine Konstanz)', 'The Trend (Your Consistency)')}</button>
                 <div class="accordion-content">
-                    <p><span class="i18n-de">Die Ampel-Punkte zeigen deine Zuverlässigkeit der letzten <b>6 Wochen</b> auf einen Blick. Jeder Punkt steht für eine Woche, wobei der <b>Punkt ganz rechts die aktuellste Auswertung</b> ist.</span><span class="i18n-en">The traffic light dots show your reliability over the last <b>6 weeks</b> at a glance. Each dot represents a week, with the <b>rightmost dot being the most recent evaluation</b>.</span></p>
+                    <p><span class="i18n-de">Die Ampel-Punkte zeigen deine Zuverlässigkeit der letzten <b>6 Wochen</b> auf einen Blick. Jeder Punkt steht für einen Krieg — gemessen wird die <b>Deck-Nutzung</b> dieses Krieges, mit denselben Grenzen wie in der Deck-Spalte (🟢 ≥ {DECK_QUOTE_GUT:.0%}, 🟡 ≥ {DECK_QUOTE_SOLIDE:.0%}, 🔴 darunter). <b>Der Punkt ganz rechts ist die aktuellste Auswertung</b>.</span><span class="i18n-en">The traffic light dots show your reliability over the last <b>6 weeks</b> at a glance. Each dot is one war and measures that war's <b>deck usage</b>, with the same boundaries as the deck column (🟢 ≥ {DECK_QUOTE_GUT:.0%}, 🟡 ≥ {DECK_QUOTE_SOLIDE:.0%}, 🔴 below). The <b>rightmost dot is the most recent evaluation</b>.</span></p>
                     <p style="color:#94a3b8; font-size:0.9em;"><span class="i18n-de">6 Wochen sind bewusst gewählt: Der Trend soll den vollen Kontext der Teilnahme über mehrere Wochen zeigen – ob jemand konstant dabei ist oder schwankt.</span><span class="i18n-en">6 weeks is a deliberate choice: the trend is meant to show the full context of participation over several weeks — whether someone is consistently active or inconsistent.</span></p>
                     <div style="overflow-x:auto;">
                         <table class="wiki-table">
@@ -3449,9 +3449,12 @@ def generate_html_report(
             # Ab hier: Spieler war im Clan. 0 Decks ist damit ein bewusst verpasster Krieg
             # und bekommt einen roten Punkt statt wie bisher zu verschwinden.
             ratio = w_decks / 16
-            if ratio >= 0.90:
+            # Dieselben Grenzen wie die Deck-Spalte. Die Punkte nahmen vorher
+            # 0.50 als Gelbgrenze, die Spalte 0.70 - gleiche Groesse, gleiche
+            # Tabellenzeile, und nur die Spalte stand in der Legende.
+            if ratio >= DECK_QUOTE_GUT:
                 trend_dots.append("🟢")
-            elif ratio >= 0.50:
+            elif ratio >= DECK_QUOTE_SOLIDE:
                 trend_dots.append("🟡")
             else:
                 trend_dots.append("🔴")
@@ -3507,15 +3510,25 @@ def generate_html_report(
 
         strike_val = strikes.get(strike_key, 0)
 
-        if apply_strikes_now and strike_val >= 1:
-            if not is_urlaub:
-                if raw_role in ["leader", "coleader", "elder"]:
-                    strikes_data.setdefault("demoted_this_week", []).append(name)
-                    strikes[strike_key] = 0
-                elif raw_role == "member":
-                    strikes_data.setdefault("kicked_this_week", []).append(name)
-                    kicked_players[name] = heute_datum
-                    strikes[strike_key] = 1
+        if apply_strikes_now:
+            # Gemeinsame Regel, siehe app/verwarnung.py::massnahme_fuer. Vorher
+            # pruefte dieser Block nur not is_urlaub, waehrend der Zaehler oben
+            # zusaetzlich score_bewertbar und den Welpenschutz beachtet - ein
+            # Strike aus einer frueheren Woche konnte also noch zuschlagen,
+            # nachdem der Spieler unbewertbar geworden war. Und commander_mode
+            # entschied ueber denselben Rauswurf nach einer anderen Grenze.
+            _massnahme = massnahme_fuer(
+                role=raw_role, score=score, strikes=strike_val,
+                is_urlaub=is_urlaub, score_bewertbar=score_bewertbar,
+                wars_in_window=wars_in_history_window,
+            )
+            if _massnahme == "degradierung":
+                strikes_data.setdefault("demoted_this_week", []).append(name)
+                strikes[strike_key] = 0
+            elif _massnahme == "rauswurf":
+                strikes_data.setdefault("kicked_this_week", []).append(name)
+                kicked_players[name] = heute_datum
+                strikes[strike_key] = 1
 
         # Hinweis: strike_badge wird berechnet und in player_stats mitgefuehrt, aber bewusst
         # NICHT in die oeffentliche Tabelle gerendert – eine Verwarnung ist eine interne
@@ -4050,8 +4063,9 @@ def generate_html_report(
 
                 played = [c for c in radar_clans if c["decks_used"] > 0]
                 eff_values = [get_eff(c) for c in played if get_eff(c) is not None]
-                fallback_eff = round(sum(eff_values) / len(eff_values)) if eff_values else 160
-                fallback_eff = max(75, min(250, fallback_eff))
+                fallback_eff = (round(sum(eff_values) / len(eff_values)) if eff_values
+                                else PROGNOSE_EFF_RUECKFALL)
+                fallback_eff = max(PROGNOSE_EFF_MIN, min(PROGNOSE_EFF_MAX, fallback_eff))
 
                 def project_rank_asymmetric(clans, our_eff: int):
                     results = []
@@ -4554,7 +4568,13 @@ def generate_html_report(
 
                 # Ø Fame/Deck Farbe
                 fpd = p["fame_per_deck"]
-                fpd_color = "#10b981" if fpd >= APP_CONFIG.get("BADGE_STARK_FAME", 162) else "#fbbf24" if fpd >= APP_CONFIG.get("DROPPER_THRESHOLD", 130) else "#ef4444"
+                # Spieler-Skala, dieselbe wie die Verteilungsampel unter der Tabelle.
+                # Vorher BADGE_STARK_FAME (185) hier und 162 dort: 162-184 Punkte
+                # ergaben eine gelbe Zelle und direkt darunter einen gruenen Punkt.
+                # Der Rueckfall ".get(..., 162)" bestritt obendrein die Konstante.
+                fpd_color = ("#10b981" if fpd >= QUALITAET_SPIELER_GUT
+                             else "#fbbf24" if fpd >= QUALITAET_SPIELER_SOLIDE
+                             else "#ef4444")
 
                 # Fame gesamt formatiert
                 fame_total = p.get("war_points_total", 0)
@@ -4564,7 +4584,9 @@ def generate_html_report(
                 deck_vollst = p.get("deck_vollstaendigkeit", 0.0)
                 max_decks = p.get("max_moegliche_decks", 0)
                 total_decks_played = p.get("total_decks", 0)
-                deck_color = "#10b981" if deck_vollst >= 0.90 else "#fbbf24" if deck_vollst >= 0.70 else "#ef4444"
+                deck_color = ("#10b981" if deck_vollst >= DECK_QUOTE_GUT
+                              else "#fbbf24" if deck_vollst >= DECK_QUOTE_SOLIDE
+                              else "#ef4444")
                 deck_label = "Decksets" if max_decks > 0 else "-"
 
                 table_html += (
@@ -5356,7 +5378,13 @@ def main():
                         clan_tag_encoded = clan_tag_raw.replace("#", "%23")
                         clan_resp = requests.get(f"{BASE_URL}/clans/{clan_tag_encoded}", headers=headers, timeout=15)
                         if clan_resp.status_code == 200:
-                            member_count = clan_resp.json().get("members", 50)
+                            # Kein Rueckfall auf 50: eine erfundene Mitgliederzahl sieht
+                            # aus wie eine gemessene. Fehlt das Feld, zaehlen wir die
+                            # gelieferte Liste.
+                            _clan_json = clan_resp.json()
+                            member_count = _clan_json.get("members")
+                            if member_count is None:
+                                member_count = len(_clan_json.get("memberList") or [])
                         else:
                             member_count = min(len(participants), 50)
                     except Exception:

@@ -252,8 +252,9 @@ def war_prognose():
         })
 
     played = [c for c in clans if c["effizienz"] is not None]
-    fallback_eff = round(sum(c["effizienz"] for c in played) / len(played)) if played else 160
-    fallback_eff = max(75, min(250, fallback_eff))
+    fallback_eff = (round(sum(c["effizienz"] for c in played) / len(played)) if played
+                    else PROGNOSE_EFF_RUECKFALL)
+    fallback_eff = max(PROGNOSE_EFF_MIN, min(PROGNOSE_EFF_MAX, fallback_eff))
 
     us = next((c for c in clans if c["is_us"]), None)
     if not us:

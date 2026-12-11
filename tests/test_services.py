@@ -195,3 +195,106 @@ def test_kandidatenliste_ist_zwischen_den_kriegen_leer(monkeypatch):
     monkeypatch.setattr(services, "build_players_enriched", lambda: spieler)
     monkeypatch.setattr(services, "krieg_laeuft_jetzt", lambda: False)
     assert services.build_promotion_candidates() == []
+
+
+# ── Eine Maßnahmenregel für Batch, API und Pipeline ────────────────────────
+
+
+def test_rauswurfregel_schuetzt_dieselben_leute_wie_die_website():
+    """commander_mode empfahl den Rauswurf genau der geschützten Spieler.
+
+    Nachgestellt mit einem echten Lauf: Urlauber (Score 12), Welpenschutz-
+    Neuling (20) und Rückkehrer ohne wertbaren Krieg (8) standen in
+    decisions["remove"] – und das Mitglied mit Score 45, das der Wochenlauf
+    tatsächlich verabschiedet, stand nicht drin. Beide Richtungen falsch.
+    """
+    from app.verwarnung import massnahme_fuer
+
+    assert massnahme_fuer("member", 12.0, 0, True, True, 6) is None, "Urlaub"
+    assert massnahme_fuer("member", 20.0, 0, False, True, 1) is None, "Welpenschutz"
+    assert massnahme_fuer("member", 8.0, 0, False, False, 4) is None, "nicht bewertbar"
+    assert massnahme_fuer("member", 45.0, 1, False, True, 8) == "rauswurf"
+    assert massnahme_fuer("member", 80.0, 0, False, True, 8) is None
+
+
+def test_rang_entscheidet_ueber_degradierung_statt_rauswurf():
+    """Die "zweite Chance" gilt für Ältester und höher, nicht für Mitglieder."""
+    from app.verwarnung import massnahme_fuer
+
+    for rang in ("elder", "coleader", "leader"):
+        assert massnahme_fuer(rang, 30.0, 1, False, True, 6) == "degradierung", rang
+    assert massnahme_fuer("member", 30.0, 1, False, True, 6) == "rauswurf"
+
+
+def test_unbekannte_rolle_fuehrt_zu_keiner_massnahme():
+    """Ein Datenfehler darf niemanden aus dem Clan werfen.
+
+    Der alte Batch-Code reagierte auf raw_role == "member" und liess alles
+    andere liegen. Eine Regel, die im Zweifel "rauswurf" sagt, wäre die
+    teuerste mögliche Auslegung eines leeren Feldes.
+    """
+    from app.verwarnung import massnahme_fuer
+
+    for rolle in ("", None, "vizeanfuehrer", "unknown"):
+        assert massnahme_fuer(rolle, 10.0, 3, False, True, 9) is None, repr(rolle)
+
+
+def test_kickgrenze_steht_nur_an_einer_stelle():
+    """KICK_THRESHOLD darf nicht wieder zu einer zweiten Maßnahmengrenze werden.
+
+    Der Batch verabschiedete ab STRIKE_THRESHOLD (50), commander_mode ab
+    KICK_THRESHOLD (40), und die config nannte 40 als Kick-Grenze. Ein
+    Mitglied mit Score 45 bekam damit einen Verabschiedungstext, ohne in der
+    Rauswurf-Empfehlung der Pipeline zu stehen.
+    """
+    import ast
+    import pathlib
+
+    # Ueber den Syntaxbaum, nicht ueber den Text: sonst schlaegt der Test an
+    # den Kommentaren an, die erklaeren, warum die Grenze weg ist.
+    wurzel = pathlib.Path(__file__).resolve().parent.parent
+    treffer = []
+    for pfad in list(wurzel.glob("*.py")) + list((wurzel / "app").rglob("*.py")):
+        baum = ast.parse(pfad.read_text(encoding="utf-8"))
+        for knoten in ast.walk(baum):
+            if not isinstance(knoten, ast.Compare):
+                continue
+            namen = {n.id for n in ast.walk(knoten) if isinstance(n, ast.Name)}
+            if "KICK_THRESHOLD" in namen:
+                treffer.append(f"{pfad.name}:{knoten.lineno}")
+    assert not treffer, (
+        "KICK_THRESHOLD wird wieder als Grenze verglichen: " + ", ".join(treffer)
+        + " – die Massnahme haengt an STRIKE_THRESHOLD, siehe app/verwarnung.py"
+    )
+
+
+def test_app_config_ist_eine_einzige_quelle():
+    """api.py und der Batch hatten je ein eigenes, handgepflegtes Dict.
+
+    Der Batch kannte 12 der 16 Schlüssel, /config exportierte nur die
+    API-Kopie, und ein neuer Wert musste an zwei Stellen eingetragen werden.
+    """
+    import api
+    import config
+    import Master_Auswertung_GitHub as batch
+
+    assert api.APP_CONFIG is config.APP_CONFIG
+    assert batch.APP_CONFIG is config.APP_CONFIG
+    # Die Werte, die der Batch zur Laufzeit nachschlägt, müssen vorhanden sein.
+    for schluessel in ("STRIKE_THRESHOLD", "MIN_PARTICIPATION", "BADGE_STARK_FAME",
+                       "QUALITAET_SPIELER_GUT", "DECK_QUOTE_GUT", "STREAK_MIN_KRIEGE"):
+        assert schluessel in config.APP_CONFIG, schluessel
+
+
+def test_batch_normalisiert_tags_wie_die_api():
+    """Der Batch hatte einen eigenen Normalisierer ohne "#" und ohne %23.
+
+    Er funktionierte nur, weil die CSV-Tags das "#" mitbringen. Ein Tag ohne
+    hätte eine Verwarnung unter einem Schlüssel abgelegt, den die API nie
+    findet.
+    """
+    import Master_Auswertung_GitHub as batch
+    from app.utils import normalize_tag
+
+    for roh in ("#abc", "abc", "%23ABC", " #AbC ", "", None):
+        assert batch.normalize_player_tag(roh) == normalize_tag(roh), repr(roh)

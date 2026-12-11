@@ -3,7 +3,13 @@
 
 # --- Verwarnungs- & Kick-Schwellen ---
 STRIKE_THRESHOLD    = 50   # Score unter diesem Wert → Verwarnung
-KICK_THRESHOLD      = 40   # Score unter diesem Wert → Kick-Kandidat
+# ACHTUNG: Das ist NICHT die Grenze, an der tatsächlich verabschiedet wird.
+# Der Wochenlauf setzt ein Mitglied auf die Verabschiedungsliste, sobald es eine
+# Verwarnung trägt – also ab STRIKE_THRESHOLD. KICK_THRESHOLD lag bei 40 und
+# wurde nur von commander_mode.py benutzt, das damit einen anderen Personenkreis
+# vorschlug als der Batch verabschiedete. Die gemeinsame Regel steht in
+# app/verwarnung.py::massnahme_fuer; dieser Wert ist nur noch Anzeige.
+KICK_THRESHOLD      = 40   # nur Anzeige – die Maßnahme hängt an STRIKE_THRESHOLD
 
 # Karenzzeit nach einer Regeländerung: Bis zu diesem Tag (einschließlich) werden
 # KEINE automatischen Maßnahmen ausgeführt – keine Verwarnung, keine Degradierung,
@@ -50,6 +56,20 @@ QUALITAET_SPIELER_SOLIDE  = 130   # 🟡 solide ab hier, darunter 🔴 (= DROPPE
 # Die frühere Definition "mehrere Wochen 100 % Score" war unerreichbar
 # (Höchstwert über 278 Verlaufseinträge: 94,67) – siehe CLAUDE.md Regel 8.
 STREAK_MIN_KRIEGE = 3
+
+# Farbgrenzen der Deck-Quote – für die Spaltenfarbe UND die Trend-Punkte.
+# Die Punkte benutzten 0.90/0.50, die Spalte 0.90/0.70: derselbe Wert, dieselbe
+# Tabellenzeile, zwei Gelbgrenzen, und nur die der Spalte stand auf der Seite.
+DECK_QUOTE_GUT    = 0.90   # 🟢
+DECK_QUOTE_SOLIDE = 0.70   # 🟡, darunter 🔴
+
+# Rückfall und Plausibilitätsgrenzen der Kriegsprognose (Fame pro Deck).
+# Standen als nackte 160/75/250 zweimal im Code – im Batch und in
+# app/routes/war.py – mit identischen Werten, aber ohne gemeinsame Quelle.
+PROGNOSE_EFF_RUECKFALL = 160   # wenn kein Gegner bisher ein Deck gespielt hat
+PROGNOSE_EFF_MIN       = 75    # alles verloren
+PROGNOSE_EFF_MAX       = 250   # alles gewonnen
+
 MIN_PARTICIPATION  = 1     # Welpenschutz: Nur der erste Clankrieg ist geschützt
 
 # --- Deck-Vollständigkeit (wer immer dabei ist, aber nie fertig spielt) ---
@@ -137,3 +157,42 @@ ERWARTUNG_DECKS_PRO_KRIEG = 14     # von 16
 #    im Kriegsverlauf selbst nachrechnen.
 #    Der laufende Krieg bleibt in beiden Modi außen vor – er ist nicht fertig.
 FAME_SCHNITT_ALLE_KRIEGE = True
+
+
+# ── Ein einziges Schwellenwert-Dict ──────────────────────────────────────────
+# Stand bis 12/2026 zweimal handgepflegt: in api.py mit 16 Schlüsseln, in
+# Master_Auswertung_GitHub.py mit 12. Der Batch kannte KICK_THRESHOLD und die
+# SMART_*-Werte nicht, /config exportierte nur die API-Kopie, und wer einen Wert
+# ergänzte, musste an zwei Stellen daran denken. Beide importieren jetzt dieses
+# Dict. Der Zweck von /config ist genau das: keine Drift zwischen Frontend,
+# KI-Konfiguration und Backend.
+APP_CONFIG = {
+    "STRIKE_THRESHOLD":        STRIKE_THRESHOLD,
+    "KICK_THRESHOLD":          KICK_THRESHOLD,
+    "PROMOTION_FAME_MIN":      PROMOTION_FAME_MIN,
+    "PROMOTION_DONATIONS_MIN": PROMOTION_DONATIONS_MIN,
+    "DROPPER_THRESHOLD":       DROPPER_THRESHOLD,
+    "MIN_PARTICIPATION":       MIN_PARTICIPATION,
+    "BADGE_STARK_SCORE":       BADGE_STARK_SCORE,
+    "BADGE_STARK_FAME":        BADGE_STARK_FAME,
+    "BADGE_STABIL_SCORE":      BADGE_STABIL_SCORE,
+    "BADGE_STABIL_FAME":       BADGE_STABIL_FAME,
+    "TIER_SEHR_STARK":         TIER_SEHR_STARK,
+    "TIER_SOLIDE":             TIER_SOLIDE,
+    "CLAN_RELIABLE_GREEN":     CLAN_RELIABLE_GREEN,
+    "CLAN_RELIABLE_YELLOW":    CLAN_RELIABLE_YELLOW,
+    "SMART_RISIKO_THRESHOLD":  SMART_RISIKO_THRESHOLD,
+    "SMART_STARK_THRESHOLD":   SMART_STARK_THRESHOLD,
+    "COACHING_MID_THRESHOLD":  COACHING_MID_THRESHOLD,
+    "QUALITAET_SPIELER_GUT":    QUALITAET_SPIELER_GUT,
+    "QUALITAET_SPIELER_SOLIDE": QUALITAET_SPIELER_SOLIDE,
+    "STREAK_MIN_KRIEGE":        STREAK_MIN_KRIEGE,
+    "DECK_QUOTE_GUT":           DECK_QUOTE_GUT,
+    "DECK_QUOTE_SOLIDE":        DECK_QUOTE_SOLIDE,
+    "PROGNOSE_EFF_RUECKFALL":   PROGNOSE_EFF_RUECKFALL,
+    "PROGNOSE_EFF_MIN":         PROGNOSE_EFF_MIN,
+    "PROGNOSE_EFF_MAX":         PROGNOSE_EFF_MAX,
+    "SCORE_GEWICHT_ERFUELLUNG": SCORE_GEWICHT_ERFUELLUNG,
+    "SCORE_GEWICHT_QUALITAET":  SCORE_GEWICHT_QUALITAET,
+    "STRIKES_AUSGESETZT_BIS":   STRIKES_AUSGESETZT_BIS,
+}

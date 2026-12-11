@@ -1,6 +1,7 @@
 import json
 import sys
-from config import KICK_THRESHOLD, PROMOTION_FAME_MIN
+from config import STRIKE_THRESHOLD, PROMOTION_FAME_MIN
+from app.verwarnung import ist_rauswurf_kandidat
 from app.promotion import ist_befoerderungsreif
 
 
@@ -14,7 +15,7 @@ def build_remove_entry(player: dict) -> dict:
         "donations": player.get("donations", 0),
         "participation_count": player.get("participation_count", 0),
         "trend": player.get("trend", ""),
-        "reason": f"Score unter {KICK_THRESHOLD}",
+        "reason": f"Score unter {STRIKE_THRESHOLD}",
         "recommended_action": "kick_review"
     }
 
@@ -64,7 +65,19 @@ def run():
     for player in players:
         score = float(player.get("score", 0) or 0)
 
-        if score < KICK_THRESHOLD:
+        # Gemeinsame Regel, siehe app/verwarnung.py. Vorher stand hier
+        # score < KICK_THRESHOLD ohne jede Schutzregel: der Rauswurf wurde
+        # genau fuer Urlauber, Welpenschutz-Neulinge und Rueckkehrer ohne
+        # wertbaren Krieg empfohlen - und nicht fuer die Mitglieder, die der
+        # Wochenlauf tatsaechlich verabschiedet.
+        if ist_rauswurf_kandidat(
+            role=player.get("role", ""),
+            score=score,
+            strikes=int(player.get("strikes", 0) or 0),
+            is_urlaub=bool(player.get("is_urlaub", False)),
+            score_bewertbar=bool(player.get("score_bewertbar", True)),
+            wars_in_window=int(player.get("wars_in_window", 0) or 0),
+        ):
             decisions["remove"].append(build_remove_entry(player))
         elif is_promotable(player, krieg_laeuft):
             decisions["core"].append(build_core_entry(player))

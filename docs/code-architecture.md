@@ -93,6 +93,7 @@ Clan-Auswertung/
 | **`app/services.py`** | Composes data loaders into enriched player views; encodes score → badge / focus / trend / promotion-status / streak rules. | Talk to Supercell / HTTP. |
 | **`app/promotion.py`** | The promotion rule, once: fame in the running war + no active warning. Imported by `Master_Auswertung_GitHub.py`, `app/services.py`, `full_auto.py`, `commander_mode.py`. | Hold any other rule, import FastAPI, or read state files. |
 | **`app/verwarnung.py`** | The warning rule *with* its protections (vacation, pup protection, `score_bewertbar`, `is_urlaub`, grace period) and `karenzzeit_aktiv`. Imported by `Master_Auswertung_GitHub.py` and `app/services.py`. Reads `config.STRIKES_AUSGESETZT_BIS` at call time so there is one place to set it. | Import FastAPI or read state files — the caller passes the player's fields in. |
+| **`config.py::APP_CONFIG`** | The one threshold dict, exported by `/config`. Imported by `api.py` and `Master_Auswertung_GitHub.py`. | Be rebuilt by hand in either of them — that is how the batch came to know only 12 of 16 keys. |
 | **`app/routes/*`** | URL → service call → JSON shape. Thin. | Read state files directly; encode business rules. |
 | **`Master_Auswertung_GitHub.py`** | Cron-driven Supercell fetch + every state-file mutation + HTML report rendering + email. | Be imported elsewhere. |
 | **Pipeline scripts** | Pure transforms over `_prefetch.json`, each producing one `*_output.json`. | Reach the DB / Supercell directly (always call the deployed API). |

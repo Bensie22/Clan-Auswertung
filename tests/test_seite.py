@@ -1794,3 +1794,77 @@ def test_karenzzeit_regel_steht_nur_an_einer_stelle():
     assert "def karenzzeit_aktiv" not in quelle, \
         "der Batch hat wieder eine eigene Karenzzeit-Funktion"
     assert "from app.verwarnung import karenzzeit_aktiv" in quelle
+
+
+def test_punkte_skala_ist_in_zelle_und_ampel_dieselbe():
+    """Zellfarbe nahm BADGE_STARK_FAME (185), die Ampel darunter 162.
+
+    162–184 Punkte ergaben eine gelbe Zelle und direkt darunter einen grünen
+    Punkt – derselbe Spieler, dieselbe Zeile, dieselbe Größe. Der Rückfall
+    `.get("BADGE_STARK_FAME", 162)` bestritt obendrein die Konstante.
+    """
+    quelle = _master_quelle()
+    assert 'APP_CONFIG.get("BADGE_STARK_FAME"' not in quelle, \
+        "der lügende Rückfallwert ist zurück"
+    assert "fpd >= QUALITAET_SPIELER_GUT" in quelle
+    assert "fpd >= QUALITAET_SPIELER_SOLIDE" in quelle
+    # BADGE_STARK_FAME bleibt für den Clan-Wert und das Abzeichen zuständig.
+    assert 'APP_CONFIG["BADGE_STARK_FAME"]' in quelle
+
+
+def test_deckquote_hat_eine_gelbgrenze():
+    """Trend-Punkte nahmen 0.50, die Deck-Spalte 0.70 – gleiche Größe."""
+    quelle = _master_quelle()
+    assert "ratio >= 0.90" not in quelle and "ratio >= 0.50" not in quelle, \
+        "die Trend-Punkte rechnen wieder mit eigenen Zahlen"
+    assert "ratio >= DECK_QUOTE_GUT" in quelle
+    assert "ratio >= DECK_QUOTE_SOLIDE" in quelle
+    assert "deck_vollst >= DECK_QUOTE_GUT" in quelle
+    assert "deck_vollst >= DECK_QUOTE_SOLIDE" in quelle
+
+
+def test_punkt_legende_nennt_grundlage_und_grenzen(seite):
+    """Die Legende sagte nicht, was die Punkte messen, und nannte keine Grenzen."""
+    from config import DECK_QUOTE_GUT, DECK_QUOTE_SOLIDE
+
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    stelle = re.search(r"Ampel-Punkte(.{0,400})", text)
+    assert stelle, "Punkt-Legende nicht gefunden"
+    erklaerung = stelle.group(1)
+    assert "Deck-Nutzung" in erklaerung, f"Grundlage fehlt: {erklaerung[:160]!r}"
+    assert f"{DECK_QUOTE_GUT:.0%}" in erklaerung, "obere Grenze fehlt"
+    assert f"{DECK_QUOTE_SOLIDE:.0%}" in erklaerung, "untere Grenze fehlt"
+    assert "steht für eine Woche" not in erklaerung, \
+        "ein Punkt ist ein Krieg, nicht eine Woche"
+
+
+def test_regeltext_nennt_den_tatsaechlichen_ausloeser(seite):
+    """Die Seite sagte "0 von 4 Decks", der Code prüft den Score.
+
+    Gemessen (16 mögliche Decks, gute Qualität): 8 Decks → Score 54, 7 Decks
+    → 49. Die Maßnahme greift also bei rund der Hälfte der Decks, nicht erst
+    bei null. Und Mitglieder haben keine Degradierungsstufe – das stand
+    nirgends.
+    """
+    from config import STRIKE_THRESHOLD
+
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    assert "0 von 4 Decks), muss mit sofortiger" not in text, \
+        "der Text nennt wieder nur den Null-Deck-Fall"
+    stelle = re.search(r"Maßgeblich ist danach der Score(.{0,400})", text)
+    assert stelle, "der neue Regeltext fehlt"
+    regel = stelle.group(1)
+    assert str(STRIKE_THRESHOLD) in regel, f"die Grenze fehlt: {regel[:140]!r}"
+    assert "Mitglieder" in regel and "Verabschiedungsliste" in regel, \
+        "der Unterschied zwischen Rang und Mitglied fehlt"
+
+
+def test_massnahme_laeuft_ueber_die_gemeinsame_regel():
+    """Der Batch darf die Rolle nicht selbst gegen eine Liste prüfen."""
+    quelle = _master_quelle()
+    assert 'raw_role in ["leader", "coleader", "elder"]' not in quelle, \
+        "der Batch entscheidet wieder selbst über Degradierung vs. Rauswurf"
+    assert "massnahme_fuer(" in quelle
+    assert "from app.verwarnung import" in quelle

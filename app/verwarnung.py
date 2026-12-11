@@ -75,3 +75,48 @@ def ist_verwarnbar(score: float, is_urlaub: bool, score_bewertbar: bool,
                    wars_in_window: int, strikes: int = 0) -> bool:
     return bool(verwarnungs_gruende(score, is_urlaub, score_bewertbar,
                                     wars_in_window, strikes))
+
+
+# Rangstufen, die statt einer Verabschiedung eine Degradierung bekommen –
+# die "zweite Chance" aus dem Regelwerk. Ein Mitglied hat diese Stufe nicht.
+RAENGE_MIT_DEGRADIERUNG = {"leader", "coleader", "elder", "anführer", "vize", "ältester"}
+
+# Nur diese Rollen fuehren zu einer Verabschiedung. Ein unbekannter oder leerer
+# Rollenwert bekommt KEINE Massnahme: der alte Batch-Code reagierte auf
+# raw_role == "member" und liess alles andere stillschweigend liegen, und ein
+# Rauswurf wegen eines Datenfehlers waere die teuerste Art, das zu "verbessern".
+RAENGE_MIT_RAUSWURF = {"member", "mitglied"}
+
+
+def massnahme_fuer(role: str, score: float, strikes: int, is_urlaub: bool,
+                   score_bewertbar: bool, wars_in_window: int) -> Optional[str]:
+    """Welche Massnahme steht an? None / "degradierung" / "rauswurf".
+
+    Das ist die Regel, die `Master_Auswertung_GitHub.py` im Wochenlauf
+    ausfuehrt – und die bis 12/2026 in `commander_mode.py` eine andere war:
+    dort entschied `score < KICK_THRESHOLD` (40) ohne jede Schutzregel. Beide
+    Richtungen waren falsch. Nachgestellt empfahl commander_mode den
+    Rauswurf fuer einen Urlauber (Score 12), einen Neuling im Welpenschutz
+    (20) und einen Rueckkehrer ohne wertbaren Krieg (8) – und NICHT fuer das
+    Mitglied mit Score 45, das der Batch tatsaechlich verabschiedet.
+
+    Die Grenze ist STRIKE_THRESHOLD, nicht KICK_THRESHOLD: wer eine
+    Verwarnung traegt, steht auf der Liste. Ob die Verabschiedung erst bei
+    einem niedrigeren Score greifen soll, ist eine Regelfrage fuer die
+    Clanleitung – sie waere hier eine Zeile, nicht an drei Orten.
+    """
+    if not verwarnungs_gruende(score, is_urlaub, score_bewertbar,
+                               wars_in_window, strikes):
+        return None
+    _rolle = str(role).strip().lower()
+    if _rolle in RAENGE_MIT_DEGRADIERUNG:
+        return "degradierung"
+    if _rolle in RAENGE_MIT_RAUSWURF:
+        return "rauswurf"
+    return None
+
+
+def ist_rauswurf_kandidat(role: str, score: float, strikes: int, is_urlaub: bool,
+                          score_bewertbar: bool, wars_in_window: int) -> bool:
+    return massnahme_fuer(role, score, strikes, is_urlaub,
+                          score_bewertbar, wars_in_window) == "rauswurf"

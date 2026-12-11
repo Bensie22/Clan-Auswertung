@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from config import (
+    APP_CONFIG,
     STRIKE_THRESHOLD, KICK_THRESHOLD, PROMOTION_FAME_MIN,
     DROPPER_THRESHOLD, MIN_PARTICIPATION,
     BADGE_STARK_SCORE, BADGE_STARK_FAME,
@@ -60,24 +61,8 @@ def require_api_key(x_api_key: str = Header(default="")) -> None:
         raise HTTPException(status_code=401, detail="Ungültiger oder fehlender API-Key.")
 
 
-APP_CONFIG = {
-    "STRIKE_THRESHOLD":        STRIKE_THRESHOLD,
-    "KICK_THRESHOLD":          KICK_THRESHOLD,
-    "PROMOTION_FAME_MIN":      PROMOTION_FAME_MIN,
-    "DROPPER_THRESHOLD":       DROPPER_THRESHOLD,
-    "MIN_PARTICIPATION":       MIN_PARTICIPATION,
-    "BADGE_STARK_SCORE":       BADGE_STARK_SCORE,
-    "BADGE_STARK_FAME":        BADGE_STARK_FAME,
-    "BADGE_STABIL_SCORE":      BADGE_STABIL_SCORE,
-    "BADGE_STABIL_FAME":       BADGE_STABIL_FAME,
-    "TIER_SEHR_STARK":         TIER_SEHR_STARK,
-    "TIER_SOLIDE":             TIER_SOLIDE,
-    "CLAN_RELIABLE_GREEN":     CLAN_RELIABLE_GREEN,
-    "CLAN_RELIABLE_YELLOW":    CLAN_RELIABLE_YELLOW,
-    "SMART_RISIKO_THRESHOLD":  SMART_RISIKO_THRESHOLD,
-    "SMART_STARK_THRESHOLD":   SMART_STARK_THRESHOLD,
-    "COACHING_MID_THRESHOLD":  COACHING_MID_THRESHOLD,
-}
+# APP_CONFIG kommt aus config.py - siehe dort, warum es nicht mehr
+# zweimal handgepflegt wird.
 
 
 @app.get("/")
