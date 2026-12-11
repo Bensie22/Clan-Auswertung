@@ -1181,3 +1181,79 @@ def test_kein_dauerhafter_aufruf_zum_neuladen(seite):
     text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
     assert "manuell neu laden" not in text, "alter Dauerhinweis auf F5 ist zurück"
     assert "document.lastModified" in seite, "Versionsprüfung fehlt"
+
+
+# ── Kriegsverlauf im Hochformat ─────────────────────────────────────────────
+
+
+def _master_quelle():
+    with open(os.path.join(REPO, "Master_Auswertung_GitHub.py"), encoding="utf-8") as f:
+        return f.read()
+
+
+def test_kartenansicht_erreicht_den_kriegsverlauf_nicht():
+    """Die Karten-Ansicht darf nicht in die verschachtelte Kriegstabelle greifen.
+
+    Hier wird ausnahmsweise die Form der Selektoren geprüft und nicht das
+    Ergebnis, weil genau sie der Fehler war: Die Regeln hießen
+    "table:not(.war-hist-table) td" und sollten den Kriegsverlauf aussparen.
+    Der ist aber eine Tabelle IN der Spielertabelle, und die äußere erfüllt
+    das :not() – also griffen sie doch durch. Mit (0,2,2) schlugen sie dabei
+    .war-history-row (0,1,0), weshalb sich der Verlauf am Handy nicht mehr
+    zuklappen ließ, die Spaltenköpfe verschwanden und jede Kriegszeile die
+    Beschriftungen der Spielertabelle trug ("Spieler: 30.11.2026").
+
+    Ein Nachfahren-Selektor ist nicht an sich falsch – er ist es hier, weil
+    diese Tabellen verschachtelt sind. Python kann keine Kaskade auswerten,
+    deshalb prüft der Test die einzige Eigenschaft, die den Unterschied macht:
+    die Kindkette.
+    """
+    quelle = _master_quelle()
+    pre = r"table:not\(\.radar-table\):not\(\.war-hist-table\)"
+    # Nachfahren-Selektor = Leerzeichen und danach ein Element statt ">".
+    lose = re.findall(pre + r"(?::not\([^)]*\))* +(?![>{,])(\w[\w-]*)", quelle)
+    assert not lose, (
+        "Karten-Regeln mit Nachfahren-Selektor gefunden – die erreichen die "
+        f"verschachtelte .war-hist-table: {sorted(set(lose))}"
+    )
+
+
+def test_aufklappzeile_bleibt_von_der_kartenansicht_verschont():
+    """Die Verlaufszeile ist keine Spielerkarte, sondern deren Aufklappbereich.
+
+    Sie hängt als direktes Kind in derselben tbody, die Kindkette allein nimmt
+    sie also nicht aus. Ohne die Ausnahme bekäme sie display:block statt
+    table-row und ließe sich nicht mehr schließen.
+    """
+    quelle = _master_quelle()
+    pre = "table:not(.radar-table):not(.war-hist-table) > tbody > tr"
+    ohne_ausnahme = []
+    for treffer in re.finditer(re.escape(pre), quelle):
+        rest = quelle[treffer.end():treffer.end() + 24]
+        if rest.startswith(":not(.war-history-row)"):
+            continue
+        if rest.startswith(" > th"):   # th gibt es in der Verlaufszeile nicht
+            continue
+        ohne_ausnahme.append(quelle[treffer.start():treffer.end() + 24])
+    assert not ohne_ausnahme, (
+        "Zeilen-Regeln ohne :not(.war-history-row) – die Aufklappzeile würde "
+        f"zur Karte und ließe sich nicht mehr zuklappen: {ohne_ausnahme}"
+    )
+
+
+def test_kriegsverlauf_bleibt_im_hochformat_kompakt():
+    """Kurzdatum und ausgeblendete Boot-Spalte, damit die Tabelle schmal passt.
+
+    Gemessen auf 375px: vorher 2233px für zehn Kriege, nachher 455px. Geprüft
+    wird nicht die Pixelzahl, sondern dass beide Stellschrauben vorhanden sind –
+    das Markup, das sie überhaupt erst ansprechbar macht.
+    """
+    quelle = _master_quelle()
+    assert 'class="datum-lang"' in quelle and 'class="datum-kurz"' in quelle, \
+        "Datum wird nicht in Lang- und Kurzform ausgegeben"
+    assert quelle.count('class="spalte-boot"') >= 1 and "spalte-boot" in quelle, \
+        "Boot-Spalte ist nicht markiert und lässt sich nicht ausblenden"
+    # Beides muss auch wirklich geschaltet werden, nicht nur dastehen.
+    for regel in (".datum-kurz", ".spalte-boot"):
+        assert re.search(re.escape(regel) + r"[^{]*\{\{[^}]*display", quelle), \
+            f"{regel} wird nirgends per display geschaltet"

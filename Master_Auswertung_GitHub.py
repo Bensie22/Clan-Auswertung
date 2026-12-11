@@ -1850,6 +1850,16 @@ def render_html_template(
             .footer-link {{ color: #38bdf8; text-decoration: none; font-weight: 700; cursor: pointer; }}
             .footer-link:hover {{ color: #7dd3fc; }}
 
+            /* Die Karten-Ansicht gilt NUR fuer die direkten Zeilen dieser Tabellen.
+               Vorher stand hier "table:not(.war-hist-table) td" - gemeint war, den
+               Kriegsverlauf auszunehmen. Der ist aber eine Tabelle IN der
+               Spielertabelle, und die aeussere erfuellt das :not(), also griffen
+               alle Kartenregeln doch auf die inneren Zellen durch. Mit (0,2,2)
+               schlugen sie dabei sogar .war-history-row (0,1,0), weshalb sich der
+               Verlauf am Handy nicht mehr zuklappen liess, die Spaltenkoepfe
+               verschwanden und jede Kriegszeile die Beschriftungen der
+               Spielertabelle trug ("Spieler: 30.11.2026", "Check: 2600").
+               Kindketten koennen die verschachtelte Tabelle nicht erreichen. */
             @media (max-width: 768px) {{
                 body {{ background-attachment: scroll; }}
                 .container {{ max-width: 100%; padding: 12px; }}
@@ -1863,13 +1873,13 @@ def render_html_template(
                     background: transparent;
                     margin-bottom: 18px;
                 }}
-                table:not(.radar-table):not(.war-hist-table) th, .wiki-table th {{ display: none; }}
-                table:not(.radar-table):not(.war-hist-table) tbody, table:not(.radar-table):not(.war-hist-table) tr, table:not(.radar-table):not(.war-hist-table) td,
+                table:not(.radar-table):not(.war-hist-table) > thead > tr > th, table:not(.radar-table):not(.war-hist-table) > tbody > tr > th, .wiki-table th {{ display: none; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody, table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row), table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td,
                 .wiki-table tbody, .wiki-table tr, .wiki-table td {{
                     display: block;
                     width: 100%;
                 }}
-                table:not(.radar-table):not(.war-hist-table) tr, .wiki-table tr {{
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row), .wiki-table tr {{
                     background: rgba(15, 23, 42, 0.92) !important;
                     border: 1px solid rgba(255,255,255,0.08);
                     border-radius: 14px;
@@ -1877,7 +1887,7 @@ def render_html_template(
                     padding: 10px 12px;
                     box-shadow: 0 4px 14px rgba(0,0,0,0.18);
                 }}
-                table:not(.radar-table):not(.war-hist-table) td, .wiki-table td {{
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td, .wiki-table td {{
                     border: none;
                     padding: 8px 0;
                     display: grid;
@@ -1887,42 +1897,42 @@ def render_html_template(
                     text-align: left !important;
                     font-size: 0.98em;
                 }}
-                table:not(.radar-table):not(.war-hist-table) td::before, .wiki-table td::before {{
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td::before, .wiki-table td::before {{
                     color: #94a3b8;
                     font-weight: 700;
                     font-size: 0.86em;
                     text-transform: none;
                 }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(1)::before, .wiki-table td:nth-child(1)::before {{ content: "Spieler"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(2)::before, .wiki-table td:nth-child(2)::before {{ content: "Check"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(3)::before, .wiki-table td:nth-child(3)::before {{ content: "Status"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(4)::before, .wiki-table td:nth-child(4)::before {{ content: "Dabei"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(5)::before, .wiki-table td:nth-child(5)::before {{ content: "Deck-Nutzung"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(6)::before, .wiki-table td:nth-child(6)::before {{ content: "Ø Fame/Deck"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(7)::before, .wiki-table td:nth-child(7)::before {{ content: "Fame gesamt"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(8)::before, .wiki-table td:nth-child(8)::before {{ content: "Trend"; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(9)::before, .wiki-table td:nth-child(9)::before {{ content: "Spenden"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(1)::before, .wiki-table td:nth-child(1)::before {{ content: "Spieler"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(2)::before, .wiki-table td:nth-child(2)::before {{ content: "Check"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(3)::before, .wiki-table td:nth-child(3)::before {{ content: "Status"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(4)::before, .wiki-table td:nth-child(4)::before {{ content: "Dabei"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(5)::before, .wiki-table td:nth-child(5)::before {{ content: "Deck-Nutzung"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(6)::before, .wiki-table td:nth-child(6)::before {{ content: "Ø Fame/Deck"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(7)::before, .wiki-table td:nth-child(7)::before {{ content: "Fame gesamt"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(8)::before, .wiki-table td:nth-child(8)::before {{ content: "Trend"; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(9)::before, .wiki-table td:nth-child(9)::before {{ content: "Spenden"; }}
                 /* Englische Spaltenbeschriftung der Karten-Ansicht. CSS content: laesst sich nicht
                    ueber die i18n-Spans uebersetzen, deshalb pro Sprache eine eigene Regel. */
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(1)::before, html[lang="en"] .wiki-table td:nth-child(1)::before {{ content: "Player"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(2)::before, html[lang="en"] .wiki-table td:nth-child(2)::before {{ content: "Check"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(3)::before, html[lang="en"] .wiki-table td:nth-child(3)::before {{ content: "Status"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(4)::before, html[lang="en"] .wiki-table td:nth-child(4)::before {{ content: "Present"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(5)::before, html[lang="en"] .wiki-table td:nth-child(5)::before {{ content: "Deck Usage"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(6)::before, html[lang="en"] .wiki-table td:nth-child(6)::before {{ content: "Avg Fame/Deck"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(7)::before, html[lang="en"] .wiki-table td:nth-child(7)::before {{ content: "Total Fame"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(8)::before, html[lang="en"] .wiki-table td:nth-child(8)::before {{ content: "Trend"; }}
-                html[lang="en"] table:not(.radar-table):not(.war-hist-table) td:nth-child(9)::before, html[lang="en"] .wiki-table td:nth-child(9)::before {{ content: "Donations"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(1)::before, html[lang="en"] .wiki-table td:nth-child(1)::before {{ content: "Player"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(2)::before, html[lang="en"] .wiki-table td:nth-child(2)::before {{ content: "Check"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(3)::before, html[lang="en"] .wiki-table td:nth-child(3)::before {{ content: "Status"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(4)::before, html[lang="en"] .wiki-table td:nth-child(4)::before {{ content: "Present"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(5)::before, html[lang="en"] .wiki-table td:nth-child(5)::before {{ content: "Deck Usage"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(6)::before, html[lang="en"] .wiki-table td:nth-child(6)::before {{ content: "Avg Fame/Deck"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(7)::before, html[lang="en"] .wiki-table td:nth-child(7)::before {{ content: "Total Fame"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(8)::before, html[lang="en"] .wiki-table td:nth-child(8)::before {{ content: "Trend"; }}
+                html[lang="en"] table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(9)::before, html[lang="en"] .wiki-table td:nth-child(9)::before {{ content: "Donations"; }}
                 .wiki-table td {{ font-size: 0.92em; }}
                 .name-col {{ font-size: 1.05em; }}
                 .focus-pill {{ min-width: 0; width: fit-content; }}
                 .trend-cell {{ font-size: 18px !important; }}
                 .custom-tooltip .tooltip-text {{ max-width: 220px; width: max-content; white-space: normal; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(7), .wiki-table td:nth-child(7),
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(9), .wiki-table td:nth-child(9) {{ white-space: nowrap; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(7) > *, .wiki-table td:nth-child(7) > *,
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(9) > *, .wiki-table td:nth-child(9) > * {{ white-space: nowrap; }}
-                table:not(.radar-table):not(.war-hist-table) td:nth-child(9) .custom-tooltip.dotted,
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(7), .wiki-table td:nth-child(7),
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(9), .wiki-table td:nth-child(9) {{ white-space: nowrap; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(7) > *, .wiki-table td:nth-child(7) > *,
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(9) > *, .wiki-table td:nth-child(9) > * {{ white-space: nowrap; }}
+                table:not(.radar-table):not(.war-hist-table) > tbody > tr:not(.war-history-row) > td:nth-child(9) .custom-tooltip.dotted,
                 .wiki-table td:nth-child(9) .custom-tooltip.dotted {{ border-bottom: none !important; }}
                 .spenden-cell .custom-tooltip.dotted {{ border-bottom: none; }}
                 .radar-table {{ width: 100%; table-layout: auto !important; font-size: 0.78em !important; }}
@@ -1938,7 +1948,10 @@ def render_html_template(
                 body {{ background-attachment: scroll; }}
                 .container {{ max-width: 100%; padding: 12px 14px; }}
                 table:not(.radar-table):not(.war-hist-table) {{ table-layout: auto; font-size: 0.82em; }}
-                table:not(.radar-table):not(.war-hist-table):not(.wiki-table) th {{
+                /* Auch hier Kindkette: sonst wuerden im Querformat die Spaltenkoepfe
+                   des Kriegsverlaufs mitkleben, der ja in der Tabelle steckt. */
+                table:not(.radar-table):not(.war-hist-table):not(.wiki-table) > thead > tr > th,
+                table:not(.radar-table):not(.war-hist-table):not(.wiki-table) > tbody > tr > th {{
                     position: sticky;
                     /* Muss >= Hoehe der sticky Tab-Leiste sein (gemessen 86px), sonst schiebt
                        sich der Tabellenkopf unter die Navigation. */
@@ -2948,6 +2961,25 @@ def render_html_template(
 .war-expand-icon {{ float: right; opacity: 0.35; font-size: 0.65em; margin-top: 4px; transition: transform 0.2s, opacity 0.2s; pointer-events: none; }}
 .player-row.expanded .war-expand-icon {{ transform: rotate(180deg); opacity: 0.85; }}
 .war-loading {{ color: #64748b; font-size: 0.85em; margin: 4px 0 0; }}
+.datum-kurz {{ display: none; }}
+
+/* Kriegsverlauf im Hochformat. Gemessen auf 375px waren es vorher 2233px fuer
+   zehn Kriege - knapp drei Bildschirmhoehen fuer einen Spieler, weil jede Zeile
+   als fuenfzeilige Karte gerendert wurde. Die Ursache steckt in der
+   Karten-Ansicht weiter oben und ist dort behoben; hier geht es nur noch darum,
+   die wiederhergestellte Tabelle auf die verfuegbare Breite zu bringen. */
+@media (max-width: 640px) {{
+  .war-history-inner {{ padding: 10px 8px 12px; }}
+  .war-hist-table {{ max-width: none; font-size: 0.8em; }}
+  .war-hist-table th {{ padding: 4px 3px; font-size: 0.78em; }}
+  .war-hist-table td {{ padding: 6px 3px; }}
+  /* Boot bleibt dem Desktop vorbehalten: von 451 Eintraegen sind 11 ungleich
+     null, die Spalte zeigt am Handy fast nur Nullen und kostet Breite. */
+  .war-hist-table .spalte-boot {{ display: none; }}
+  .datum-lang {{ display: none; }}
+  .datum-kurz {{ display: inline; }}
+  .fame-bar-wrap {{ width: 28px; margin-left: 3px; }}
+}}
 </style>
 <script>
 var WARLOG_DATA = {warlog_json};
@@ -2955,23 +2987,31 @@ var WARLOG_DATA = {warlog_json};
   function fameColor(f) {{ return f>=3600?'#10b981':f>=2800?'#fbbf24':f>=1600?'#f97316':'#ef4444'; }}
   function deckColor(d) {{ return d>=14?'#10b981':d>=8?'#fbbf24':'#ef4444'; }}
   function fmtDate(s) {{ if(!s||s.length<8) return '-'; return s.slice(6,8)+'.'+s.slice(4,6)+'.'+s.slice(0,4); }}
+  // Zwei Schreibweisen, die Auswahl trifft CSS. Am Handy kostet die Jahreszahl
+  // Breite und sagt nichts: die zehn Kriege liegen alle in denselben Monaten.
+  function datumZellen(s) {{
+    if(!s||s.length<8) return '-';
+    var tagMonat=s.slice(6,8)+'.'+s.slice(4,6)+'.';
+    return '<span class="datum-lang">'+tagMonat+s.slice(0,4)+'</span>'
+         + '<span class="datum-kurz">'+tagMonat+'</span>';
+  }}
   function buildTable(wars) {{
     if(!wars||!wars.length) return '<p class="war-loading"><span class="i18n-de">Keine Kriegsdaten vorhanden.</span><span class="i18n-en">No war data available.</span></p>';
     var maxF=Math.max.apply(null,wars.map(function(w){{return w.fame||0;}}));
     var rows=wars.slice(0,12).map(function(w){{
       var f=w.fame||0,d=w.decks_used||0,pct=maxF>0?Math.round(f/maxF*100):0;
       return '<tr>'
-        +'<td>'+fmtDate(w.created_date)+'</td>'
+        +'<td>'+datumZellen(w.created_date)+'</td>'
         +'<td style="color:'+fameColor(f)+';font-weight:700;">'+f+' <span class="fame-bar-wrap"><span class="fame-bar" style="width:'+pct+'%"></span></span></td>'
         +'<td style="color:'+deckColor(d)+';">'+d+'/16</td>'
-        +'<td>'+(w.boat_attacks||0)+'</td>'
+        +'<td class="spalte-boot">'+(w.boat_attacks||0)+'</td>'
         +'<td>'+(w.our_rank?'#'+w.our_rank:'-')+'</td>'
         +'</tr>';
     }}).join('');
     return '<table class="war-hist-table"><thead><tr>'
       +'<th><span class="i18n-de">Datum</span><span class="i18n-en">Date</span></th>'
       +'<th>Fame</th><th>Decks</th>'
-      +'<th><span class="i18n-de">Boot</span><span class="i18n-en">Boat</span></th>'
+      +'<th class="spalte-boot"><span class="i18n-de">Boot</span><span class="i18n-en">Boat</span></th>'
       +'<th><span class="i18n-de">Platz</span><span class="i18n-en">Rank</span></th>'
       +'</tr></thead><tbody>'+rows+'</tbody></table>';
   }}
