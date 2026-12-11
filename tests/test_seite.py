@@ -1790,10 +1790,21 @@ def test_zwei_zeichen_fuer_zwei_bedeutungen(seite):
 
 def test_karenzzeit_regel_steht_nur_an_einer_stelle():
     """Batch und API müssen dieselbe Karenzzeit-Funktion benutzen."""
+    import ast
+
     quelle = _master_quelle()
     assert "def karenzzeit_aktiv" not in quelle, \
         "der Batch hat wieder eine eigene Karenzzeit-Funktion"
-    assert "from app.verwarnung import karenzzeit_aktiv" in quelle
+    # Ueber den Syntaxbaum, damit die Schreibweise des Imports (einzeilig oder
+    # in Klammern) den Test nicht bricht - genau das ist mir hier passiert.
+    importiert = {
+        alias.name
+        for knoten in ast.walk(ast.parse(quelle))
+        if isinstance(knoten, ast.ImportFrom) and knoten.module == "app.verwarnung"
+        for alias in knoten.names
+    }
+    assert "karenzzeit_aktiv" in importiert, \
+        f"karenzzeit_aktiv kommt nicht aus app.verwarnung (importiert: {importiert})"
 
 
 def test_punkte_skala_ist_in_zelle_und_ampel_dieselbe():
@@ -1868,3 +1879,147 @@ def test_massnahme_laeuft_ueber_die_gemeinsame_regel():
         "der Batch entscheidet wieder selbst über Degradierung vs. Rauswurf"
     assert "massnahme_fuer(" in quelle
     assert "from app.verwarnung import" in quelle
+
+
+# ── Maßnahmen-Empfehlung: Gegenstück zur Beförderungsempfehlung ────────────
+
+
+# ── Maßnahmen-Empfehlung: Gegenstück zur Beförderungsempfehlung ────────────
+
+
+@pytest.fixture(scope="module")
+def leitung(seite):
+    """Der entschlüsselte Leitungsbereich."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    blob = json.loads(re.search(r"var ADMIN_BLOB = (\{.*?\});", seite, re.S)
+                      .group(1).replace("<\\/", "</"))
+    key = hashlib.pbkdf2_hmac("sha256", TESTPASSWORT.encode(),
+                              base64.b64decode(blob["salt"]), blob["iter"], dklen=32)
+    return AESGCM(key).decrypt(base64.b64decode(blob["iv"]),
+                               base64.b64decode(blob["data"]), None).decode("utf-8")
+
+
+@pytest.fixture(scope="module")
+def massnahmen_karte(leitung):
+    """Nur die Maßnahmen-Karte als Klartext – der Leitungsbereich enthält auch
+    Chat-Vorschläge, in denen Spielernamen vorkommen."""
+    treffer = re.search(r'<div class="card massnahmen".*?</div>', leitung, re.S)
+    assert treffer, "Maßnahmen-Karte nicht im Leitungsbereich"
+    # Nur die deutsche Fassung: t() rendert beide Sprachen nebeneinander, und
+    # im getagten Text stehen sie dann direkt hintereinander ("unter below").
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "",
+                    treffer.group(0), flags=re.S)
+    return " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+
+
+def test_massnahmen_empfehlung_existiert(leitung):
+    """Es gab nur die positive Richtung als Empfehlung.
+
+    "➔ BEFÖRDERN" steht öffentlich an der Rolle; auf der anderen Seite entstand
+    ein Text erst, nachdem der Wochenlauf die Maßnahme schon gebucht hatte.
+    Wer darauf zulief, stand nirgends.
+    """
+    assert "Maßnahmen-Empfehlung" in leitung
+
+
+def test_massnahmen_empfehlung_nennt_den_faelligen_spieler(massnahmen_karte):
+    """"Dauerinaktiv" ist Mitglied, 6 Kriege im Clan, einmal gespielt."""
+    stelle = re.search(r"Jetzt fällig.{0,600}", massnahmen_karte)
+    assert stelle, f"kein Abschnitt 'Jetzt fällig': {massnahmen_karte[:300]!r}"
+    assert "Dauerinaktiv" in stelle.group(0)
+    assert "Verabschiedung" in stelle.group(0), "die Folge wird nicht genannt"
+
+
+def test_massnahmen_empfehlung_nennt_die_fehlenden_decks(massnahmen_karte):
+    """Das Gegenstück zu `missing_fame`: eine Zahl, die man sagen kann."""
+    from config import STRIKE_THRESHOLD
+
+    stelle = re.search(r"Dauerinaktiv.{0,200}", massnahmen_karte)
+    assert stelle, "Spieler nicht in der Empfehlung"
+    zeile = stelle.group(0)
+    assert re.search(r"\d+ Decks fehlen", zeile), f"keine Deckzahl genannt: {zeile!r}"
+    # Sprachunabhängig: der t()-Helfer rendert beide Sprachen nebeneinander,
+    # "unter" und "below" stehen also direkt hintereinander.
+    assert re.search(rf"[\d.]+ unter {STRIKE_THRESHOLD}", zeile), \
+        f"der Abstand zur Grenze fehlt: {zeile!r}"
+
+
+def test_massnahmen_empfehlung_nennt_den_schutz(massnahmen_karte):
+    """Eine Empfehlung, die jemanden weglässt, muss den Grund nennen.
+
+    "Neuling" ist erst einen Krieg dabei. Ohne die Begründung sieht das
+    Fehlen in der Liste wie ein Fehler aus.
+    """
+    if "Geschützt" not in massnahmen_karte:
+        # Der Neuling kann auch über der Grenze liegen – dann ist der Abschnitt
+        # zu Recht leer. Dann darf er aber auch nicht als fällig auftauchen.
+        faellig = re.search(r"Jetzt fällig.{0,600}", massnahmen_karte)
+        assert not faellig or "Neuling" not in faellig.group(0)
+        return
+    stelle = re.search(r"Geschützt.{0,400}", massnahmen_karte)
+    assert "Welpenschutz" in stelle.group(0) or "Urlaub" in stelle.group(0), \
+        f"kein Schutzgrund genannt: {stelle.group(0)!r}"
+
+
+def test_massnahmen_empfehlung_steht_nicht_in_der_oeffentlichen_seite(seite):
+    """CLAUDE.md Regel 15: Mängel neben dem Namen bleiben nicht öffentlich.
+
+    Die Beförderung darf öffentlich stehen – sie ist ein Lob. Eine
+    Verabschiedungs- oder Degradierungsempfehlung ist das Gegenteil.
+    """
+    oeffentlich = re.sub(r"var ADMIN_BLOB = \{.*?\};", "", seite, flags=re.S)
+    for verraeter in ("Maßnahmen-Empfehlung", "Jetzt fällig",
+                      "Decks fehlen bis zur Grenze", "Knapp über der Grenze"):
+        assert verraeter not in oeffentlich, \
+            f"{verraeter!r} steht im Klartext in der öffentlichen Seite"
+
+
+def test_massnahmen_empfehlung_benutzt_die_gemeinsame_regel():
+    """Empfehlung und Wochenlauf dürfen nicht wieder auseinanderlaufen."""
+    import ast
+
+    quelle = _master_quelle()
+    importiert = {
+        alias.name
+        for knoten in ast.walk(ast.parse(quelle))
+        if isinstance(knoten, ast.ImportFrom) and knoten.module == "app.verwarnung"
+        for alias in knoten.names
+    }
+    assert "massnahmen_details" in importiert
+    # Keine eigene Score-Grenze in der Karte.
+    assert "massnahmen_card_html" in quelle
+    karte = quelle[quelle.index("_faellig, _vorwarnung, _geschuetzt"):
+                   quelle.index("massnahmen_card_html = f")]
+    assert "STRIKE_THRESHOLD" not in karte, \
+        "die Karte vergleicht wieder selbst gegen die Grenze"
+
+
+def test_namen_in_der_empfehlung_sind_escaped(leitung):
+    """Der Einschleusungs-Name darf auch im Leitungsbereich kein HTML werden."""
+    assert "<img src=x onerror=alert(1)>" not in leitung, \
+        "ungeescapter Spielername im Leitungsbereich"
+
+
+def test_leitungstexte_landen_nicht_im_lauf_log():
+    """Der Actions-Log eines öffentlichen Repos ist öffentlich lesbar.
+
+    Der Wochenlauf druckte `mail_chat_text` komplett – darin stehen die
+    Verabschiedungs- und Degradierungsnachrichten mit Spielernamen
+    ("👋 Verabschiedung: Name. Grund: über längere Zeit zu wenig
+    Kriegsaktivität"). Derselbe Inhalt, der in der Seite verschlüsselt wird,
+    lief am Verschlüsseln vorbei in den Log.
+    """
+    import ast
+
+    quelle = _master_quelle()
+    verdaechtig = []
+    for knoten in ast.walk(ast.parse(quelle)):
+        if not (isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Name)
+                and knoten.func.id == "print"):
+            continue
+        namen = {n.id for n in ast.walk(knoten) if isinstance(n, ast.Name)}
+        for heikel in ("mail_chat_text", "chat_blocks", "admin_inner_html",
+                       "massnahmen_card_html", "top_leecher_html"):
+            if heikel in namen:
+                verdaechtig.append(f"{heikel} in print() Zeile {knoten.lineno}")
+    assert not verdaechtig, "Leitungsinhalt wird in den Log gedruckt: " + ", ".join(verdaechtig)

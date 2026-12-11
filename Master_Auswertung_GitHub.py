@@ -26,7 +26,8 @@ import smtplib
 
 from app.promotion import ist_befoerderungsreif
 from app.utils import normalize_tag
-from app.verwarnung import karenzzeit_aktiv, verwarnungs_gruende, massnahme_fuer
+from app.verwarnung import (karenzzeit_aktiv, verwarnungs_gruende,
+                            massnahme_fuer, massnahmen_details)
 from config import (
     APP_CONFIG,
     STRIKE_THRESHOLD, DROPPER_THRESHOLD, MIN_PARTICIPATION,
@@ -45,6 +46,7 @@ from config import (
     QUALITAET_SPIELER_GUT, QUALITAET_SPIELER_SOLIDE, STREAK_MIN_KRIEGE,
     DECK_QUOTE_GUT, DECK_QUOTE_SOLIDE,
     PROGNOSE_EFF_RUECKFALL, PROGNOSE_EFF_MIN, PROGNOSE_EFF_MAX,
+    AUFSTIEG_BAND,
 )
 
 # APP_CONFIG kommt aus config.py - siehe dort, warum es nicht mehr
@@ -3658,6 +3660,13 @@ def generate_html_report(
             "deck_quote": deck_quote,
             "max_moegliche_decks": max_moegliche_decks,
             "wars_in_window": wars_in_history_window,
+            # Fuer die Massnahmen-Empfehlung im Leitungsbereich: der Zaehler und
+            # die Kampfqualitaet, aus denen sich "noch N Decks" zurueckrechnen
+            # laesst (app/verwarnung.py::decks_bis_zur_grenze).
+            "strikes": strike_val,
+            "qualitaet": qualitaet,
+            # Schon uebersetzt (i18n-Markup) - dieselbe Quelle wie die Rollenspalte.
+            "role_de": role_de,
         })
 
         if is_weekly_run and score_bewertbar:
@@ -3705,6 +3714,13 @@ def generate_html_report(
                 # API-Verwarnungsliste – und ueber _prefetch.json in full_auto.
                 "score_bewertbar": p["score_bewertbar"],
                 "is_urlaub": p["is_urlaub"],
+                # Damit die API "noch N Decks" genauso zurueckrechnen kann wie
+                # die Leitungskarte im Bericht (decks_bis_zur_grenze). Ohne
+                # diese drei blieb das Feld in /massnahmen-status None.
+                "deck_quote": {"decks": p["deck_quote"]["decks"],
+                               "moeglich": p["deck_quote"]["moeglich"],
+                               "kriege": p["deck_quote"]["kriege"]},
+                "qualitaet": round(p["qualitaet"], 4),
                 "war_points_total": p["war_points_total"],
                 "donations": p["donations"],
                 "donations_received": p["donations_received"],
@@ -3945,7 +3961,7 @@ def generate_html_report(
             [p for p in bewertbare_spieler
              if not p["is_welpenschutz"] and not p["is_urlaub"]
              and p["score"] < APP_CONFIG["TIER_SOLIDE"]
-             and p["score"] >= APP_CONFIG["TIER_SOLIDE"] - 8],
+             and p["score"] >= APP_CONFIG["TIER_SOLIDE"] - AUFSTIEG_BAND],
             key=lambda x: x["score"], reverse=True
         )
         if kurz_vor_aufstieg:
@@ -4015,7 +4031,7 @@ def generate_html_report(
             [p for p in bewertbare_spieler
              if not p["is_welpenschutz"] and not p["is_urlaub"]
              and p["score"] < APP_CONFIG["TIER_SOLIDE"]
-             and p["score"] >= APP_CONFIG["TIER_SOLIDE"] - 8],
+             and p["score"] >= APP_CONFIG["TIER_SOLIDE"] - AUFSTIEG_BAND],
             key=lambda x: x["score"], reverse=True
         )
         if kurz_vor_aufstieg:
@@ -4398,12 +4414,108 @@ def generate_html_report(
         </div>
         """
 
+    # ── Massnahmen-Empfehlung (Gegenstueck zur Befoerderungsempfehlung) ────────
+    # Bewusst NUR hier im verschluesselten Leitungsbereich: "➔ BEFÖRDERN" steht
+    # oeffentlich an der Rolle, weil es ein Lob ist. Eine Verabschiedungs- oder
+    # Degradierungsempfehlung ist das Gegenteil und faellt unter CLAUDE.md
+    # Regel 15 - sie gehoert nicht neben den Namen auf eine oeffentliche Seite.
+    #
+    # Die Regel kommt aus app/verwarnung.py, damit Empfehlung und Wochenlauf
+    # nicht wieder auseinanderlaufen: genau dieser Widerspruch stand bis
+    # 12/2026 zwischen Batch (ab STRIKE_THRESHOLD) und commander_mode (ab
+    # KICK_THRESHOLD, ohne jede Schutzregel).
+    _faellig, _vorwarnung, _geschuetzt = [], [], []
+    for _p in player_stats:
+        _d = massnahmen_details(
+            role=_p["raw_role"], score=_p["score"], strikes=_p.get("strikes", 0),
+            is_urlaub=_p["is_urlaub"], score_bewertbar=_p["score_bewertbar"],
+            wars_in_window=_p["wars_in_window"],
+            decks=_p["deck_quote"]["decks"], moeglich=_p["deck_quote"]["moeglich"],
+            qualitaet=_p.get("qualitaet", 0.0),
+        )
+        if _d["faellig"]:
+            _faellig.append((_p, _d))
+        elif _d["vorwarnung"]:
+            _vorwarnung.append((_p, _d))
+        elif _d["geschuetzt_durch"] and _d["abstand_zur_grenze"] < 0:
+            # Nur wer ohne den Schutz tatsaechlich dran waere - sonst stuende
+            # hier die halbe Urlaubsliste ohne jede Aussage.
+            _geschuetzt.append((_p, _d))
+
+    def _massnahme_label(art):
+        if art == "degradierung":
+            return t("Degradierung", "Demotion")
+        if art == "rauswurf":
+            return t("Verabschiedung", "Farewell")
+        return t("keine", "none")
+
+    def _zeile_faellig(eintrag):
+        _p, _d = eintrag
+        _fehlt = _d["fehlende_decks"]
+        _decks = (f" – {_fehlt} {t('Decks fehlen bis zur Grenze', 'decks short of the line')}"
+                  if _fehlt else "")
+        _warn = f" · {_d['strikes']}× {t('verwarnt', 'warned')}" if _d["strikes"] else ""
+        return (f"<li><b>{esc(_p['name'])}</b> ({_p['role_de']}) – "
+                f"Score {_d['score']} "
+                f"({abs(_d['abstand_zur_grenze'])} {t('unter', 'below')} {_d['grenze']})"
+                f"{_decks}{_warn} → <b>{_massnahme_label(_d['massnahme'])}</b></li>")
+
+    def _zeile_vorwarnung(eintrag):
+        _p, _d = eintrag
+        return (f"<li><b>{esc(_p['name'])}</b> – Score {_d['score']}, "
+                f"{t('nur', 'only')} {_d['abstand_zur_grenze']} "
+                f"{t('über der Grenze', 'above the line')} {_d['grenze']} → "
+                f"{t('ansprechen, bevor es greift', 'talk to them before it bites')} "
+                f"({_massnahme_label(_d['folge_bei_massnahme'])})</li>")
+
+    def _zeile_geschuetzt(eintrag):
+        _p, _d = eintrag
+        return (f"<li><b>{esc(_p['name'])}</b> – Score {_d['score']}, "
+                f"{t('wäre', 'would be')} {_massnahme_label(_d['folge_bei_massnahme'])} – "
+                f"{t('geschützt durch', 'protected by')} "
+                f"{esc(', '.join(_d['geschuetzt_durch']))}</li>")
+
+    _mass_abschnitte = ""
+    for _titel, _farbe, _liste, _zeile in (
+        (f"⚠️ {t('Jetzt fällig', 'Due now')}", "#ef4444", _faellig, _zeile_faellig),
+        (f"👀 {t('Knapp über der Grenze', 'Just above the line')}", "#fbbf24", _vorwarnung, _zeile_vorwarnung),
+        (f"🛡️ {t('Geschützt – keine Maßnahme', 'Protected – no measure')}", "#38bdf8", _geschuetzt, _zeile_geschuetzt),
+    ):
+        if not _liste:
+            continue
+        _sortiert = sorted(_liste, key=lambda e: e[1]["score"])
+        _mass_abschnitte += (
+            f"<p style='margin:0 0 4px; color:{_farbe}; font-weight:700;'>"
+            f"{_titel} ({len(_sortiert)})</p><ul style='margin:0 0 12px;'>"
+            + "".join(_zeile(_e) for _e in _sortiert) + "</ul>")
+    if not _mass_abschnitte:
+        _mass_abschnitte = (f"<ul><li>{t('Niemand in der Nähe einer Maßnahme', 'Nobody near a measure')}"
+                            f" 🎉</li></ul>")
+
+    _karenz_an, _karenz_bis = karenzzeit_aktiv()
+    _karenz_hinweis = (
+        f"<p style='margin:8px 0 0; color:#38bdf8; font-size:0.85em;'>🕊️ "
+        f"{t(f'Karenzzeit bis {_karenz_bis}: Bewertung wird angezeigt, aber keine Maßnahme ausgeführt.', f'Grace period until {_karenz_bis}: ratings are shown, but no measure is applied.')}"
+        f"</p>") if _karenz_an else ""
+
+    massnahmen_card_html = f"""
+        <div class="card massnahmen" style="width: 100%; flex: 100%; margin-bottom: 20px; border-left: 4px solid #ef4444;">
+            <h3>⚖️ {t('Maßnahmen-Empfehlung', 'Measure Recommendation')}</h3>
+            <p style="font-size: 0.85em; color: #cbd5e1; margin-top: 0;">
+                {t(f'Dieselbe Regel, die der Wochenlauf anwendet (Grenze {STRIKE_THRESHOLD}). Ältester und höher werden degradiert, Mitglieder verabschiedet.', f'The same rule the weekly run applies (line {STRIKE_THRESHOLD}). Elders and above are demoted, members are let go.')}
+            </p>
+            {_mass_abschnitte}
+            {_karenz_hinweis}
+        </div>
+    """
+
     # ── Leitungs-Bereich zusammenbauen und verschluesseln ───────────────────────
     # Alles hier drin (Spenden-Auffaelligkeiten mit Namen, Chat- und Abschiedstexte)
     # darf NICHT im Klartext in die oeffentliche index.html: das Repo ist oeffentlich
     # und der Cron committet die Datei. Der Block wird verschluesselt eingebettet und
     # erst nach Passworteingabe im Browser entschluesselt.
     admin_inner_html = f"""
+        {massnahmen_card_html}
         <div class="card leecher" style="width: 100%; flex: 100%; margin-bottom: 20px;">
             <h3>📦 {t('Spenden auffällig', 'Notable Donations')}</h3>
             <ul>{top_leecher_html}</ul>
@@ -5585,7 +5697,14 @@ def main():
             print("=== BERICHT WURDE GENERIERT ===")
             print("💡 Testmodus aktiv: HTML und Layout wurden erfolgreich erstellt, E-Mail-Versand ist vorerst deaktiviert.")
             print(f"HTML-Bericht gespeichert unter: {html_path}")
-            print(f"Chat-Text vorbereitet:\n{mail_chat_text}")
+            # NICHT den Text selbst: er enthaelt die Verabschiedungs- und
+            # Degradierungsnachrichten mit Spielernamen, und der Actions-Log
+            # eines oeffentlichen Repos ist oeffentlich lesbar. Genau der
+            # Grund, aus dem der Leitungsbereich verschluesselt wird (Regel 16)
+            # - nur dass es hier am Verschluesseln vorbeilief.
+            _zeilen = len(mail_chat_text.splitlines())
+            print(f"Chat-Text vorbereitet: {_zeilen} Zeilen "
+                  f"(Inhalt bleibt im verschlüsselten Leitungs-Bereich der Seite).")
         else:
             print("\n💡 Info: Radar aktualisiert. Wochenhistorie und E-Mail-Versand wurden im Radar-Modus übersprungen.")
     else:

@@ -70,6 +70,11 @@ PROGNOSE_EFF_RUECKFALL = 160   # wenn kein Gegner bisher ein Deck gespielt hat
 PROGNOSE_EFF_MIN       = 75    # alles verloren
 PROGNOSE_EFF_MAX       = 250   # alles gewonnen
 
+# Vorwarnbänder: wie weit über der Grenze jemand noch genannt wird.
+# AUFSTIEG_BAND stand als nackte 8 im Code ("Fast im grünen Bereich").
+AUFSTIEG_BAND   = 8    # Score-Punkte unter TIER_SOLIDE → "fast im grünen Bereich"
+VORWARNUNG_BAND = 10   # Score-Punkte über STRIKE_THRESHOLD → "knapp über der Grenze"
+
 MIN_PARTICIPATION  = 1     # Welpenschutz: Nur der erste Clankrieg ist geschützt
 
 # --- Deck-Vollständigkeit (wer immer dabei ist, aber nie fertig spielt) ---
@@ -192,6 +197,8 @@ APP_CONFIG = {
     "PROGNOSE_EFF_RUECKFALL":   PROGNOSE_EFF_RUECKFALL,
     "PROGNOSE_EFF_MIN":         PROGNOSE_EFF_MIN,
     "PROGNOSE_EFF_MAX":         PROGNOSE_EFF_MAX,
+    "AUFSTIEG_BAND":            AUFSTIEG_BAND,
+    "VORWARNUNG_BAND":          VORWARNUNG_BAND,
     "SCORE_GEWICHT_ERFUELLUNG": SCORE_GEWICHT_ERFUELLUNG,
     "SCORE_GEWICHT_QUALITAET":  SCORE_GEWICHT_QUALITAET,
     "STRIKES_AUSGESETZT_BIS":   STRIKES_AUSGESETZT_BIS,

@@ -7,6 +7,7 @@ from app.services import (
     build_players_enriched, get_focus_badge, compute_trend,
     build_promotion_status,
     score_ampel,
+    build_massnahmen_status,
 )
 from app.cr_api import cr_api_get, fetch_riverracelog, CLAN_TAG_RAW
 from config import MIN_PARTICIPATION
@@ -226,6 +227,18 @@ def player_promotion_status(player_tag: str):
 
     p = all_players[tag]
     return {"name": p["name"], "tag": tag, **build_promotion_status(p)}
+
+
+@router.get("/player/{player_tag}/massnahmen-status")
+def player_massnahmen_status(player_tag: str):
+    """Gegenstueck zu /promotion-status: wohin laeuft es fuer diesen Spieler?"""
+    tag = validate_tag(player_tag)
+    all_players = build_players_enriched()
+    if tag not in all_players:
+        raise HTTPException(status_code=404, detail="Spieler nicht gefunden")
+
+    p = all_players[tag]
+    return {"name": p["name"], "tag": tag, **build_massnahmen_status(p)}
 
 
 @router.get("/player/{player_tag}/stats")

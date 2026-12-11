@@ -12,12 +12,15 @@ Die Liste bleibt nicht in der API: sie geht über `_prefetch.json` in
 """
 from __future__ import annotations
 
+import math
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 import config
-from config import MIN_PARTICIPATION, STRIKE_THRESHOLD
+from config import (MIN_PARTICIPATION, SCORE_GEWICHT_ERFUELLUNG,
+                    SCORE_GEWICHT_QUALITAET, SCORE_MODELL_ERFUELLUNG,
+                    STRIKE_THRESHOLD, VORWARNUNG_BAND)
 
 
 def karenzzeit_aktiv(heute=None) -> tuple[bool, str]:
@@ -120,3 +123,89 @@ def ist_rauswurf_kandidat(role: str, score: float, strikes: int, is_urlaub: bool
                           score_bewertbar: bool, wars_in_window: int) -> bool:
     return massnahme_fuer(role, score, strikes, is_urlaub,
                           score_bewertbar, wars_in_window) == "rauswurf"
+
+
+def folge_fuer_rang(role: str) -> Optional[str]:
+    """Welche Folge haette eine Verwarnung fuer diesen Rang – ohne Schutzpruefung.
+
+    Getrennt von massnahme_fuer, damit die Leitung auch bei einem geschuetzten
+    Spieler sieht, worauf es hinauslaufen WUERDE ("waere ein Rauswurf, ist aber
+    im Urlaub abgemeldet"). Das ist der Punkt einer Empfehlung: nicht nur wer
+    jetzt dran ist, sondern wohin es laeuft.
+    """
+    _rolle = str(role).strip().lower()
+    if _rolle in RAENGE_MIT_DEGRADIERUNG:
+        return "degradierung"
+    if _rolle in RAENGE_MIT_RAUSWURF:
+        return "rauswurf"
+    return None
+
+
+def decks_bis_zur_grenze(decks: int, moeglich: int, qualitaet: float) -> Optional[int]:
+    """Wie viele Decks fehlen bis STRIKE_THRESHOLD? None = nicht berechenbar.
+
+    Das Gegenstueck zu `missing_fame` auf der Befoerderungsseite: eine Zahl,
+    die man dem Spieler sagen kann. Rueckwaerts durch dasselbe Score-Modell
+    gerechnet, damit Empfehlung und Bewertung nicht auseinanderlaufen.
+
+    Nur fuer das Erfuellungsmodell. Beim alten Modell gaebe es keine ehrliche
+    Antwort, also kommt None statt einer plausibel aussehenden Zahl.
+    """
+    if not SCORE_MODELL_ERFUELLUNG or moeglich <= 0:
+        return None
+    rest = STRIKE_THRESHOLD - SCORE_GEWICHT_QUALITAET * max(0.0, min(1.0, qualitaet))
+    if rest <= 0:
+        return 0                      # Qualitaet allein traegt schon ueber die Grenze
+    noetige_quote = rest / SCORE_GEWICHT_ERFUELLUNG
+    if noetige_quote > 1:
+        return None                   # mit diesen Gewichten nicht erreichbar
+    noetige_decks = math.ceil(noetige_quote * moeglich)
+    return max(0, noetige_decks - int(decks or 0))
+
+
+def massnahmen_details(role: str, score: float, strikes: int, is_urlaub: bool,
+                       score_bewertbar: bool, wars_in_window: int,
+                       decks: int = 0, moeglich: int = 0,
+                       qualitaet: float = 0.0) -> Dict[str, Any]:
+    """Alles, was die Leitung ueber eine anstehende Massnahme wissen muss.
+
+    Spiegelbild zu `app/promotion.py::befoerderungs_details`. Es gab bisher
+    nur die positive Richtung als Empfehlung: das Abzeichen "➔ BEFÖRDERN" und
+    "Fast im grünen Bereich". Auf der anderen Seite entstand ein Text erst,
+    nachdem der Wochenlauf die Massnahme schon gebucht hatte – wer darauf
+    zulief, stand nirgends.
+
+    `geschuetzt_durch` ist bewusst Teil der Antwort: eine Empfehlung, die
+    jemanden weglaesst, ohne den Grund zu nennen, sieht wie ein Fehler aus.
+    """
+    aktiv, bis = karenzzeit_aktiv()
+    geschuetzt: List[str] = []
+    if aktiv:
+        geschuetzt.append(f"Karenzzeit bis {bis}")
+    if is_urlaub:
+        geschuetzt.append("Urlaub (abgemeldet)")
+    if not score_bewertbar:
+        geschuetzt.append("kein wertbarer Krieg")
+    if wars_in_window <= MIN_PARTICIPATION:
+        geschuetzt.append("Welpenschutz")
+
+    massnahme = massnahme_fuer(role, score, strikes, is_urlaub,
+                               score_bewertbar, wars_in_window)
+    abstand = round(float(score) - STRIKE_THRESHOLD, 2)
+    return {
+        "massnahme": massnahme,
+        "faellig": massnahme is not None,
+        # Worauf es hinauslaufen wuerde – auch wenn gerade ein Schutz greift.
+        "folge_bei_massnahme": folge_fuer_rang(role),
+        "gruende": verwarnungs_gruende(score, is_urlaub, score_bewertbar,
+                                       wars_in_window, strikes),
+        "geschuetzt_durch": geschuetzt,
+        "score": round(float(score), 2),
+        "strikes": int(strikes or 0),
+        "grenze": STRIKE_THRESHOLD,
+        "abstand_zur_grenze": abstand,
+        # Knapp drueber und nicht geschuetzt: ansprechen, bevor es greift.
+        "vorwarnung": (not geschuetzt and massnahme is None
+                       and 0 <= abstand <= VORWARNUNG_BAND),
+        "fehlende_decks": decks_bis_zur_grenze(decks, moeglich, qualitaet),
+    }

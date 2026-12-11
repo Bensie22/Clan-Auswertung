@@ -298,3 +298,81 @@ def test_batch_normalisiert_tags_wie_die_api():
 
     for roh in ("#abc", "abc", "%23ABC", " #AbC ", "", None):
         assert batch.normalize_player_tag(roh) == normalize_tag(roh), repr(roh)
+
+
+def test_vorwarnung_nur_knapp_ueber_der_grenze():
+    """Das Gegenstück zu "Fast im grünen Bereich" – nach unten.
+
+    Wer knapp über der Grenze liegt, soll angesprochen werden, bevor die
+    Maßnahme greift. Weiter oben wäre es Alarmismus, darunter ist es keine
+    Vorwarnung mehr, sondern die Maßnahme selbst.
+    """
+    from app.verwarnung import massnahmen_details
+    from config import STRIKE_THRESHOLD, VORWARNUNG_BAND
+
+    def _vorwarnung(score, **kw):
+        basis = dict(role="member", strikes=0, is_urlaub=False,
+                     score_bewertbar=True, wars_in_window=8)
+        basis.update(kw)
+        return massnahmen_details(score=score, **basis)["vorwarnung"]
+
+    assert _vorwarnung(STRIKE_THRESHOLD) is True, "genau auf der Grenze"
+    assert _vorwarnung(STRIKE_THRESHOLD + VORWARNUNG_BAND) is True, "Rand des Bands"
+    assert _vorwarnung(STRIKE_THRESHOLD + VORWARNUNG_BAND + 0.1) is False, "darüber"
+    assert _vorwarnung(STRIKE_THRESHOLD - 0.1) is False, "darunter ist die Maßnahme"
+    # Ein Strike macht daraus die Maßnahme, nicht die Vorwarnung.
+    assert _vorwarnung(STRIKE_THRESHOLD + 2, strikes=1) is False
+    # Geschützte bekommen keine Vorwarnung – sie stehen im eigenen Abschnitt.
+    assert _vorwarnung(STRIKE_THRESHOLD + 2, is_urlaub=True) is False
+    assert _vorwarnung(STRIKE_THRESHOLD + 2, wars_in_window=1) is False
+
+
+def test_geschuetzte_nennen_ihren_grund_und_die_folge():
+    """Eine Empfehlung, die jemanden weglässt, muss sagen warum.
+
+    Sonst sieht das Fehlen in der Liste wie ein Fehler aus. Und die Leitung
+    soll sehen, worauf es hinauslaufen WÜRDE – "wäre eine Verabschiedung,
+    ist aber im Urlaub abgemeldet".
+    """
+    from app.verwarnung import massnahmen_details
+
+    d = massnahmen_details(role="member", score=12.0, strikes=0, is_urlaub=True,
+                           score_bewertbar=True, wars_in_window=6)
+    assert d["massnahme"] is None
+    assert d["folge_bei_massnahme"] == "rauswurf"
+    assert any("Urlaub" in g for g in d["geschuetzt_durch"])
+
+    d = massnahmen_details(role="elder", score=8.0, strikes=0, is_urlaub=False,
+                           score_bewertbar=False, wars_in_window=4)
+    assert d["folge_bei_massnahme"] == "degradierung"
+    assert any("wertbarer Krieg" in g for g in d["geschuetzt_durch"]), \
+        f"Schutzgrund nicht genannt: {d['geschuetzt_durch']}"
+
+
+def test_fehlende_decks_sind_minimal_und_ausreichend():
+    """Die Zahl muss genau reichen – eine weniger darf nicht genügen.
+
+    Rückwärts durch dasselbe Score-Modell gerechnet, damit Empfehlung und
+    Bewertung nicht auseinanderlaufen.
+    """
+    from app.verwarnung import decks_bis_zur_grenze
+    from config import (SCORE_GEWICHT_ERFUELLUNG, SCORE_GEWICHT_QUALITAET,
+                        STRIKE_THRESHOLD)
+
+    def _score(decks, moeglich, qualitaet):
+        return (SCORE_GEWICHT_ERFUELLUNG * (decks / moeglich)
+                + SCORE_GEWICHT_QUALITAET * qualitaet)
+
+    for decks, moeglich, qual in [(40, 128, 0.7), (0, 16, 0.0), (57, 128, 0.7),
+                                  (40, 128, 0.2), (10, 160, 0.5)]:
+        fehlen = decks_bis_zur_grenze(decks, moeglich, qual)
+        assert fehlen is not None
+        assert _score(decks + fehlen, moeglich, qual) >= STRIKE_THRESHOLD - 1e-9, \
+            f"{decks}/{moeglich} + {fehlen} reicht nicht"
+        if fehlen > 0:
+            assert _score(decks + fehlen - 1, moeglich, qual) < STRIKE_THRESHOLD, \
+                f"{decks}/{moeglich}: {fehlen} ist nicht minimal"
+    # Wer schon drüber ist, braucht keine.
+    assert decks_bis_zur_grenze(96, 128, 0.7) == 0
+    # Ohne mögliche Decks gibt es keine ehrliche Antwort.
+    assert decks_bis_zur_grenze(0, 0, 0.5) is None

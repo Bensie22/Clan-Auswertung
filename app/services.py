@@ -4,7 +4,7 @@ from typing import Any, Dict, List
 
 from app.utils import normalize_name
 from app.promotion import ist_befoerderungsreif, befoerderungs_details
-from app.verwarnung import verwarnungs_gruende
+from app.verwarnung import verwarnungs_gruende, massnahmen_details
 from app.data import (
     load_current_players, load_donations_map, latest_score_map,
     load_player_stats, strikes_for_player,
@@ -98,6 +98,31 @@ def krieg_laeuft_jetzt() -> bool:
     ist besser als eine auf abgelaufenen Zahlen.
     """
     return bool(load_clan_kennzahlen().get("krieg_laeuft", False))
+
+
+def build_massnahmen_status(p: Dict[str, Any]) -> Dict[str, Any]:
+    """Gegenstueck zu build_promotion_status: wohin laeuft es fuer diesen Spieler?
+
+    Die Regel steht in app/verwarnung.py, damit Empfehlung und Wochenlauf nicht
+    auseinanderlaufen. Bis 12/2026 gab es nur die positive Richtung als
+    Empfehlung; auf dieser Seite entstand ein Text erst, nachdem die Massnahme
+    schon gebucht war.
+
+    `fehlende_decks` bleibt None, wenn die Deckzahlen nicht vorliegen - die
+    API liest sie aus player_stats.json, wo sie erst seit 12/2026 stehen.
+    """
+    deck_quote = p.get("deck_quote") or {}
+    return massnahmen_details(
+        role=p.get("role", "member"),
+        score=p.get("score", 0),
+        strikes=p.get("strikes", 0),
+        is_urlaub=p.get("is_urlaub", False),
+        score_bewertbar=p.get("score_bewertbar", True),
+        wars_in_window=p.get("wars_in_window", 0),
+        decks=deck_quote.get("decks", 0),
+        moeglich=deck_quote.get("moeglich", 0),
+        qualitaet=p.get("qualitaet", 0.0),
+    )
 
 
 def build_promotion_status(p: Dict[str, Any]) -> Dict[str, Any]:
@@ -230,6 +255,9 @@ def build_players_enriched() -> Dict[str, Dict[str, Any]]:
                 # Liste meldet wieder Urlauber und Spieler ohne wertbaren Krieg.
                 "is_urlaub": stat_entry.get("is_urlaub", False),
                 "score_bewertbar": stat_entry.get("score_bewertbar", True),
+                # Fuer decks_bis_zur_grenze in build_massnahmen_status.
+                "deck_quote": stat_entry.get("deck_quote") or {},
+                "qualitaet": stat_entry.get("qualitaet", 0.0),
             }
         _players_cache = enriched
         _players_cache_ts = time.monotonic()
@@ -252,6 +280,7 @@ def build_warning_candidates() -> List[Dict[str, Any]]:
             strikes=p["strikes"],
         )
         if reasons:
+            _details = build_massnahmen_status(p)
             out.append({
                 "name": p["name"],
                 "tag": tag,
@@ -263,6 +292,11 @@ def build_warning_candidates() -> List[Dict[str, Any]]:
                 "strikes": p["strikes"],
                 "fame": p.get("fame", 0),
                 "reason": "; ".join(reasons),
+                # Welche Massnahme es waere und was bis zur Grenze fehlt -
+                # dasselbe, was die Leitungskarte im Bericht zeigt.
+                "massnahme": _details["massnahme"],
+                "fehlende_decks": _details["fehlende_decks"],
+                "abstand_zur_grenze": _details["abstand_zur_grenze"],
                 "recommended_action": "warning",
             })
     return sorted(out, key=lambda x: (x["score"], -x["strikes"], x["donations"]))
