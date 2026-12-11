@@ -1058,3 +1058,62 @@ def test_seite_bettet_den_kriegsverlauf_ein(seite):
     # ohne dass irgendwo ein Fehler auftaucht.
     for feld in ("created_date", "fame", "decks_used", "boat_attacks", "our_rank"):
         assert feld in krieg, f"buildTable braucht '{feld}', es fehlt im eingebetteten Verlauf"
+
+
+def test_warlog_cache_laesst_ehemalige_draussen():
+    """Der riverracelog führt auch längst Ausgetretene.
+
+    Beim ersten Lauf von baue_warlog_cache standen 83 Spieler in der Datei,
+    33 davon ohne Tabellenzeile auf der Seite. Deren Kriegsstatistik lag damit
+    unsichtbar, aber dauerhaft lesbar in der öffentlichen index.html und in
+    der Git-Historie.
+    """
+    m = _mg()
+    races = [_race("20261207", [
+        {"tag": "#AKTIV", "fame": 2800, "decksUsed": 16},
+        {"tag": "#EHEMALIG", "fame": 900, "decksUsed": 4},
+    ])]
+
+    cache = m.baue_warlog_cache(races, erlaubte_tags={"#AKTIV"})
+
+    assert "#AKTIV" in cache
+    assert "#EHEMALIG" not in cache, \
+        "Kriegsstatistik eines Ausgetretenen landet in der öffentlichen Seite"
+
+
+def test_warlog_cache_achtet_auf_das_opt_out():
+    """Wer sich von der Website abmeldet, verschwindet auch aus dem Verlauf."""
+    m = _mg()
+    races = [_race("20261207", [
+        {"tag": "#BLEIBT", "fame": 2800, "decksUsed": 16},
+        {"tag": "#OPTOUT", "fame": 2700, "decksUsed": 15},
+    ])]
+
+    # So entsteht die Menge im Lauf: aktuelle Mitglieder minus Opt-outs.
+    mitglieder = {"#BLEIBT": {"name": "Bleibt"}, "#OPTOUT": {"name": "Weg"}}
+    erlaubt = {
+        m.normalize_player_tag(t) for t, d in mitglieder.items()
+        if not m.is_player_opted_out(tag=t, name=d["name"],
+                                     opted_out_tags={"#OPTOUT"}, opted_out_names=set())
+    }
+
+    cache = m.baue_warlog_cache(races, erlaubte_tags=erlaubt)
+    assert "#BLEIBT" in cache
+    assert "#OPTOUT" not in cache, "Opt-out wird beim Kriegsverlauf übergangen"
+
+
+def test_seite_bettet_nur_spieler_mit_zeile_ein(seite):
+    """Jeder Tag in WARLOG_DATA muss eine Tabellenzeile haben.
+
+    Zweite Schranke neben baue_warlog_cache: Die warlog_cache.json im Repo
+    kann älter sein als der Lauf. Was hier durchrutscht, steht dauerhaft in
+    der öffentlichen Seite.
+    """
+    treffer = re.search(r"var WARLOG_DATA = (\{.*?\});\n", seite, re.S)
+    assert treffer, "WARLOG_DATA steht nicht in der Seite"
+    daten = json.loads(treffer.group(1).replace("<\\/", "</"))
+
+    zeilen_tags = set(re.findall(r'data-tag="([^"]+)"', seite))
+    ohne_zeile = set(daten) - zeilen_tags
+    assert not ohne_zeile, \
+        f"Kriegsdaten ohne Tabellenzeile in der öffentlichen Seite: {sorted(ohne_zeile)}"

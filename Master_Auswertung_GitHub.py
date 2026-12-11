@@ -502,13 +502,20 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
     # Kriegsverlauf fuer die Website gleich hier erzeugen - die Daten liegen
     # vor, ein zweiter Abruf ueber einen fremden Dienst ist unnoetig.
     # Begruendung siehe baue_warlog_cache().
-    _warlog_cache = baue_warlog_cache(races)
+    _, _opt_tags, _opt_names = load_website_opt_outs()
+    _erlaubte_tags = {
+        normalize_player_tag(_t) for _t, _m in current_members.items()
+        if not is_player_opted_out(tag=_t, name=_m.get("name", ""),
+                                   opted_out_tags=_opt_tags, opted_out_names=_opt_names)
+    }
+    _warlog_cache = baue_warlog_cache(races, _erlaubte_tags)
     _warlog_pfad = BASE_DIR / "warlog_cache.json"
     try:
         _warlog_pfad.write_text(
             json.dumps(_warlog_cache, ensure_ascii=False, indent=2), encoding="utf-8")
         _mit_daten = sum(1 for v in _warlog_cache.values() if v)
-        print(f"✅ Kriegsverlauf gebaut: {_mit_daten} Spieler mit Daten aus {len(races)} Kriegen.")
+        print(f"✅ Kriegsverlauf gebaut: {_mit_daten} von {len(_erlaubte_tags)} Mitgliedern "
+              f"aus {len(races)} Kriegen (Ehemalige und Opt-outs bleiben draußen).")
     except OSError as e:
         print(f"⚠️ warlog_cache.json nicht schreibbar, Kriegsverlauf bleibt wie er war. ({e})")
 
@@ -1349,7 +1356,7 @@ def esc(text) -> str:
     return html.escape(str(text), quote=True)
 
 
-def baue_warlog_cache(races: list) -> dict:
+def baue_warlog_cache(races: list, erlaubte_tags: set | None = None) -> dict:
     """Kriegsverlauf je Spieler aus dem bereits geladenen riverracelog.
 
     Vorher nahm dieser Verlauf einen Umweg: prefetch_warlog.py fragte die
@@ -1366,6 +1373,15 @@ def baue_warlog_cache(races: list) -> dict:
 
     Die Tabelle im Browser braucht genau fuenf Felder, siehe buildTable():
     created_date (JJJJMMTT), fame, decks_used, boat_attacks, our_rank.
+
+    erlaubte_tags begrenzt das Ergebnis auf die Spieler, die auch eine Zeile
+    auf der Seite bekommen - aktuelle Mitglieder ohne Website-Opt-out. Der
+    riverracelog fuehrt jeden, der in den letzten zehn Kriegen mitgespielt
+    hat, also auch laengst Ausgetretene: Beim ersten Lauf dieser Funktion
+    standen 83 Spieler in der Datei, 33 davon ohne Tabellenzeile. Deren
+    Kriegsstatistik landete damit unsichtbar, aber dauerhaft lesbar in der
+    oeffentlichen index.html und in der Git-Historie (Regeln 11 und 12).
+    Ohne Angabe wird nicht gefiltert - das ist nur fuer Tests gedacht.
     """
     cache: dict = {}
     for race in races:
@@ -1387,6 +1403,8 @@ def baue_warlog_cache(races: list) -> dict:
         for teilnehmer in unser_clan.get("participants", []):
             tag = teilnehmer.get("tag")
             if not tag:
+                continue
+            if erlaubte_tags is not None and normalize_player_tag(tag) not in erlaubte_tags:
                 continue
             cache.setdefault(tag, []).append({
                 "created_date": raw_date,
@@ -4666,6 +4684,19 @@ def generate_html_report(
         print("⚠️ warlog_cache.json fehlt – Kriegsverlauf bleibt leer. "
               "Die Datei entsteht in Schritt 2 aus dem riverracelog; "
               "wenn sie fehlt, ist der Abruf dort fehlgeschlagen.")
+
+    # Zweite Schranke: eingebettet wird nur, wer auch eine Tabellenzeile hat.
+    # baue_warlog_cache filtert schon an der Quelle, aber die Datei im Repo
+    # kann aelter sein als dieser Lauf - beim ersten Mal standen 83 Spieler
+    # darin, 33 davon ohne Zeile. Was hier durchrutscht, steht dauerhaft in
+    # der oeffentlichen index.html und in der Git-Historie (Regeln 11, 12).
+    _zeilen_tags = {normalize_player_tag(p["tag"]) for p in player_stats if p.get("tag")}
+    _vorher = len(warlog_data)
+    warlog_data = {tag: wars for tag, wars in warlog_data.items()
+                   if normalize_player_tag(tag) in _zeilen_tags}
+    if _vorher > len(warlog_data):
+        print(f"ℹ️ Kriegsverlauf: {_vorher - len(warlog_data)} Einträge ohne Tabellenzeile "
+              f"nicht eingebettet (Ehemalige oder Opt-out).")
 
     html = render_html_template(
         clan_name=CLAN_NAME,
