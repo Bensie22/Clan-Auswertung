@@ -14,6 +14,7 @@ ist wenn es unbemerkt kaputtgeht: Sicherheit, Datenschutz, Bewertungslogik.
 Aufruf:  python -m pytest tests/ -q
 """
 import base64
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -23,6 +24,8 @@ import shutil
 import sys
 
 import pytest
+
+from zoneinfo import ZoneInfo
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
@@ -839,3 +842,91 @@ def test_regelseite_nennt_die_geltenden_gewichte(seite):
     # die nicht aufgeht - egal ob die Einzelwerte zu config.py passen.
     assert SCORE_GEWICHT_ERFUELLUNG + SCORE_GEWICHT_QUALITAET == 100, \
         "SCORE_GEWICHT_ERFUELLUNG + SCORE_GEWICHT_QUALITAET ergibt nicht 100"
+
+
+# ── Nachholen eines ausgefallenen Wochenlaufs ───────────────────────────────
+#
+# Der schedule-Trigger von GitHub kam zwischen 28.09. und 08.12.2026 um 7 bis
+# 13,5 Stunden zu spaet und fiel an drei Montagen ganz aus - darunter der
+# 26.10., die erste Woche nach Ablauf der Schonfrist. Diese Tests halten fest,
+# dass ein Ausfall nachgeholt wird UND dass daraus kein Dauerfeuer wird.
+
+
+def test_wochenschluessel_vergleich_ueberlebt_json():
+    """strikes.json macht aus (2026, 50) ein [2026, 50].
+
+    Der alte Vergleich `last_strike_week != curr_week` war Liste gegen Tupel
+    und damit IMMER True - die Wochensperre hat nie gegriffen. Genau darauf
+    steht aber die Nachhol-Logik.
+    """
+    m = _mg()
+    woche = m.kriegswoche()
+    aus_json = json.loads(json.dumps({"w": woche}))["w"]
+
+    assert isinstance(aus_json, list), "Annahme falsch: JSON liefert kein list"
+    assert aus_json != woche, "Annahme falsch: Liste und Tupel sind hier gleich"
+    assert m.gleiche_woche(aus_json, woche), \
+        "gleiche_woche erkennt den JSON-Rueckweg nicht – Wochensperre greift nicht"
+
+
+def test_wochenschluessel_unterscheidet_verschiedene_wochen():
+    m = _mg()
+    assert not m.gleiche_woche([2026, 49], (2026, 50))
+    assert not m.gleiche_woche([2025, 50], (2026, 50))
+    # Startwert 0 und Schrott gelten als "noch nicht gebucht".
+    assert not m.gleiche_woche(0, (2026, 50))
+    assert not m.gleiche_woche(None, (2026, 50))
+    assert not m.gleiche_woche(["kaputt"], (2026, 50))
+
+
+def test_gebuchte_woche_wird_nicht_nachgeholt():
+    """Sonst liefe die Durchsetzung bei jedem 10-Minuten-Lauf erneut."""
+    m = _mg()
+    mi = datetime.datetime(2026, 12, 9, 14, 0, tzinfo=ZoneInfo("Europe/Berlin"))
+    strikes = {"last_strike_week": list(m.kriegswoche(mi))}
+
+    faellig, _ = m.wochenlauf_faellig(strikes, jetzt=mi)
+    assert not faellig, "nachgeholt, obwohl die Woche schon gebucht ist"
+
+
+def test_ausgefallener_wochenlauf_wird_nachgeholt():
+    """Der 26.10.2026 fiel aus – ein Lauf danach muss ihn nachholen."""
+    m = _mg()
+    strikes = {"last_strike_week": [2026, 43]}  # Vorwoche gebucht, KW 44 nicht
+
+    # Montag 26.10.2026, 12:10 Berlin – Fenster offen, nichts gebucht.
+    mo = datetime.datetime(2026, 10, 26, 12, 10, tzinfo=ZoneInfo("Europe/Berlin"))
+    faellig, wann = m.wochenlauf_faellig(strikes, jetzt=mo)
+    assert faellig, "ausgefallener Wochenlauf wird nicht nachgeholt"
+    assert "26.10.2026" in wann
+
+
+def test_nachholen_wartet_auf_den_warlog_refresh():
+    """Vor Montag 12:00 Berlin ist der Warlog-Cache noch der alte.
+
+    prefetch_warlog.py frischt erst ab Montag 12:00 Europe/Berlin auf. Ein
+    Lauf davor wuerde den gerade beendeten Krieg nicht sehen.
+    """
+    m = _mg()
+    strikes = {"last_strike_week": [2026, 43]}
+
+    frueh = datetime.datetime(2026, 10, 26, 9, 30, tzinfo=ZoneInfo("Europe/Berlin"))
+    faellig, grund = m.wochenlauf_faellig(strikes, jetzt=frueh)
+    assert not faellig, "Wochenlauf vor dem Warlog-Refresh nachgeholt"
+    assert "12:00" in grund
+
+    spaet = datetime.datetime(2026, 10, 26, 12, 0, tzinfo=ZoneInfo("Europe/Berlin"))
+    assert m.wochenlauf_faellig(strikes, jetzt=spaet)[0], \
+        "ab 12:00 muss nachgeholt werden"
+
+
+def test_nachholen_auch_spaeter_in_der_woche():
+    """Ein Ausfall am Montag darf nicht die ganze Woche kosten."""
+    m = _mg()
+    strikes = {"last_strike_week": [2026, 43]}
+
+    for tag, label in [(27, "Dienstag"), (29, "Donnerstag"), (1, "Sonntag")]:
+        monat = 10 if tag != 1 else 11
+        jetzt = datetime.datetime(2026, monat, tag, 3, 0, tzinfo=ZoneInfo("Europe/Berlin"))
+        assert m.wochenlauf_faellig(strikes, jetzt=jetzt)[0], \
+            f"am {label} wird der fehlende Wochenlauf nicht nachgeholt"

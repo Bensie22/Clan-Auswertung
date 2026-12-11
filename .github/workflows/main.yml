@@ -29,6 +29,12 @@ on:
     #     noch nicht sehen und auf veralteten Daten bewerten.
     # 12:00 UTC liegt in beiden Zeitzonen-Varianten sicher hinter beiden Grenzen.
     - cron: '0 12 * * 1'
+    #
+    # Dieser Auslöser ist NICHT verlässlich: zwischen 28.09. und 08.12.2026
+    # kam er 7 bis 13,5 Stunden zu spät und fiel am 05.10., 26.10. und
+    # 16.11. ganz aus. Deshalb holt Master_Auswertung_GitHub.py einen
+    # fehlenden Wochenlauf selbst nach (wochenlauf_faellig) – der schedule
+    # ist nur noch der schnellste Weg, nicht mehr der einzige.
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -116,8 +122,16 @@ jobs:
           # Eigene Nachricht für den Wochenlauf: In der Historie ist damit auf einen
           # Blick zu sehen, ob er tatsächlich gelaufen ist. Genau das war zuletzt
           # monatelang nicht erkennbar, weil alle Commits gleich hießen.
-          if [ "$RUN_MODE" = "weekly" ]; then
-            MSG="🗓️ Wochenauswertung (Verwarnungen + Score-Historie)"
+          # RUN_MODE_EFFEKTIV setzt das Skript selbst, wenn es einen
+          # ausgefallenen Wochenlauf nachholt (siehe wochenlauf_faellig).
+          # Sonst stünde ein nachgeholter Wochenlauf als "Automatische
+          # Clan-Auswertung" in der Historie.
+          if [ "${RUN_MODE_EFFEKTIV:-$RUN_MODE}" = "weekly" ]; then
+            if [ "$RUN_MODE" != "weekly" ]; then
+              MSG="🗓️ Wochenauswertung (nachgeholt)"
+            else
+              MSG="🗓️ Wochenauswertung (Verwarnungen + Score-Historie)"
+            fi
           else
             MSG="📊 Automatische Clan-Auswertung + Full Auto"
           fi

@@ -1333,6 +1333,66 @@ def esc(text) -> str:
     return html.escape(str(text), quote=True)
 
 
+def kriegswoche(jetzt=None) -> tuple:
+    """(Jahr, Kalenderwoche) der laufenden Woche in Europe/Berlin.
+
+    Eine Funktion fuer alle Aufrufer. Wuerden Wochenbuchung und Nachhol-Pruefung
+    den Schluessel je selbst berechnen, holte der Nachholer einen Lauf nach, den
+    es schon gab - oder gar keinen. Europe/Berlin statt UTC wegen Regel 6.
+    """
+    if jetzt is None:
+        jetzt = datetime.now(ZoneInfo("Europe/Berlin"))
+    return tuple(jetzt.isocalendar()[:2])
+
+
+def gleiche_woche(gespeichert, aktuell) -> bool:
+    """Wochen-Schluessel vergleichen, egal ob Liste oder Tupel.
+
+    strikes.json speichert (2026, 50) als [2026, 50]. Ein direkter Vergleich
+    `[2026, 50] != (2026, 50)` ist in Python IMMER True - die Wochensperre in
+    generate_html_report hat deshalb nie gegriffen: jeder Wochenlauf hat
+    Maßnahmen erneut angewandt, auch ein zweiter in derselben Woche (am
+    22.09.2026 liefen drei). Der Nachholer unten steht genau auf dieser Sperre,
+    ohne sie wuerde er bei jedem 10-Minuten-Lauf erneut zuschlagen.
+    """
+    try:
+        return tuple(int(x) for x in gespeichert) == tuple(int(x) for x in aktuell)
+    except (TypeError, ValueError):
+        # 0 (Startwert) oder kaputter Inhalt: dann gilt die Woche als offen.
+        return False
+
+
+def wochenlauf_faellig(strikes_data: dict, jetzt=None) -> tuple[bool, str]:
+    """Soll ein radar-Lauf zum Wochenlauf hochgestuft werden?
+
+    GitHubs schedule-Trigger ist das unzuverlaessigste Glied der Kette. Zwischen
+    28.09. und 08.12.2026 kam er 7 bis 13,5 Stunden zu spaet - mit wachsendem
+    Verzug, zuletzt ueber Mitternacht hinaus - und fiel am 05.10., 26.10. und
+    16.11. komplett aus. Der 26.10. war die erste Woche nach Ablauf der
+    Schonfrist: genau dann, als die Regeln erstmals greifen sollten, lief nichts.
+
+    Die 10-Minuten-Laeufe kommen dagegen von cron-job.org ueber die
+    Dispatch-API und laufen zuverlaessig. Also pruefen sie mit: Ist das
+    Wochenfenster offen und fuer diese Kalenderwoche noch kein Wochenlauf
+    gebucht, wird er nachgeholt. Ein verpasster Auslöser kostet damit zehn
+    Minuten statt einer ganzen Woche.
+    """
+    if jetzt is None:
+        jetzt = datetime.now(ZoneInfo("Europe/Berlin"))
+
+    if gleiche_woche(strikes_data.get("last_strike_week", 0), kriegswoche(jetzt)):
+        return False, ""
+
+    # Das Fenster oeffnet montags 12:00 Europe/Berlin - nicht frueher. Das
+    # Flussrennen endet 10:00 UTC, und prefetch_warlog.py frischt den
+    # Warlog-Cache erst ab Montag 12:00 Berlin auf. Ein Lauf davor wuerde den
+    # gerade beendeten Krieg nicht sehen und auf veralteten Daten bewerten.
+    if jetzt.weekday() == 0 and jetzt.hour < 12:
+        return False, "Fenster öffnet montags 12:00"
+
+    return True, jetzt.strftime("%d.%m.%Y %H:%M")
+
+
 def karenzzeit_aktiv(heute=None) -> tuple[bool, str]:
     """Laeuft gerade eine Karenzzeit, in der keine Massnahmen ausgefuehrt werden?
 
@@ -2911,13 +2971,13 @@ def generate_html_report(
     strikes = migrate_strikes_to_tags(strikes_data.get("players", {}), tag_by_name)
     last_strike_week = strikes_data.get("last_strike_week", 0)
 
-    curr_week = datetime.now(timezone.utc).isocalendar()[:2]  # (Jahr, Woche) – verhindert Fehler beim Jahreswechsel
+    curr_week = kriegswoche()  # (Jahr, Woche) – verhindert Fehler beim Jahreswechsel
 
     karenz_aktiv, karenz_bis = karenzzeit_aktiv()
 
     apply_strikes_now = False
     if is_weekly_run:
-        if last_strike_week != curr_week:
+        if not gleiche_woche(last_strike_week, curr_week):
             # Wochenwechsel wird IMMER gebucht – auch in der Karenzzeit. Sonst
             # blieben die Listen der Vorwoche stehen und der Konsequenzen-Block
             # zeigte alte Namen als "diese Woche".
@@ -4975,6 +5035,27 @@ def main():
                     strikes_data["players"] = loaded_strikes
         except Exception as e:
             print(f"⚠️ Warnung: strikes.json fehlerhaft, fange bei 0 an. ({e})")
+
+    # Nachholen eines ausgefallenen Wochenlaufs. Erst hier moeglich, weil die
+    # Entscheidung strikes.json braucht (last_strike_week). Begruendung siehe
+    # wochenlauf_faellig().
+    if not is_weekly_run:
+        _nachholen, _wann = wochenlauf_faellig(strikes_data)
+        if _nachholen:
+            is_weekly_run = True
+            run_mode = "weekly"
+            print(f"🗓️ Kein Wochenlauf für diese Kalenderwoche gebucht – wird nachgeholt ({_wann}).")
+            # Damit die Commit-Nachricht des Workflows den Lauf richtig benennt.
+            # Ohne das stuende ein nachgeholter Wochenlauf als "Automatische
+            # Clan-Auswertung" in der Historie - und genau an diesen Nachrichten
+            # liess sich der Ausfall ueberhaupt erst nachweisen.
+            _gh_env = os.environ.get("GITHUB_ENV")
+            if _gh_env:
+                try:
+                    with open(_gh_env, "a", encoding="utf-8") as f:
+                        f.write("RUN_MODE_EFFEKTIV=weekly\n")
+                except OSError as e:
+                    print(f"⚠️ GITHUB_ENV nicht schreibbar, Commit-Nachricht bleibt radar. ({e})")
 
     print("=== STARTE AUSWERTUNG ===")
     archiviere_alte_dateien(upload_folder, archiv_folder)
