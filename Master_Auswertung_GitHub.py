@@ -24,6 +24,7 @@ import smtplib
 
 # === 1. Konfiguration & Pfade ===
 
+from app.promotion import ist_befoerderungsreif
 from config import (
     STRIKE_THRESHOLD, DROPPER_THRESHOLD, MIN_PARTICIPATION,
     BADGE_STARK_SCORE, BADGE_STARK_FAME,
@@ -2118,6 +2119,7 @@ def render_html_template(
                         <button type="button" class="stufe-btn" data-tier="solide-basis" aria-pressed="false">{t('Solide Basis', 'Solid Base')}</button>
                         <button type="button" class="stufe-btn" data-tier="mehr-drin" aria-pressed="false">{t('Mehr drin', 'Underperforming')}</button>
                         <button type="button" class="stufe-btn" data-tier="ausbaufaehig" aria-pressed="false">{t('Ausbaufähig', 'Room to Grow')}</button>
+                        <button type="button" class="stufe-btn" data-tier="noch-nicht-bewertbar" aria-pressed="false">🌱 {t('Noch nicht bewertbar', 'Not yet rated')}</button>
                         <button type="button" class="stufe-btn" data-tier="urlaub" aria-pressed="false">🏖️ {t('Urlaub', 'Vacation')}</button>
                         <button type="button" class="stufe-btn" data-tier="offene-decks" aria-pressed="false">🎯 {t('Offene Decks', 'Unplayed decks')}</button>
                     </div>
@@ -3258,6 +3260,12 @@ def generate_html_report(
     aktueller_decks_spalte = fame_spalte.replace("_fame", "_decks_used")
     _player_profiles   = player_profiles or {}
 
+    # Laeuft gerade ein Krieg? Entscheidet ueber die Beförderungsempfehlung:
+    # Ohne laufenden Krieg stammt die Fame aus dem vergangenen Krieg und ist
+    # keine aktuelle Leistung. Derselbe Vergleichswert wie bei der Coach-Ecke
+    # weiter unten (race_state_de == "Trainingstag").
+    _krieg_laeuft = (race_state_de == "Clankrieg")
+
     for row in df_active.itertuples(index=False):
         raw_role = str(getattr(row, "player_role", "unknown") or "unknown").strip().lower()
         if raw_role == "unknown":
@@ -3295,6 +3303,16 @@ def generate_html_report(
             _kriege_chrono.append({"decks": int(getattr(row, decks_col, 0) or 0),
                                    "im_clan": _im_clan})
         deck_quote = bewerte_deck_quote(_kriege_chrono)
+
+        # Gibt es ueberhaupt einen wertbaren Krieg? Wer nur im Beitrittskrieg
+        # dabei war - oder nach einer Pause nur im Rueckkehrkrieg - hatte nie
+        # 16 Decks zur Verfuegung. Ein Score waere dann keine Leistungsaussage,
+        # sondern ein Artefakt des Eintrittszeitpunkts: gemessen zog ein
+        # Neuling, der beide verfuegbaren Decks gespielt hatte, den
+        # Clan-Schnitt von 93,33 % auf 56,66 % und die Bewertung von STARK auf
+        # KRITISCH. Der Welpenschutz deckt das nicht ab, denn der haengt an
+        # wars_in_history_window - ein Rueckkehrer hat davon mehrere.
+        score_bewertbar = deck_quote["moeglich"] > 0
 
         # Score-Logik. Welches Modell gilt, entscheidet SCORE_MODELL_ERFUELLUNG,
         # die Gewichte stehen in config.py (SCORE_GEWICHT_*). Hier keine Prozent-
@@ -3486,7 +3504,11 @@ def generate_html_report(
         strike_key = normalize_player_tag(player_tag) or name
 
         if apply_strikes_now:
-            if not is_urlaub and wars_in_history_window > APP_CONFIG["MIN_PARTICIPATION"]:
+            # score_bewertbar zusaetzlich zum Welpenschutz: Ein Rueckkehrer kann
+            # mehrere Kriege im Fenster haben (also keinen Welpenschutz) und
+            # trotzdem keinen einzigen wertbaren Krieg.
+            if (not is_urlaub and score_bewertbar
+                    and wars_in_history_window > APP_CONFIG["MIN_PARTICIPATION"]):
                 if score < APP_CONFIG["STRIKE_THRESHOLD"]:
                     strikes[strike_key] = strikes.get(strike_key, 0) + 1
                 else:
@@ -3563,13 +3585,23 @@ def generate_html_report(
             status_html = "🏖️ " + t("Urlaub", "Vacation")
             tier = "🏖️ " + t("Abgemeldet / Im Urlaub (Pausiert)", "Logged Off / On Vacation (Paused)")
         else:
+            # Gemeinsame Regel, siehe app/promotion.py: Fame im laufenden Krieg
+            # UND keine aktive Verwarnung. Vorher stand hier nur die Fame -
+            # dieselbe Person bekam gleichzeitig "BEFÖRDERN" und eine
+            # Verwarnung angezeigt, und am Trainingstag zaehlte die Fame des
+            # vergangenen Krieges als aktuelle Leistung.
             status_html = (
                 f"{role_de} <span class='badge-ja'>➔ BEFÖRDERN</span>"
-                if raw_role == "member" and aktueller_fame >= APP_CONFIG["PROMOTION_FAME_MIN"]
+                if ist_befoerderungsreif(aktueller_fame, strike_val, raw_role, _krieg_laeuft)
                 else role_de
             )
 
-            if score >= APP_CONFIG["TIER_SEHR_STARK"]:
+            if not score_bewertbar:
+                # Praefix muss zeichengleich zur tiers-Liste weiter unten sein,
+                # sonst findet der Block die Zeile nicht und der Spieler fehlt
+                # still in der Tabelle (siehe test_jeder_spieler_hat_einen_block).
+                tier = "🌱 " + t("Noch nicht bewertbar", "Not yet rated")
+            elif score >= APP_CONFIG["TIER_SEHR_STARK"]:
                 tier = t("Sehr stark", "Very Strong")
             elif score >= APP_CONFIG["TIER_SOLIDE"]:
                 tier = t("Solide Basis", "Solid Base")
@@ -3593,6 +3625,7 @@ def generate_html_report(
             "tier": tier,
             "is_urlaub": is_urlaub,
             "is_welpenschutz": is_welpenschutz,
+            "score_bewertbar": score_bewertbar,
             "trend_str": trend_str,
             "fame_per_deck": fame_per_deck,
             "leecher_warnung": leecher_warnung,
@@ -3624,9 +3657,13 @@ def generate_html_report(
             "wars_in_window": wars_in_history_window,
         })
 
-        if is_weekly_run:
+        if is_weekly_run and score_bewertbar:
             # Nur schreiben wenn für diesen Spieler noch kein Eintrag mit diesem Datum existiert.
             # Verhindert Doppeleinträge falls der Weekly-Run versehentlich mehrfach läuft.
+            # score_bewertbar: Ohne wertbaren Krieg waere der Eintrag ein
+            # Artefakt des Eintrittszeitpunkts - und weil der Verlauf die
+            # Trend-Deltas speist, wuerde daraus naechste Woche ein erfundener
+            # Aufwaertstrend ("+30") statt eines ersten echten Werts.
             already_written = (
                 (df_history["player_name"] == name) & (df_history["date"] == heute_datum)
             ).any()
@@ -3659,6 +3696,9 @@ def generate_html_report(
                 "wars_in_window": p["wars_in_window"],
                 # Eine Definition fuer Website und API (siehe Streak-Block oben).
                 "streak": p["streak"],
+                # False = kein wertbarer Krieg, der Score ist dann keine
+                # Leistungsaussage. Die API soll ihn genauso behandeln.
+                "score_bewertbar": p["score_bewertbar"],
                 "war_points_total": p["war_points_total"],
                 "donations": p["donations"],
                 "donations_received": p["donations_received"],
@@ -3667,14 +3707,24 @@ def generate_html_report(
         ], f, ensure_ascii=False, indent=2)
 
     aktive_spieler = [p for p in player_stats if not p["is_urlaub"]]
+    # Score-Aggregate zaehlen nur Spieler mit mindestens einem wertbaren Krieg.
+    # Wer nur im Beitritts- oder Rueckkehrkrieg dabei war, hatte nie 16 Decks
+    # zur Verfuegung; sein Score ist ein Artefakt des Eintrittszeitpunkts.
+    # Gemessen: ein einziger solcher Neuling zog den Clan-Schnitt von 93,33 %
+    # auf 56,66 % und die Bewertung von STARK auf KRITISCH - obwohl er jedes
+    # verfuegbare Deck gespielt hatte.
+    # Fame und Decks des LAUFENDEN Kriegs bleiben drin: die werden gepoolt,
+    # nicht pro Person gewertet, und wer jetzt spielt, traegt jetzt bei.
+    bewertbare_spieler = [p for p in aktive_spieler if p["score_bewertbar"]]
 
     # Einen Durchlauf für alle Clan-Aggregate
     _score_sum = _fame_sum = _decks_sum = 0
     quality_green = quality_yellow = quality_red = 0
     wf_gruen = wf_gelb = wf_rot = 0
-    _n = len(aktive_spieler)
+    _n = len(bewertbare_spieler)
     for _p in aktive_spieler:
-        _score_sum += _p["score"]
+        if _p["score_bewertbar"]:
+            _score_sum += _p["score"]
         if _p["current_decks"] > 0:
             _fame_sum  += _p["fame"]
             _decks_sum += _p["current_decks"]
@@ -3682,10 +3732,11 @@ def generate_html_report(
             if   _fpd >= 162:           quality_green  += 1
             elif _fpd >= 130:           quality_yellow += 1
             elif _fpd >  0:             quality_red    += 1
-        _s = _p["score"]
-        if   _s >= TIER_SOLIDE:         wf_gruen += 1
-        elif _s >= STRIKE_THRESHOLD:    wf_gelb  += 1
-        else:                           wf_rot   += 1
+        if _p["score_bewertbar"]:
+            _s = _p["score"]
+            if   _s >= TIER_SOLIDE:         wf_gruen += 1
+            elif _s >= STRIKE_THRESHOLD:    wf_gelb  += 1
+            else:                           wf_rot   += 1
 
     clan_avg              = round(_score_sum / _n, 2) if _n else 0
     clan_total_fame       = _fame_sum
@@ -3702,6 +3753,11 @@ def generate_html_report(
     try:
         _kennzahlen_pfad.write_text(json.dumps({
             "stand": heute_datum,
+            # Die API hat keinen eigenen Zugriff auf den Kriegszustand, braucht
+            # ihn aber fuer die Beförderungsregel: fame in player_stats.json
+            # stammt immer aus dem letzten Lauf.
+            "race_state": race_state_de,
+            "krieg_laeuft": _krieg_laeuft,
             "avg_points_per_deck": clan_avg_points_per_deck,
             "total_fame": clan_total_fame,
             "total_decks": clan_total_decks,
@@ -3880,7 +3936,7 @@ def generate_html_report(
             summary_lines.append(f"🔥 {t('Konstant stark:', 'Consistently strong:')} {names_str}")
 
         kurz_vor_aufstieg = sorted(
-            [p for p in aktive_spieler
+            [p for p in bewertbare_spieler
              if not p["is_welpenschutz"] and not p["is_urlaub"]
              and p["score"] < APP_CONFIG["TIER_SOLIDE"]
              and p["score"] >= APP_CONFIG["TIER_SOLIDE"] - 8],
@@ -3901,7 +3957,8 @@ def generate_html_report(
 
     coach_items = []
     low_quality_count = sum(1 for p in aktive_spieler if p["current_decks"] > 0 and p["fame_per_deck"] < APP_CONFIG["DROPPER_THRESHOLD"])
-    low_score_count = sum(1 for p in aktive_spieler if p["score"] < APP_CONFIG["TIER_SOLIDE"])
+    # Nur bewertbare Spieler: ein Beitrittskrieg-Neuling ist kein Problemfall.
+    low_score_count = sum(1 for p in bewertbare_spieler if p["score"] < APP_CONFIG["TIER_SOLIDE"])
     newbie_count = sum(1 for p in aktive_spieler if p["is_welpenschutz"])
 
     # ── Trainingstag: motivierende Coach-Ecke ────────────────────────────────
@@ -3949,7 +4006,7 @@ def generate_html_report(
 
         # Spieler kurz vor Tier-Aufstieg
         kurz_vor_aufstieg = sorted(
-            [p for p in aktive_spieler
+            [p for p in bewertbare_spieler
              if not p["is_welpenschutz"] and not p["is_urlaub"]
              and p["score"] < APP_CONFIG["TIER_SOLIDE"]
              and p["score"] >= APP_CONFIG["TIER_SOLIDE"] - 8],
@@ -4425,6 +4482,7 @@ def generate_html_report(
         ("solide-basis", t("Solide Basis", "Solid Base")),
         ("mehr-drin",    t("Mehr drin", "Underperforming")),
         ("ausbaufaehig", t("Ausbaufaehig", "Room to Grow")),
+        ("noch-nicht-bewertbar", "🌱 " + t("Noch nicht bewertbar", "Not yet rated")),
         ("urlaub",       "🏖️ " + t("Abgemeldet / Im Urlaub (Pausiert)", "Logged Off / On Vacation (Paused)")),
     ]
 
@@ -4663,14 +4721,18 @@ def generate_html_report(
             f"<b>{SCORE_GEWICHT_QUALITAET}% Qualität</b> (wie viele Punkte pro Deck?). "
             f"Die Anwesenheit steckt in der Erfüllung und wird nicht extra belohnt – "
             f"wer immer auftaucht, aber kaum spielt, kommt damit nicht mehr durch. "
-            f"Dieser Score ist die Grundlage für Verwarnungen und Beförderungen.",
+            f"Dieser Score ist die Grundlage für Verwarnungen. Für eine Beförderung "
+            f"zählt etwas anderes: mindestens {PROMOTION_FAME_MIN} Fame im <b>laufenden</b> "
+f"Krieg und keine offene Verwarnung.",
             f"Behind the scenes a weighted scoring system runs on two factors: "
             f"<b>{SCORE_GEWICHT_ERFUELLUNG}% fulfilment</b> (how many of your possible decks did you play? "
             f"A war you sat out counts as 0 out of 16) and "
             f"<b>{SCORE_GEWICHT_QUALITAET}% quality</b> (how many points per deck?). "
             f"Attendance is part of fulfilment and is no longer rewarded separately – "
             f"showing up without playing is not enough any more. "
-            f"This score is the basis for warnings and promotions.",
+            f"This score is the basis for warnings. A promotion depends on something "
+            f"else: at least {PROMOTION_FAME_MIN} fame in the <b>running</b> war and no "
+f"open warning.",
         )
     else:
         _rest = max(0, 100 - SCORE_GEWICHT_QUALITAET)
@@ -4682,11 +4744,15 @@ def generate_html_report(
             f"Im Hintergrund läuft ein gewichtetes Bewertungs-System: "
             f"<b>{_rest}% Deck-Nutzung und Anwesenheit</b> und "
             f"<b>{SCORE_GEWICHT_QUALITAET}% Qualität</b> (wie viele Punkte pro Deck?). "
-            f"Dieser Score ist die Grundlage für Verwarnungen und Beförderungen.",
+            f"Dieser Score ist die Grundlage für Verwarnungen. Für eine Beförderung "
+            f"zählt etwas anderes: mindestens {PROMOTION_FAME_MIN} Fame im <b>laufenden</b> "
+f"Krieg und keine offene Verwarnung.",
             f"Behind the scenes a weighted scoring system runs: "
             f"<b>{_rest}% deck usage and attendance</b> and "
             f"<b>{SCORE_GEWICHT_QUALITAET}% quality</b> (how many points per deck?). "
-            f"This score is the basis for warnings and promotions.",
+            f"This score is the basis for warnings. A promotion depends on something "
+            f"else: at least {PROMOTION_FAME_MIN} fame in the <b>running</b> war and no "
+f"open warning.",
         )
 
     # Der Abschnitt "Deck-Nutzung" nannte beides von Hand: den Anteil am Score

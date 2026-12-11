@@ -91,6 +91,7 @@ Clan-Auswertung/
 | **`app/data.py`** | Centralized JSON/CSV loaders + path constants. Safe fallbacks via `load_json(path, default)`. | Hold business rules. |
 | **`app/cr_api.py`** | RoyaleAPI proxy client. `cr_api_get` raises `HTTPException` with proper status codes. | Persist state. |
 | **`app/services.py`** | Composes data loaders into enriched player views; encodes score → badge / focus / trend / promotion-status / streak rules. | Talk to Supercell / HTTP. |
+| **`app/promotion.py`** | The promotion rule, once: fame in the running war + no active warning. Imported by `Master_Auswertung_GitHub.py`, `app/services.py`, `full_auto.py`, `commander_mode.py`. | Hold any other rule, import FastAPI, or read state files. |
 | **`app/routes/*`** | URL → service call → JSON shape. Thin. | Read state files directly; encode business rules. |
 | **`Master_Auswertung_GitHub.py`** | Cron-driven Supercell fetch + every state-file mutation + HTML report rendering + email. | Be imported elsewhere. |
 | **Pipeline scripts** | Pure transforms over `_prefetch.json`, each producing one `*_output.json`. | Reach the DB / Supercell directly (always call the deployed API). |
@@ -109,7 +110,7 @@ Clan-Auswertung/
 | `top_decks.json` (~4 MB) | Master | `/players/meta`, frontend | Top-Decks der Klanmitglieder |
 | `player_war_decks.json` (~4 MB) | Master | `/player/{tag}/decks` | War-Deck-Historie je Spieler |
 | `war_radar_cache.json` | Master | Master (Delta zwischen Cron-Läufen) | `periodPoints` Snapshot je Clan |
-| `clan_kennzahlen.json` | Master | `app/data.py::load_clan_kennzahlen` → `app/routes/analytics.py` | Clan-Werte so, wie die Website sie zeigt: `avg_points_per_deck` (Summe Fame / Summe Decks), `avg_score_pct`. Damit API und Seite dieselbe Zahl nennen, statt sie zweimal verschieden zu berechnen. |
+| `clan_kennzahlen.json` | Master | `app/data.py::load_clan_kennzahlen` → `app/routes/analytics.py`, `app/services.py::krieg_laeuft_jetzt` | Clan-Werte so, wie die Website sie zeigt: `avg_points_per_deck` (Summe Fame / Summe Decks), `avg_score_pct`. Dazu `race_state` / `krieg_laeuft` — die API hat keinen eigenen Zugriff auf den Kriegszustand, braucht ihn aber für die Beförderungsregel. Damit API und Seite dieselbe Zahl nennen, statt sie zweimal verschieden zu berechnen. |
 | `urlaub.txt` | Manuell | Master | Urlaubsmeldungen (Welpenschutz) |
 | `website_opt_out.json` | Manuell | Master | Spieler/Tags die im Web ausgeblendet werden |
 | `_prefetch.json` | `prefetch.py` | mode scripts | leaderboard + warnings + promotions Snapshot |
@@ -242,6 +243,7 @@ Week-boundary logic uses `zoneinfo.ZoneInfo("Europe/Berlin")`. Don't substitute 
 | Pure helper (parse, normalize, format) | `app/utils.py` |
 | New repo-root state file | path const + loader in `app/data.py`; writer stays in `Master_Auswertung_GitHub.py` |
 | Cross-state aggregation / score-derived flag | `app/services.py` |
+| Rule that batch, API **and** pipeline must share | `app/promotion.py` (no FastAPI import — the batch imports it too; `app/__init__.py` stays empty for that reason) |
 | New REST endpoint | the right router in `app/routes/`; new topic ⇒ new router file + `app.include_router` in `api.py` |
 | Live Supercell call from API | wrap in `app/cr_api.py`; never `requests.get` in a route |
 | New cron-driven mutation | function in `Master_Auswertung_GitHub.py` + call from `main()` |

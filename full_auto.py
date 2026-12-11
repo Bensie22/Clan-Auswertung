@@ -1,6 +1,7 @@
 import json
 import sys
 from config import STRIKE_THRESHOLD, PROMOTION_FAME_MIN
+from app.promotion import ist_befoerderungsreif
 
 PRIORITY = {
     "OK": 1,
@@ -10,12 +11,13 @@ PRIORITY = {
     "STRIKE_ESKALATION": 5,
 }
 
-def classify_player(p):
+def classify_player(p, krieg_laeuft: bool):
     # Verwarnungen haengen weiter am Wochen-Score, "TOP" (Beförderung) dagegen am Fame
     # des laufenden Krieges – das ist seit 08/2026 die einzige Beförderungs-Kennzahl.
     score = p.get("score", 0)
     fame = p.get("fame", 0)
     strikes = p.get("strikes", 0)
+    role = p.get("role", "")
 
     if score == 0:
         return "KEINE_TEILNAHME", PRIORITY["KEINE_TEILNAHME"]
@@ -25,7 +27,9 @@ def classify_player(p):
             return "STRIKE_ESKALATION", PRIORITY["STRIKE_ESKALATION"]
         return "STRIKE", PRIORITY["STRIKE"]
 
-    if fame >= PROMOTION_FAME_MIN and strikes == 0:
+    # Regel steht in app/promotion.py. Ohne laufenden Krieg keine Empfehlung:
+    # die Fame im Datensatz stammt dann aus dem vergangenen Krieg.
+    if ist_befoerderungsreif(fame, strikes, role, krieg_laeuft):
         return "TOP", PRIORITY["TOP"]
 
     return "OK", PRIORITY["OK"]
@@ -40,10 +44,13 @@ def run():
 
     warnings   = data.get("warnings", {})
     promotions = data.get("promotions", {})
+    # Fehlt der Schluessel (alter Prefetch-Stand), gilt "kein Krieg": dann gibt
+    # es keine Beförderungsempfehlung, statt einer auf abgelaufenen Zahlen.
+    krieg_laeuft = bool(data.get("krieg_laeuft", False))
     events = []
 
     for p in warnings.get("players", []):
-        scenario, priority = classify_player(p)
+        scenario, priority = classify_player(p, krieg_laeuft)
         events.append({
             "name": p["name"],
             "scenario": scenario,

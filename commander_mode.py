@@ -1,6 +1,7 @@
 import json
 import sys
 from config import KICK_THRESHOLD, PROMOTION_FAME_MIN
+from app.promotion import ist_befoerderungsreif
 
 
 def build_remove_entry(player: dict) -> dict:
@@ -34,13 +35,11 @@ def build_core_entry(player: dict) -> dict:
     }
 
 
-def is_promotable(player: dict) -> bool:
-    # Einzige Beförderungs-Kennzahl: Fame im laufenden Krieg (siehe config.PROMOTION_FAME_MIN).
-    role = str(player.get("role", "")).strip().lower()
-    fame = float(player.get("fame", 0) or 0)
-    strikes = int(player.get("strikes", 0) or 0)
-
-    return fame >= PROMOTION_FAME_MIN and strikes == 0 and role in {"member", "mitglied", ""}
+def is_promotable(player: dict, krieg_laeuft: bool) -> bool:
+    # Regel steht in app/promotion.py - einmal fuer Website, API und Pipeline.
+    return ist_befoerderungsreif(
+        player.get("fame", 0), player.get("strikes", 0),
+        player.get("role", ""), krieg_laeuft)
 
 
 def run():
@@ -52,6 +51,9 @@ def run():
         sys.exit(1)
 
     players = data.get("leaderboard", {}).get("players", [])
+    # Fehlt der Schluessel (alter Prefetch-Stand), gilt "kein Krieg": dann gibt
+    # es keine Beförderungsempfehlung, statt einer auf abgelaufenen Zahlen.
+    krieg_laeuft = bool(data.get("krieg_laeuft", False))
 
     decisions = {
         "generated_from": "_prefetch.json",
@@ -64,7 +66,7 @@ def run():
 
         if score < KICK_THRESHOLD:
             decisions["remove"].append(build_remove_entry(player))
-        elif is_promotable(player):
+        elif is_promotable(player, krieg_laeuft):
             decisions["core"].append(build_core_entry(player))
 
     decisions["remove"].sort(key=lambda p: (p["score"], -p["strikes"]))

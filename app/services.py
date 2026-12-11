@@ -3,9 +3,11 @@ import time
 from typing import Any, Dict, List
 
 from app.utils import normalize_name
+from app.promotion import ist_befoerderungsreif, befoerderungs_details
 from app.data import (
     load_current_players, load_donations_map, latest_score_map,
     load_player_stats, strikes_for_player,
+    load_clan_kennzahlen,
 )
 from config import (
     STRIKE_THRESHOLD, PROMOTION_FAME_MIN,
@@ -71,36 +73,49 @@ def get_focus_badge(score: float, fame_per_deck: float, participation_count: int
     }
 
 
+def krieg_laeuft_jetzt() -> bool:
+    """Laeuft gerade ein Clankrieg? Antwort kommt aus dem Batch-Lauf.
+
+    Die API hat keinen eigenen Zugriff auf den Kriegszustand, und `fame` in
+    player_stats.json stammt immer aus dem letzten Lauf. Ohne diese Pruefung
+    galt die Fame des vergangenen Krieges am Trainingstag als aktuelle
+    Leistung. Fehlt die Angabe, lautet die Antwort False: keine Empfehlung
+    ist besser als eine auf abgelaufenen Zahlen.
+    """
+    return bool(load_clan_kennzahlen().get("krieg_laeuft", False))
+
+
 def build_promotion_status(p: Dict[str, Any]) -> Dict[str, Any]:
-    # Beförderung hängt am Fame des laufenden Krieges (PROMOTION_FAME_MIN) – dieselbe
-    # Kennzahl wie das "➔ BEFÖRDERN"-Badge auf der Website. Der Score spielt hier bewusst
-    # keine Rolle mehr, sonst melden Seite und Auswertung wieder Unterschiedliches.
+    # Die Regel selbst steht in app/promotion.py - einmal fuer Website, API und
+    # Pipeline. Vorher verlangte diese Funktion zusaetzlich 50 Spenden, die
+    # Website dagegen nur die Fame: dieselbe Person war hier nicht und dort doch
+    # befoerderungsreif.
     score = p.get("score", 0)
     fame = p.get("fame", 0)
     donations = p.get("donations", 0)
     strikes = p.get("strikes", 0)
     role = normalize_name(p.get("role", "member"))
 
-    missing_fame = max(0, round(PROMOTION_FAME_MIN - fame))
+    details = befoerderungs_details(fame, strikes, role, krieg_laeuft_jetzt())
+    missing_fame = details["missing_fame"]
+    # Spenden sind keine Huerde mehr, werden aber weiter ausgewiesen.
     missing_donations = max(0, PROMOTION_DONATIONS_MIN - donations)
 
-    eligible = (
-        role in {"member", "mitglied", ""}
-        and fame >= PROMOTION_FAME_MIN
-        and donations >= PROMOTION_DONATIONS_MIN
-        and strikes == 0
-    )
-
-    fame_progress = min(100.0, round(fame / PROMOTION_FAME_MIN * 100, 1)) if PROMOTION_FAME_MIN else 100.0
+    eligible = details["eligible"]
+    fame_progress = details["fame_progress"]
     donation_progress = min(100.0, round(donations / PROMOTION_DONATIONS_MIN * 100, 1)) if PROMOTION_DONATIONS_MIN else 100.0
-    strike_ok = strikes == 0
-    overall_progress = round((fame_progress + donation_progress + (100.0 if strike_ok else 0.0)) / 3, 1)
+    strike_ok = details["strike_ok"]
+    overall_progress = details["overall_progress"]
 
+    # "missing" nennt nur, was die Beförderung wirklich blockiert. Die Spenden
+    # standen hier, als sie noch eine Hürde waren – sie weiter aufzuführen
+    # hieße, einen Grund zu nennen, der keiner mehr ist. Sie bleiben als
+    # eigenes Feld (donations / donation_progress_pct) in der Antwort.
     missing_items = []
+    if not details["krieg_laeuft"]:
+        missing_items.append("kein laufender Clankrieg")
     if missing_fame > 0:
         missing_items.append(f"{missing_fame} Fame fehlen")
-    if missing_donations > 0:
-        missing_items.append(f"{missing_donations} Spenden fehlen")
     if strikes > 0:
         missing_items.append(f"{strikes} Strike(s) vorhanden")
 
@@ -229,16 +244,14 @@ def build_warning_candidates() -> List[Dict[str, Any]]:
 
 def build_promotion_candidates() -> List[Dict[str, Any]]:
     players = build_players_enriched()
+    _krieg = krieg_laeuft_jetzt()
     out: List[Dict[str, Any]] = []
     for tag, p in players.items():
         role = normalize_name(p.get("role", "member"))
         if role not in {"member", "mitglied", ""}:
             continue
-        if p.get("fame", 0) < PROMOTION_FAME_MIN:
-            continue
-        if p["donations"] < PROMOTION_DONATIONS_MIN:
-            continue
-        if p["strikes"] > 0:
+        # Gemeinsame Regel, siehe app/promotion.py. Spenden sperren nicht mehr.
+        if not ist_befoerderungsreif(p.get("fame", 0), p["strikes"], role, _krieg):
             continue
         out.append({
             "name": p["name"],

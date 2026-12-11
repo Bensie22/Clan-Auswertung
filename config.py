@@ -67,11 +67,18 @@ CLAN_RELIABLE_GREEN  = 85  # Zuverlässigkeit: Grün ab
 CLAN_RELIABLE_YELLOW = 70  # Zuverlässigkeit: Gelb ab
 
 # --- Beförderung ---
-PROMOTION_DONATIONS_MIN = 50  # Mindest-Spenden für Beförderung
+# Spenden-Richtwert für die Anzeige und die Coaching-Texte.
+# KEINE Beförderungshürde (mehr): Spenden sind eine eigene Leistung, und wer
+# die Fame erreicht und keine Verwarnung hat, soll nicht an 49 statt 50 Spenden
+# scheitern. Bis 12/2026 sperrte die API hier, die Website nicht – dieselbe
+# Person war in der API nicht und auf der Seite doch befoerderungsreif.
+PROMOTION_DONATIONS_MIN = 50
 
 # DIE Beförderungs-Kennzahl: Fame im laufenden Krieg.
-# Gilt einheitlich für das "➔ BEFÖRDERN"-Badge auf der Website, die Beförderungs-
-# kandidaten der API (/coaching, /promotions) und die Pipeline (full_auto, commander).
+# Die Regel selbst steht in app/promotion.py und gilt für das "➔ BEFÖRDERN"-Badge
+# auf der Website, die Kandidaten der API (/coaching, /promotions) und die Pipeline
+# (full_auto, commander). Zweite Bedingung dort: keine aktive Verwarnung. Und ohne
+# laufenden Krieg gibt es keine Empfehlung – die Fame wäre dann die des letzten.
 # Wer den Wert hier ändert, ändert ihn überall – es gibt bewusst keine zweite Schwelle mehr.
 PROMOTION_FAME_MIN = 2800
 

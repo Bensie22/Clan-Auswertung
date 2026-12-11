@@ -14,6 +14,7 @@ ist wenn es unbemerkt kaputtgeht: Sicherheit, Datenschutz, Bewertungslogik.
 Aufruf:  python -m pytest tests/ -q
 """
 import base64
+import html as html_lib
 import datetime
 import hashlib
 import ast
@@ -1518,3 +1519,193 @@ def test_nebenwirkungen_liste_ist_vollstaendig():
         f"generate_html_report schreibt {sorted(fehlt)}, aber NEBENWIRKUNGEN sichert das "
         f"nicht – ein Testlauf hinterlässt Testdaten in einer Datei, die der Cron committet."
     )
+
+
+# ── Noch nicht bewertbar + Beförderungsregel ───────────────────────────────
+
+
+def test_jeder_spieler_hat_einen_block(seite, zeilen):
+    """Kein Spieler darf still aus der Tabelle fallen.
+
+    Die Leistungsstufen-Blöcke suchen ihre Zeilen über `p["tier"] == tier_name`,
+    also über einen Zeichenvergleich. Als die Stufe "Noch nicht bewertbar"
+    dazukam, trug die Zuweisung den Namen ohne 🌱-Präfix, die Blockliste mit –
+    der Spieler erschien in keinem Block und fehlte komplett in der öffentlichen
+    Tabelle. Kein Fehler, keine Warnung, nur weg.
+    """
+    # data-name traegt den escapeten Namen – vor dem Vergleich zuruecklesen,
+    # sonst scheitert der Test am Spieler mit Markup im Namen statt am Fehler.
+    namen_in_zeilen = {html_lib.unescape(re.search(r'data-name="([^"]*)"', z).group(1))
+                       for z in zeilen}
+    # Alle Spieler, die die Fixture füttert (ohne Urlaub – die Fixture hat keine)
+    erwartet = {"Vorbild", ">MRK< <img src=x onerror=alert(1)>",
+                "Dauerinaktiv", "Neuling", "Luecke"}
+    fehlt = erwartet - namen_in_zeilen
+    assert not fehlt, f"Spieler ohne Tabellenzeile: {fehlt} – Stufenname passt nicht zur Blockliste"
+
+    # Und jede Zeile muss in genau einem Block stecken.
+    bloecke = re.findall(r"<div class='tier-section' data-tier='([^']*)' data-anzahl='(\d+)'", seite)
+    assert bloecke, "keine Stufen-Blöcke gefunden"
+    assert sum(int(n) for _, n in bloecke) == len(zeilen), (
+        f"Blocksummen {[(s, n) for s, n in bloecke]} passen nicht zu {len(zeilen)} Zeilen"
+    )
+
+
+def test_beitrittskrieg_allein_ist_nicht_bewertbar(seite, zeilen):
+    """Wer nur im Beitrittskrieg dabei war, bekommt keinen Score-Stempel.
+
+    Die Fixture-Spieler "Neuling" steht nur im jüngsten Krieg im Clan. Er
+    konnte dort keine 16 Decks spielen, also ist jeder Score ein Artefakt des
+    Eintrittszeitpunkts. Gemessen vor der Änderung: ein solcher Spieler, der
+    beide verfügbaren Decks gespielt hatte, zog den Clan-Schnitt von 93,33 %
+    auf 56,66 % und die Bewertung von STARK auf KRITISCH.
+    """
+    neuling = _zeile_von(zeilen, "Neuling")
+    assert neuling, "Neuling fehlt in der Tabelle"
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    assert "Noch nicht bewertbar" in text, "die Stufe fehlt auf der Seite"
+
+    # Der Neuling steckt im Block "noch-nicht-bewertbar", nicht bei den Schwachen
+    block = re.search(
+        r"<div class='tier-section' data-tier='noch-nicht-bewertbar'.*?(?=<div class='tier-section'|\Z)",
+        seite, re.S)
+    assert block and 'data-name="Neuling"' in block.group(0), \
+        "Neuling liegt nicht im Block 'noch nicht bewertbar'"
+
+
+def test_clan_schnitt_laesst_unbewertbare_draussen():
+    """Der Clan-Schnitt zählt nur Spieler mit mindestens einem wertbaren Krieg."""
+    quelle = _master_quelle()
+    assert "bewertbare_spieler = [p for p in aktive_spieler if p[\"score_bewertbar\"]]" in quelle
+    assert "_n = len(bewertbare_spieler)" in quelle, "Clan-Schnitt teilt wieder durch alle"
+    assert 'if _p["score_bewertbar"]:\n            _score_sum += _p["score"]' in quelle
+    # Fame/Decks des laufenden Kriegs bleiben bewusst drin – die werden gepoolt.
+    assert '_fame_sum  += _p["fame"]' in quelle
+
+
+def test_unbewertbarer_score_landet_nicht_im_verlauf():
+    """score_history.csv speist die Trend-Deltas – ein Artefakt wäre dort dauerhaft."""
+    quelle = _master_quelle()
+    assert "if is_weekly_run and score_bewertbar:" in quelle, \
+        "der Wochenlauf schreibt wieder jeden Score in den Verlauf"
+
+
+def test_keine_massnahme_ohne_wertbaren_krieg():
+    """Auch ein Rückkehrer ohne wertbaren Krieg darf keine Verwarnung bekommen.
+
+    Der Welpenschutz hängt an wars_in_history_window – ein Rückkehrer hat
+    davon mehrere und wäre damit nicht geschützt, obwohl sein einziger Krieg
+    im Clan der Rückkehrkrieg ist.
+    """
+    quelle = _master_quelle()
+    assert 'if (not is_urlaub and score_bewertbar' in quelle, \
+        "die Maßnahmen-Sperre prüft score_bewertbar nicht"
+
+
+def test_befoerderung_blockiert_bei_verwarnung(zeilen):
+    """Niemand darf gleichzeitig "BEFÖRDERN" und eine Verwarnung angezeigt bekommen."""
+    quelle = _master_quelle()
+    assert "ist_befoerderungsreif(aktueller_fame, strike_val, raw_role, _krieg_laeuft)" in quelle, \
+        "das Badge nutzt nicht die gemeinsame Regel"
+    assert 'aktueller_fame >= APP_CONFIG["PROMOTION_FAME_MIN"]' not in quelle, \
+        "die alte Nur-Fame-Prüfung ist zurück"
+
+
+def test_befoerderung_braucht_laufenden_krieg():
+    """Ohne laufenden Krieg keine Empfehlung – die Fame stammt dann aus dem letzten."""
+    quelle = _master_quelle()
+    assert '_krieg_laeuft = (race_state_de == "Clankrieg")' in quelle
+    assert '"krieg_laeuft": _krieg_laeuft,' in quelle, \
+        "der Kriegszustand wird nicht exportiert, die API kann ihn nicht lesen"
+
+
+def _lauf_befoerderung(race_state="Clankrieg", strikes=None, stark_in_historie=False):
+    """Rendert einen Lauf mit einem Mitglied, das 2.800 Fame im laufenden Krieg hat.
+
+    `stark_in_historie=False` baut absichtlich eine schwache Historie: Sonst
+    raeumt der Wochenlauf die Verwarnung wegen der guten Woche ab, und das
+    Szenario "Verwarnung UND Beförderungsempfehlung" entsteht gar nicht.
+    """
+    import pandas as pd
+
+    os.environ.setdefault("SUPERCELL_API_TOKEN", "dummy")
+    os.environ["ADMIN_PASSPHRASE"] = TESTPASSWORT
+    kriege = {"zzzcurrent": _krieg(2800, 16)}
+    for rid in ABGESCHLOSSEN:
+        kriege[rid] = _krieg(2800, 16) if stark_in_historie else _krieg(100, 1)
+
+    _gesichert = zustand_sichern()
+    alter_pfad = os.getcwd()
+    os.chdir(REPO)
+    try:
+        mg = _mg()
+        html, *_ = mg.generate_html_report(
+            df_active=pd.DataFrame([_zeile("#STR", "Kandidat", "member", kriege)]),
+            df_history=pd.DataFrame(columns=["player_name", "score", "date", "trophies"]),
+            fame_spalte="s_zzzcurrent_fame", heute_datum="23.08.2026, 12:00 Uhr",
+            header_img_src="data:image/gif;base64,R0lGODlhAQABAAAAACw=", radar_clans=[],
+            records={"donations": {"name": "B", "val": 1}, "delta": {"name": "B", "val": 1.0},
+                     "trophies": {"name": "B", "val": 1}},
+            strikes_data={"players": strikes or {}, "last_strike_week": 0,
+                          "demoted_this_week": [], "kicked_this_week": []},
+            race_state_de=race_state, raw_mahnwache=[], top_decks_data={"decks": {}},
+            opponent_decks={}, warlog_data={}, echte_neulinge=[], rueckkehrer=[],
+            warn_rueckkehrer=[], kicked_players={}, is_weekly_run=True, player_profiles={})
+    finally:
+        os.chdir(alter_pfad)
+        zustand_zurueck(_gesichert)
+
+    zeile = [z for z in re.findall(r"<tr class='player-row'.*?</tr>", html, re.S)
+             if 'data-name="Kandidat"' in z]
+    assert zeile, "Kandidat fehlt in der Tabelle"
+    return zeile[0]
+
+
+def test_verwarnung_und_befoerderung_schliessen_sich_aus():
+    """Niemand bekommt gleichzeitig "BEFÖRDERN" und eine aktive Verwarnung.
+
+    Gemessen vor der Änderung: ein Mitglied mit 2.800 Fame und einer
+    Verwarnung trug das Badge. Die Seite prüfte nur die Fame, die API
+    zusätzlich Verwarnung und Spenden – dieselbe Person war dort
+    befoerderungsreif und hier nicht.
+    """
+    # Strikes sind nach Spieler-TAG geschluesselt, nicht nach Namen.
+    mit_warnung = _lauf_befoerderung(strikes={"#STR": 2})
+    assert "BEFÖRDERN" not in mit_warnung, \
+        "Badge trotz aktiver Verwarnung"
+
+    ohne_warnung = _lauf_befoerderung(strikes={}, stark_in_historie=True)
+    assert "BEFÖRDERN" in ohne_warnung, \
+        "ohne Verwarnung muss die Empfehlung erscheinen – sonst prüft der Test nichts"
+
+
+def test_keine_befoerderung_am_trainingstag():
+    """Ohne laufenden Krieg stammt die Fame aus dem vergangenen Krieg."""
+    im_krieg = _lauf_befoerderung(race_state="Clankrieg", stark_in_historie=True)
+    assert "BEFÖRDERN" in im_krieg, "Gegenprobe: im Krieg muss das Badge stehen"
+
+    am_trainingstag = _lauf_befoerderung(race_state="Trainingstag", stark_in_historie=True)
+    assert "BEFÖRDERN" not in am_trainingstag, \
+        "Badge am Trainingstag – die Fame ist dort die des letzten Krieges"
+
+
+def test_seite_nennt_die_beiden_befoerderungsbedingungen(seite):
+    """Der Regeltext muss die geltende Beförderungsregel beschreiben.
+
+    Er stand bis 12/2026 auf "Dieser Score ist die Grundlage für Verwarnungen
+    und Beförderungen" – obwohl der Score seit 08/2026 keine Rolle mehr spielt
+    und die Fame im laufenden Krieg entscheidet. Nichts war kaputt, nur falsch.
+    """
+    from config import PROMOTION_FAME_MIN
+
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+
+    assert "Grundlage für Verwarnungen und Beförderungen" not in text, \
+        "der Text nennt den Score wieder als Beförderungsgrundlage"
+    assert str(PROMOTION_FAME_MIN) in text, "die Fame-Schwelle fehlt im Text"
+    assert re.search(r"Beförderung.{0,200}laufenden", text, re.S), \
+        "der Text sagt nicht, dass der laufende Krieg zählt"
+    assert re.search(r"Beförderung.{0,250}Verwarnung", text, re.S), \
+        "der Text nennt die Verwarnung nicht als Hinderungsgrund"
