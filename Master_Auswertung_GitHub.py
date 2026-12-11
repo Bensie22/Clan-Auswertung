@@ -25,6 +25,7 @@ import smtplib
 # === 1. Konfiguration & Pfade ===
 
 from app.promotion import ist_befoerderungsreif
+from app.verwarnung import karenzzeit_aktiv, verwarnungs_gruende
 from config import (
     STRIKE_THRESHOLD, DROPPER_THRESHOLD, MIN_PARTICIPATION,
     BADGE_STARK_SCORE, BADGE_STARK_FAME,
@@ -38,7 +39,8 @@ from config import (
     SCORE_ALT_GEWICHT_DECKS, SCORE_ALT_GEWICHT_ANWESENHEIT,
     ZEIGE_KONSEQUENZEN_BLOCK, ZEIGE_LEISTUNGSTRAEGER, LEISTUNGSTRAEGER_QUOTE,
     ZEIGE_ERWARTUNG_BEITRITT, ERWARTUNG_DECKS_PRO_KRIEG,
-    FAME_SCHNITT_ALLE_KRIEGE, STRIKES_AUSGESETZT_BIS,
+    FAME_SCHNITT_ALLE_KRIEGE,
+    QUALITAET_SPIELER_GUT, QUALITAET_SPIELER_SOLIDE, STREAK_MIN_KRIEGE,
 )
 
 APP_CONFIG = {
@@ -1496,25 +1498,9 @@ def wochenlauf_faellig(strikes_data: dict, jetzt=None) -> tuple[bool, str]:
     return True, jetzt.strftime("%d.%m.%Y %H:%M")
 
 
-def karenzzeit_aktiv(heute=None) -> tuple[bool, str]:
-    """Laeuft gerade eine Karenzzeit, in der keine Massnahmen ausgefuehrt werden?
-
-    Gibt (aktiv, Stichtag als TT.MM.JJJJ) zurueck. Nach einer Regelaenderung
-    wird die neue Bewertung sofort angezeigt, aber niemand wird automatisch
-    degradiert oder entfernt – sonst trifft es Leute fuer Verhalten, das unter
-    den alten Regeln in Ordnung war. Laeuft von selbst ab.
-    """
-    if not STRIKES_AUSGESETZT_BIS:
-        return False, ""
-    try:
-        stichtag = datetime.strptime(STRIKES_AUSGESETZT_BIS, "%Y-%m-%d").date()
-    except (TypeError, ValueError):
-        print(f"⚠️ STRIKES_AUSGESETZT_BIS ist kein Datum (JJJJ-MM-TT): {STRIKES_AUSGESETZT_BIS!r} "
-              f"– Karenzzeit wird ignoriert.")
-        return False, ""
-    if heute is None:
-        heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
-    return heute <= stichtag, stichtag.strftime("%d.%m.%Y")
+# karenzzeit_aktiv und die Verwarnungsregel stehen jetzt in app/verwarnung.py,
+# damit die API dieselben Schutzregeln anwendet. Der Name bleibt hier
+# gebunden (siehe Import oben), damit bestehende Aufrufe weiter greifen.
 
 
 def is_clan_war_period(now_utc: datetime | None = None) -> bool:
@@ -2091,8 +2077,8 @@ def render_html_template(
                     <p style="margin: 0 0 15px 0; font-size: 0.9em; color: #94a3b8; font-style: italic;">{t('Weitere Infos unter', 'More info under')} <b>📖 {t('Regeln & System', 'Rules & System')}</b>.</p>
                     <div style="display: flex; flex-wrap: wrap; gap: 15px; color: #cbd5e1;">
                         <div style="background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px;"><b>🌱 {t('Welpenschutz', 'Pup Protection')}:</b> {t('Erster Clankrieg geschützt – danach volle Bewertung', 'First clan war protected – full scoring afterwards')}</div>
-                        <div style="background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px;"><b>⚠️ {t('Ø Punkte', 'Avg points')}:</b> {t('Auffällig niedriger Punkteschnitt pro Deck', 'Notably low points-per-deck average')} (&lt;130)</div>
-                        <div style="background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px;"><b>🔥 Streak:</b> {t('Mehrere Wochen 100% Score', 'Multiple weeks at 100% score')}</div>
+                        <div style="background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px;"><b>⚠️ {t('Ø Punkte', 'Avg points')}:</b> {t('Auffällig niedriger Punkteschnitt pro Deck', 'Notably low points-per-deck average')} (&lt;{QUALITAET_SPIELER_SOLIDE})</div>
+                        <div style="background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 6px;"><b>🔥 Streak:</b> {t(f'{STREAK_MIN_KRIEGE}+ gewertete Kriege in Folge mit allen 16 Decks', f'{STREAK_MIN_KRIEGE}+ scored wars in a row with all 16 decks')}</div>
                     </div>
                 </div>
 
@@ -2119,7 +2105,7 @@ def render_html_template(
                         <button type="button" class="stufe-btn" data-tier="solide-basis" aria-pressed="false">{t('Solide Basis', 'Solid Base')}</button>
                         <button type="button" class="stufe-btn" data-tier="mehr-drin" aria-pressed="false">{t('Mehr drin', 'Underperforming')}</button>
                         <button type="button" class="stufe-btn" data-tier="ausbaufaehig" aria-pressed="false">{t('Ausbaufähig', 'Room to Grow')}</button>
-                        <button type="button" class="stufe-btn" data-tier="noch-nicht-bewertbar" aria-pressed="false">🌱 {t('Noch nicht bewertbar', 'Not yet rated')}</button>
+                        <button type="button" class="stufe-btn" data-tier="noch-nicht-bewertbar" aria-pressed="false">⏳ {t('Noch nicht bewertbar', 'Not yet rated')}</button>
                         <button type="button" class="stufe-btn" data-tier="urlaub" aria-pressed="false">🏖️ {t('Urlaub', 'Vacation')}</button>
                         <button type="button" class="stufe-btn" data-tier="offene-decks" aria-pressed="false">🎯 {t('Offene Decks', 'Unplayed decks')}</button>
                     </div>
@@ -2269,7 +2255,7 @@ def render_html_template(
                     </div>
                     <ul>
                         <li><span class="i18n-de"><b>Orientierungswerte:</b> Ein normaler Spieler mit einem Mix aus Siegen und Niederlagen landet bei etwa <b>162 Punkten pro Deck</b>. Wer fast alle Kämpfe gewinnt kommt auf bis zu <b>225</b>. Wer fast alles verliert landet bei etwa <b>112</b>.</span><span class="i18n-en"><b>Reference values:</b> A normal player with a mix of wins and losses lands at around <b>162 points per deck</b>. Those who win almost all battles reach up to <b>225</b>. Those who lose almost everything land at around <b>112</b>.</span></li>
-                        <li><span class="i18n-de"><b>⚠️ Auffälliger Bereich (&lt; 130 Punkte):</b> Wer dauerhaft unter 130 liegt, kämpft deutlich schlechter als ein normaler Spieler. Häufige Ursachen: Bootsangriffe statt normaler Kämpfe, oder konsequent schlechte Decks. Duelle sind besonders lukrativ – ein 2-0 Duellsieg bringt ~250 Punkte pro Spiel.</span><span class="i18n-en"><b>⚠️ Notable range (&lt; 130 points):</b> Anyone consistently below 130 fights significantly worse than a normal player. Common causes: boat attacks instead of regular battles, or consistently poor decks. Duels are particularly lucrative — a 2-0 duel win gives ~250 points per game.</span></li>
+                        <li><span class="i18n-de"><b>⚠️ Auffälliger Bereich (&lt; {QUALITAET_SPIELER_SOLIDE} Punkte):</b> Wer dauerhaft unter {QUALITAET_SPIELER_SOLIDE} liegt, kämpft deutlich schlechter als ein normaler Spieler. Häufige Ursachen: Bootsangriffe statt normaler Kämpfe, oder konsequent schlechte Decks. Duelle sind besonders lukrativ – ein 2-0 Duellsieg bringt ~250 Punkte pro Spiel.</span><span class="i18n-en"><b>⚠️ Notable range (&lt; {QUALITAET_SPIELER_SOLIDE} points):</b> Anyone consistently below {QUALITAET_SPIELER_SOLIDE} fights significantly worse than a normal player. Common causes: boat attacks instead of regular battles, or consistently poor decks. Duels are particularly lucrative — a 2-0 duel win gives ~250 points per game.</span></li>
                         <li><span class="i18n-de"><b>Ein einzelner schwacher Krieg reicht nicht für eine Warnung:</b> Der Schnitt läuft über die letzten 3–4 Kriege. Ausreißer durch Pech beim Matchmaking werden so herausgefiltert.</span><span class="i18n-en"><b>A single weak war is not enough for a warning:</b> The average runs over the last 3–4 wars. Outliers due to bad matchmaking luck are filtered out this way.</span></li>
                     </ul>
                 </div>
@@ -2279,8 +2265,8 @@ def render_html_template(
                     <p><span class="i18n-de">In der Übersicht seht ihr zwei Clan-Werte, die absichtlich zwei verschiedene Fragen beantworten: <b>Wie zuverlässig spielen wir unsere Decks aus?</b> und <b>wie stark kämpfen wir pro Deck?</b></span><span class="i18n-en">In the overview you see two clan values that intentionally answer two different questions: <b>How reliably do we play our decks?</b> and <b>how strongly do we fight per deck?</b></span></p>
                     <ul>
                         <li><span class="i18n-de"><b>📈 Clan-Durchschnitt:</b> Zeigt den Durchschnitt des gewichteten Scores aller aktiven Mitglieder ({score_gewichte_kurz}). Beispiel: <b>90%+</b> ist stark, weil fast alle ihre Decks sauber spielen. Ein Wert um <b>60%</b> oder darunter zeigt, dass dem Clan viele Decks fehlen.</span><span class="i18n-en"><b>📈 Clan Average:</b> Shows the average of the weighted score of all active members. Example: <b>90%+</b> is strong because almost everyone plays their decks cleanly. A value around <b>60%</b> or below shows that the clan is missing many decks.</span></li>
-                        <li><span class="i18n-de"><b>⚔️ Clan-Ø Punkte:</b> Dieser Wert teilt die <b>gesamten aktuellen Kriegspunkte</b> des Clans durch die <b>gesamt gespielten Decks</b> der aktiven Mitglieder. Er zeigt also, wie stark der Clan pro eingesetztem Deck kämpft. Beispiel: Ein Wert von <b>185+</b> ist stark (viele Siege). <b>162</b> ist ein solider Durchschnitt. Werte unter <b>130</b> sind auffällig schwach und deuten auf Bootsangriffe oder viele Niederlagen hin.</span><span class="i18n-en"><b>⚔️ Clan Avg Points:</b> This value divides the <b>total current war points</b> of the clan by the <b>total decks played</b> by active members. It shows how strongly the clan fights per deployed deck. Example: A value of <b>185+</b> is strong (many wins). <b>162</b> is a solid average. Values below <b>130</b> are notably weak and indicate boat attacks or many losses.</span></li>
-                        <li><span class="i18n-de"><b>Verteilungsampel (🟢 🟡 🔴):</b> Direkt unter dem Clan-Ø Punkte-Wert seht ihr wie viele aktive Spieler in welchem Bereich liegen: 🟢 stark (≥ 162 Punkte/Deck), 🟡 solide (130–161), 🔴 auffällig (&lt; 130). So sieht man auf einen Blick, ob ein niedriger Clan-Wert an wenigen Ausreißern oder am gesamten Clan liegt.</span><span class="i18n-en"><b>Distribution traffic light (🟢 🟡 🔴):</b> Directly below the Clan Avg Points value you can see how many active players are in which range: 🟢 strong (≥ 162 points/deck), 🟡 solid (130–161), 🔴 notable (&lt; 130). This shows at a glance whether a low clan value is due to a few outliers or the entire clan.</span></li>
+                        <li><span class="i18n-de"><b>⚔️ Clan-Ø Punkte:</b> Dieser Wert teilt die <b>gesamten aktuellen Kriegspunkte</b> des Clans durch die <b>gesamt gespielten Decks</b> der aktiven Mitglieder. Er zeigt also, wie stark der Clan pro eingesetztem Deck kämpft. Beispiel: Ein Wert von <b>{BADGE_STARK_FAME}+</b> ist stark (viele Siege), ab <b>{BADGE_STABIL_FAME}</b> gilt er als solide. Werte unter <b>{QUALITAET_SPIELER_SOLIDE}</b> sind auffällig schwach und deuten auf Bootsangriffe oder viele Niederlagen hin.</span><span class="i18n-en"><b>⚔️ Clan Avg Points:</b> This value divides the <b>total current war points</b> of the clan by the <b>total decks played</b> by active members. It shows how strongly the clan fights per deployed deck. Example: A value of <b>{BADGE_STARK_FAME}+</b> is strong (many wins), from <b>{BADGE_STABIL_FAME}</b> it counts as solid. Values below <b>{QUALITAET_SPIELER_SOLIDE}</b> are notably weak and indicate boat attacks or many losses.</span></li>
+                        <li><span class="i18n-de"><b>Verteilungsampel (🟢 🟡 🔴):</b> Direkt unter dem Clan-Ø Punkte-Wert seht ihr wie viele aktive Spieler in welchem Bereich liegen: 🟢 stark (≥ {QUALITAET_SPIELER_GUT} Punkte/Deck), 🟡 solide ({QUALITAET_SPIELER_SOLIDE}–{QUALITAET_SPIELER_GUT - 1}), 🔴 auffällig (&lt; {QUALITAET_SPIELER_SOLIDE}). Die Spieler-Ampel ist bewusst milder als der Clan-Wert darüber. So sieht man auf einen Blick, ob ein niedriger Clan-Wert an wenigen Ausreißern oder am gesamten Clan liegt.</span><span class="i18n-en"><b>Distribution traffic light (🟢 🟡 🔴):</b> Directly below the Clan Avg Points value you can see how many active players are in which range: 🟢 strong (≥ {QUALITAET_SPIELER_GUT} points/deck), 🟡 solid ({QUALITAET_SPIELER_SOLIDE}–{QUALITAET_SPIELER_GUT - 1}), 🔴 notable (&lt; {QUALITAET_SPIELER_SOLIDE}). The per-player scale is deliberately milder than the clan value above. This shows at a glance whether a low clan value is due to a few outliers or the entire clan.</span></li>
                         <li><span class="i18n-de"><b>Trend-Pfeil (▲ / ▼):</b> Zeigt die Veränderung des Clan-Ø Punkte-Werts gegenüber der Vorwoche. Erscheint ab dem zweiten Weekly Run nach einem Update.</span><span class="i18n-en"><b>Trend arrow (▲ / ▼):</b> Shows the change of the Clan Avg Points value compared to the previous week. Appears from the second weekly run after an update.</span></li>
                         <li><span class="i18n-de"><b>Unterschied:</b> Ein hoher Clan-Durchschnitt heißt, dass viele Leute ihre Decks spielen. Ein hoher Clan-Ø Punkte heißt, dass diese Decks auch qualitativ gute Punkte holen. Beides zusammen ist ideal.</span><span class="i18n-en"><b>Difference:</b> A high Clan Average means that many people play their decks. A high Clan Avg Points means that these decks also score good quality points. Both together is ideal.</span></li>
                         <li><span class="i18n-de"><b>Die Urlaubs-Regel:</b> Wenn jemand offiziell im Urlaub (🏖️) ist und pausiert, wird er aus beiden Clan-Werten komplett herausgenommen.</span><span class="i18n-en"><b>The vacation rule:</b> When someone is officially on vacation (🏖️) and pausing, they are completely removed from both clan values.</span></li>
@@ -3363,9 +3349,13 @@ def generate_html_report(
                 max_moegliche_decks   = deck_quote["moeglich"]
                 decks_gewertet        = deck_quote["decks"]
             else:
-                # Nur der Beitrittskrieg im Fenster: es gibt keinen wertbaren Krieg.
-                # Hier bleibt die alte Rechnung, weil es nichts Besseres gibt - und
-                # der Welpenschutz greift in genau diesem Fall ohnehin.
+                # Kein wertbarer Krieg im Fenster. Die alte Rechnung bleibt nur,
+                # damit die Zahl definiert ist - gewertet wird sie nirgends mehr:
+                # score_bewertbar ist hier False, der Spieler liegt in der Stufe
+                # "Noch nicht bewertbar" und faellt aus Clan-Schnitt, Ampel,
+                # Verlauf und Massnahmen heraus. (Der frueher hier behauptete
+                # Welpenschutz deckt den Fall NICHT ab: er haengt an
+                # wars_in_history_window, und ein Rueckkehrer hat davon mehrere.)
                 max_moegliche_decks   = wars_in_history_window * 16
                 decks_gewertet        = decks_total
             deck_vollstaendigkeit = (decks_gewertet / max_moegliche_decks) if max_moegliche_decks > 0 else 0.0
@@ -3486,7 +3476,7 @@ def generate_html_report(
             deck_quote["moeglich"] > 0 and deck_quote["decks"] == deck_quote["moeglich"]
         ) else 0
         streak_badge = ""
-        if streak_kriege >= 3:
+        if streak_kriege >= STREAK_MIN_KRIEGE:
             _streak_tip = t(
                 f"{streak_kriege}x alle Decks gespielt – ohne Ausnahme!",
                 f"{streak_kriege}x played every deck – without exception!"
@@ -3600,7 +3590,7 @@ def generate_html_report(
                 # Praefix muss zeichengleich zur tiers-Liste weiter unten sein,
                 # sonst findet der Block die Zeile nicht und der Spieler fehlt
                 # still in der Tabelle (siehe test_jeder_spieler_hat_einen_block).
-                tier = "🌱 " + t("Noch nicht bewertbar", "Not yet rated")
+                tier = "⏳ " + t("Noch nicht bewertbar", "Not yet rated")
             elif score >= APP_CONFIG["TIER_SEHR_STARK"]:
                 tier = t("Sehr stark", "Very Strong")
             elif score >= APP_CONFIG["TIER_SOLIDE"]:
@@ -3632,7 +3622,7 @@ def generate_html_report(
             "trophy_push": trophy_push,
             "trophies": aktueller_trophy,
             "streak_badge": streak_badge,
-            "streak": streak_kriege if streak_kriege >= 3 else 0,
+            "streak": streak_kriege if streak_kriege >= STREAK_MIN_KRIEGE else 0,
             "strike_badge": strike_badge,
             "welpenschutz_badge": welpenschutz_badge,
             "focus_badge": focus_badge,
@@ -3696,9 +3686,12 @@ def generate_html_report(
                 "wars_in_window": p["wars_in_window"],
                 # Eine Definition fuer Website und API (siehe Streak-Block oben).
                 "streak": p["streak"],
-                # False = kein wertbarer Krieg, der Score ist dann keine
-                # Leistungsaussage. Die API soll ihn genauso behandeln.
+                # Beides, damit die API dieselben Schutzregeln anwenden kann wie
+                # der Batch (app/verwarnung.py). Ohne sie standen Urlauber,
+                # Welpenschutz-Neulinge und Rueckkehrer in der
+                # API-Verwarnungsliste – und ueber _prefetch.json in full_auto.
                 "score_bewertbar": p["score_bewertbar"],
+                "is_urlaub": p["is_urlaub"],
                 "war_points_total": p["war_points_total"],
                 "donations": p["donations"],
                 "donations_received": p["donations_received"],
@@ -3729,8 +3722,8 @@ def generate_html_report(
             _fame_sum  += _p["fame"]
             _decks_sum += _p["current_decks"]
             _fpd = _p["fame_per_deck"]
-            if   _fpd >= 162:           quality_green  += 1
-            elif _fpd >= 130:           quality_yellow += 1
+            if   _fpd >= QUALITAET_SPIELER_GUT:    quality_green  += 1
+            elif _fpd >= QUALITAET_SPIELER_SOLIDE: quality_yellow += 1
             elif _fpd >  0:             quality_red    += 1
         if _p["score_bewertbar"]:
             _s = _p["score"]
@@ -4482,7 +4475,7 @@ def generate_html_report(
         ("solide-basis", t("Solide Basis", "Solid Base")),
         ("mehr-drin",    t("Mehr drin", "Underperforming")),
         ("ausbaufaehig", t("Ausbaufaehig", "Room to Grow")),
-        ("noch-nicht-bewertbar", "🌱 " + t("Noch nicht bewertbar", "Not yet rated")),
+        ("noch-nicht-bewertbar", "⏳ " + t("Noch nicht bewertbar", "Not yet rated")),
         ("urlaub",       "🏖️ " + t("Abgemeldet / Im Urlaub (Pausiert)", "Logged Off / On Vacation (Paused)")),
     ]
 

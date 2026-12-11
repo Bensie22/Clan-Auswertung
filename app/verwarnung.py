@@ -1,0 +1,77 @@
+"""Die Verwarnungsregel und die Karenzzeit – einmal, für alle Aufrufer.
+
+Bis 12/2026 entschied der Batch über Verwarnungen nach vier Bedingungen, die
+API-Kandidatenliste dagegen nach einer einzigen (`score < STRIKE_THRESHOLD`).
+Folge, nachgestellt: Spieler im Urlaub, Neulinge im Welpenschutz und
+Rückkehrer ohne wertbaren Krieg standen in der API-Verwarnungsliste, obwohl
+die Regeln sie ausdrücklich schützen. Und weil die API die Karenzzeit nicht
+kannte, meldete sie auch während der ganzen Karenzzeit Verwarnungen.
+
+Die Liste bleibt nicht in der API: sie geht über `_prefetch.json` in
+`full_auto.py` und wird dort zu STRIKE / STRIKE_ESKALATION.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+from zoneinfo import ZoneInfo
+
+import config
+from config import MIN_PARTICIPATION, STRIKE_THRESHOLD
+
+
+def karenzzeit_aktiv(heute=None) -> tuple[bool, str]:
+    """Laeuft gerade eine Karenzzeit, in der keine Massnahmen ausgefuehrt werden?
+
+    Gibt (aktiv, Stichtag als TT.MM.JJJJ) zurueck. Nach einer Regelaenderung
+    wird die neue Bewertung sofort angezeigt, aber niemand wird automatisch
+    degradiert oder entfernt – sonst trifft es Leute fuer Verhalten, das unter
+    den alten Regeln in Ordnung war. Laeuft von selbst ab.
+    """
+    # Bewusst config.X und nicht der importierte Name: so gibt es genau EINEN
+    # Ort, an dem der Stichtag steht und an dem Tests ihn setzen. Als die
+    # Funktion hierher zog, patchten die Tests noch den Batch – und der Batch
+    # selbst braucht die Konstante seitdem nicht mehr.
+    bis = config.STRIKES_AUSGESETZT_BIS
+    if not bis:
+        return False, ""
+    try:
+        stichtag = datetime.strptime(bis, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        print(f"⚠️ STRIKES_AUSGESETZT_BIS ist kein Datum (JJJJ-MM-TT): {bis!r} "
+              f"– Karenzzeit wird ignoriert.")
+        return False, ""
+    if heute is None:
+        heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
+    return heute <= stichtag, stichtag.strftime("%d.%m.%Y")
+
+
+def verwarnungs_gruende(score: float, is_urlaub: bool, score_bewertbar: bool,
+                        wars_in_window: int, strikes: int) -> List[str]:
+    """Nennt die Gruende fuer eine Verwarnung – leere Liste heisst: keine.
+
+    Die Reihenfolge der Pruefungen entspricht der im Batch: zuerst die
+    Schutzregeln, dann der Score.
+    """
+    aktiv, bis = karenzzeit_aktiv()
+    if aktiv:
+        return []                      # Karenzzeit: Bewertung ja, Massnahme nein
+    if is_urlaub:
+        return []                      # abgemeldet, zaehlt nicht in die Clanwerte
+    if not score_bewertbar:
+        return []                      # kein wertbarer Krieg, der Score ist Artefakt
+    if wars_in_window <= MIN_PARTICIPATION:
+        return []                      # Welpenschutz
+
+    gruende: List[str] = []
+    if score < STRIKE_THRESHOLD:
+        gruende.append(f"Score unter {STRIKE_THRESHOLD}")
+    if int(strikes or 0) >= 1:
+        gruende.append("interner Hinweis vorhanden")
+    return gruende
+
+
+def ist_verwarnbar(score: float, is_urlaub: bool, score_bewertbar: bool,
+                   wars_in_window: int, strikes: int = 0) -> bool:
+    return bool(verwarnungs_gruende(score, is_urlaub, score_bewertbar,
+                                    wars_in_window, strikes))

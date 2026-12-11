@@ -38,6 +38,18 @@ COACHING_MID_THRESHOLD  = 70               # "Konstanz verbessern"
 
 # --- Deck-Qualität ---
 DROPPER_THRESHOLD  = 130   # Ø Punkte pro Deck unter diesem Wert → Hinweis
+
+# Verteilungsampel der Spieler nach Ø Punkten pro Deck. Eigene Skala, NICHT die
+# des Clan-Werts (der nutzt BADGE_STARK_FAME / BADGE_STABIL_FAME): ein einzelner
+# Spieler wird milder gemessen als der Clan-Schnitt. Beide Skalen standen bis
+# 12/2026 als nackte Zahlen im Code und zusätzlich viermal im Seitentext.
+QUALITAET_SPIELER_GUT     = 162   # 🟢 stark ab diesem Ø Punkte-Wert
+QUALITAET_SPIELER_SOLIDE  = 130   # 🟡 solide ab hier, darunter 🔴 (= DROPPER_THRESHOLD)
+
+# 🔥 Streak: So viele gewertete Kriege in Folge mit ALLEN Decks.
+# Die frühere Definition "mehrere Wochen 100 % Score" war unerreichbar
+# (Höchstwert über 278 Verlaufseinträge: 94,67) – siehe CLAUDE.md Regel 8.
+STREAK_MIN_KRIEGE = 3
 MIN_PARTICIPATION  = 1     # Welpenschutz: Nur der erste Clankrieg ist geschützt
 
 # --- Deck-Vollständigkeit (wer immer dabei ist, aber nie fertig spielt) ---

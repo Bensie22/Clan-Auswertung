@@ -4,6 +4,7 @@ from typing import Any, Dict, List
 
 from app.utils import normalize_name
 from app.promotion import ist_befoerderungsreif, befoerderungs_details
+from app.verwarnung import verwarnungs_gruende
 from app.data import (
     load_current_players, load_donations_map, latest_score_map,
     load_player_stats, strikes_for_player,
@@ -23,13 +24,27 @@ _CACHE_TTL = 30.0
 _players_cache_lock = threading.Lock()
 
 
+def score_ampel(score: float) -> str:
+    """Die Score-Ampel – eine Definition fuer die ganze API.
+
+    Es gab drei: compute_trend nahm TIER_SOLIDE (75), der Verlaufs-Endpunkt in
+    app/routes/player.py eine fest verdrahtete 80 (das ist
+    SMART_STARK_THRESHOLD, kein Tier-Wert). Score 75–79 war damit im Trend
+    gruen und im Verlauf gelb – dieselbe Woche desselben Spielers, zwei Farben.
+
+    Die Trend-Punkte auf der WEBSITE messen bewusst etwas anderes: dort steht
+    je Krieg die Deck-Quote (gruen ab 90 % gespielt), nicht der Score. Gleiches
+    Symbol, anderer Gegenstand – auf der Seite im Legenden-Block erklaert.
+    """
+    if score >= TIER_SOLIDE:
+        return "🟢"
+    if score >= STRIKE_THRESHOLD:
+        return "🟡"
+    return "🔴"
+
+
 def compute_trend(scores: List[float]) -> str:
-    return "".join([
-        "🟢" if s >= TIER_SOLIDE else
-        "🟡" if s >= STRIKE_THRESHOLD else
-        "🔴"
-        for s in scores[-6:]
-    ])
+    return "".join(score_ampel(s) for s in scores[-6:])
 
 
 # compute_streak() ist entfallen. Sie zaehlte Wochen mit Score >= 100 – das hat
@@ -210,6 +225,11 @@ def build_players_enriched() -> Dict[str, Dict[str, Any]]:
                 "wars_in_window": stat_entry.get("wars_in_window", 0),
                 # Vom Batch berechnet, siehe Hinweis bei compute_streak oben.
                 "streak": stat_entry.get("streak", 0),
+                # Schutzregeln. Ohne diese beiden Felder greifen in
+                # build_warning_candidates immer die Vorgabewerte, und die
+                # Liste meldet wieder Urlauber und Spieler ohne wertbaren Krieg.
+                "is_urlaub": stat_entry.get("is_urlaub", False),
+                "score_bewertbar": stat_entry.get("score_bewertbar", True),
             }
         _players_cache = enriched
         _players_cache_ts = time.monotonic()
@@ -220,11 +240,17 @@ def build_warning_candidates() -> List[Dict[str, Any]]:
     players = build_players_enriched()
     out: List[Dict[str, Any]] = []
     for tag, p in players.items():
-        reasons: List[str] = []
-        if p["score"] < STRIKE_THRESHOLD:
-            reasons.append(f"Score unter {STRIKE_THRESHOLD}")
-        if p["strikes"] >= 1:
-            reasons.append("interner Hinweis vorhanden")
+        # Gemeinsame Regel, siehe app/verwarnung.py. Vorher prueffte diese
+        # Funktion nur den Score und meldete damit Urlauber,
+        # Welpenschutz-Neulinge und Rueckkehrer ohne wertbaren Krieg – und
+        # das auch mitten in der Karenzzeit. Die Website verwarnt keinen davon.
+        reasons = verwarnungs_gruende(
+            score=p["score"],
+            is_urlaub=p.get("is_urlaub", False),
+            score_bewertbar=p.get("score_bewertbar", True),
+            wars_in_window=p.get("wars_in_window", 0),
+            strikes=p["strikes"],
+        )
         if reasons:
             out.append({
                 "name": p["name"],

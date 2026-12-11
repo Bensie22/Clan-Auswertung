@@ -6,6 +6,7 @@ from app.data import load_top_decks, score_history_by_player
 from app.services import (
     build_players_enriched, get_focus_badge, compute_trend,
     build_promotion_status,
+    score_ampel,
 )
 from app.cr_api import cr_api_get, fetch_riverracelog, CLAN_TAG_RAW
 from config import MIN_PARTICIPATION
@@ -111,7 +112,7 @@ def player_warlog(player_tag: str):
             "score": entry["score"],
             "trophies": entry["trophies"],
             "delta": delta,
-            "trend_symbol": "🟢" if entry["score"] >= 80 else "🟡" if entry["score"] >= 50 else "🔴",
+            "trend_symbol": score_ampel(entry["score"]),
         })
     return {
         "source": "csv",

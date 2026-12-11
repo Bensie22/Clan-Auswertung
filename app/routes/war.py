@@ -354,11 +354,19 @@ def war_status():
 
     decks_used_today = sum(p.get("decksUsedToday", 0) for p in participants)
     remaining_decks = sum(max(0, 4 - p.get("decksUsedToday", 0)) for p in participants)
-    avg_fame_per_deck = round(our_fame / decks_used_today) if decks_used_today > 0 else 150
-    projected_fame = our_fame + round(remaining_decks * avg_fame_per_deck)
+    # Ohne ein einziges gespieltes Deck gibt es keine gemessene Effizienz.
+    # Vorher stand hier ein Rueckfall auf 150 Fame/Deck: Die Prognose sah dann
+    # nach Rechnung aus, war aber eine erfundene Zahl - dieselbe Sorte Fehler
+    # wie der "periodPoints or sum(fame)"-Rueckfall weiter oben. Jetzt sagt
+    # die Antwort, dass noch nichts zu prognostizieren ist.
+    prognose_moeglich = decks_used_today > 0
+    avg_fame_per_deck = round(our_fame / decks_used_today) if prognose_moeglich else None
+    projected_fame = (our_fame + round(remaining_decks * avg_fame_per_deck)
+                      if prognose_moeglich else None)
     second_fame = standings[1]["fame"] if len(standings) > 1 else 0
-    can_win = projected_fame > leader_fame
-    can_top2 = projected_fame > second_fame if our_rank and our_rank > 2 else True
+    can_win = projected_fame > leader_fame if prognose_moeglich else None
+    can_top2 = ((projected_fame > second_fame if our_rank and our_rank > 2 else True)
+                if prognose_moeglich else None)
 
     return {
         "state": state,
@@ -366,7 +374,17 @@ def war_status():
         "cache_hinweis": "⚠️ CR-API cached Daten für 2–5 Minuten. Bei Abweichungen zum Spiel: Ingame-Stand hat immer Vorrang.",
         "mahnwache": {"open_decks_count": len(open_decks), "open_decks": open_decks, "message": f"{len(open_decks)} Spieler haben noch offene Decks!" if open_decks else "Alle Decks gespielt! 🎉"},
         "radar": {"our_rank": our_rank, "our_fame": our_fame, "fame_gap_to_leader": max(0, leader_fame - our_fame), "standings": standings},
-        "prognose": {"remaining_decks": remaining_decks, "avg_fame_per_deck": avg_fame_per_deck, "projected_fame": projected_fame, "verdict": "🏆 Sieg möglich!" if can_win else "🥈 Top 2 erreichbar" if can_top2 else "⚔️ Schwierig – alle Decks müssen gespielt werden"},
+        "prognose": {
+            "moeglich": prognose_moeglich,
+            "remaining_decks": remaining_decks,
+            "avg_fame_per_deck": avg_fame_per_deck,
+            "projected_fame": projected_fame,
+            "verdict": ("🏆 Sieg möglich!" if can_win
+                        else "🥈 Top 2 erreichbar" if can_top2
+                        else "⚔️ Schwierig – alle Decks müssen gespielt werden")
+                       if prognose_moeglich
+                       else "⏳ Noch keine Decks gespielt – keine Prognose möglich",
+        },
     }
 
 

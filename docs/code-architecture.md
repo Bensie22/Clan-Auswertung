@@ -92,6 +92,7 @@ Clan-Auswertung/
 | **`app/cr_api.py`** | RoyaleAPI proxy client. `cr_api_get` raises `HTTPException` with proper status codes. | Persist state. |
 | **`app/services.py`** | Composes data loaders into enriched player views; encodes score → badge / focus / trend / promotion-status / streak rules. | Talk to Supercell / HTTP. |
 | **`app/promotion.py`** | The promotion rule, once: fame in the running war + no active warning. Imported by `Master_Auswertung_GitHub.py`, `app/services.py`, `full_auto.py`, `commander_mode.py`. | Hold any other rule, import FastAPI, or read state files. |
+| **`app/verwarnung.py`** | The warning rule *with* its protections (vacation, pup protection, `score_bewertbar`, `is_urlaub`, grace period) and `karenzzeit_aktiv`. Imported by `Master_Auswertung_GitHub.py` and `app/services.py`. Reads `config.STRIKES_AUSGESETZT_BIS` at call time so there is one place to set it. | Import FastAPI or read state files — the caller passes the player's fields in. |
 | **`app/routes/*`** | URL → service call → JSON shape. Thin. | Read state files directly; encode business rules. |
 | **`Master_Auswertung_GitHub.py`** | Cron-driven Supercell fetch + every state-file mutation + HTML report rendering + email. | Be imported elsewhere. |
 | **Pipeline scripts** | Pure transforms over `_prefetch.json`, each producing one `*_output.json`. | Reach the DB / Supercell directly (always call the deployed API). |
@@ -244,6 +245,7 @@ Week-boundary logic uses `zoneinfo.ZoneInfo("Europe/Berlin")`. Don't substitute 
 | New repo-root state file | path const + loader in `app/data.py`; writer stays in `Master_Auswertung_GitHub.py` |
 | Cross-state aggregation / score-derived flag | `app/services.py` |
 | Rule that batch, API **and** pipeline must share | `app/promotion.py` (no FastAPI import — the batch imports it too; `app/__init__.py` stays empty for that reason) |
+| Rule about warnings, strikes or the grace period | `app/verwarnung.py` (same constraints) — never a second `score < STRIKE_THRESHOLD` in a route or mode script |
 | New REST endpoint | the right router in `app/routes/`; new topic ⇒ new router file + `app.include_router` in `api.py` |
 | Live Supercell call from API | wrap in `app/cr_api.py`; never `requests.get` in a route |
 | New cron-driven mutation | function in `Master_Auswertung_GitHub.py` + call from `main()` |

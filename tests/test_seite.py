@@ -14,6 +14,7 @@ ist wenn es unbemerkt kaputtgeht: Sicherheit, Datenschutz, Bewertungslogik.
 Aufruf:  python -m pytest tests/ -q
 """
 import base64
+import config as _cfg
 import html as html_lib
 import datetime
 import hashlib
@@ -40,6 +41,24 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # clan_kennzahlen.json dazukam, blieb sie nach jedem Testlauf mit
 # synthetischen Zahlen liegen.
 NEBENWIRKUNGEN = ("player_stats.json", "clan_kennzahlen.json")
+
+
+@pytest.fixture(autouse=True)
+def karenz_unberuehrt():
+    """Stellt config.STRIKES_AUSGESETZT_BIS nach jedem Test wieder her.
+
+    Die Karenzzeit-Tests setzen den Stichtag. Solange karenzzeit_aktiv() im
+    Batch-Modul lag, traf das ein frisch geladenes Modul und blieb lokal; seit
+    die Funktion in app/verwarnung.py liegt und config zur Laufzeit liest, ist
+    der Patch global. Ein Test mit "2099-12-31" haette sonst die Karenzzeit
+    fuer alle folgenden Tests aktiv gelassen – und damit jede Pruefung auf
+    Verwarnungen und Degradierungen stillschweigend entschaerft.
+    """
+    vorher = _cfg.STRIKES_AUSGESETZT_BIS
+    try:
+        yield
+    finally:
+        _cfg.STRIKES_AUSGESETZT_BIS = vorher
 
 
 def zustand_sichern() -> dict:
@@ -713,7 +732,7 @@ def test_karenzzeit_erkennt_zeitraum_korrekt():
     """Vor und am Stichtag aktiv, danach nicht mehr – sie läuft von selbst ab."""
     from datetime import date
     m = _mg()
-    m.STRIKES_AUSGESETZT_BIS = "2026-10-20"
+    _cfg.STRIKES_AUSGESETZT_BIS = "2026-10-20"
     assert m.karenzzeit_aktiv(date(2026, 10, 1))[0] is True
     assert m.karenzzeit_aktiv(date(2026, 10, 20))[0] is True, "Stichtag zählt noch dazu"
     assert m.karenzzeit_aktiv(date(2026, 10, 21))[0] is False
@@ -722,14 +741,14 @@ def test_karenzzeit_erkennt_zeitraum_korrekt():
 
 def test_karenzzeit_ohne_datum_ist_aus():
     m = _mg()
-    m.STRIKES_AUSGESETZT_BIS = None
+    _cfg.STRIKES_AUSGESETZT_BIS = None
     assert m.karenzzeit_aktiv()[0] is False
 
 
 def test_karenzzeit_bei_unsinnigem_datum_ist_aus():
     """Ein Tippfehler darf nicht stillschweigend alle Maßnahmen abschalten."""
     m = _mg()
-    m.STRIKES_AUSGESETZT_BIS = "20.10.2026"   # falsches Format
+    _cfg.STRIKES_AUSGESETZT_BIS = "20.10.2026"   # falsches Format
     assert m.karenzzeit_aktiv()[0] is False
 
 
@@ -742,7 +761,7 @@ def _lauf_mit_karenz(karenz_bis, is_weekly=True):
     _gesichert = zustand_sichern()
     try:
         m = _mg()
-        m.STRIKES_AUSGESETZT_BIS = karenz_bis
+        _cfg.STRIKES_AUSGESETZT_BIS = karenz_bis
         # 6 Kriege im Clan, nur einer gespielt -> Score weit unter 50
         zeile = _zeile("#ZZZ", "Aussetzer", "elder",
                        {"20260817": _krieg(200, 1), "20260810": _krieg(0, 0),
@@ -1709,3 +1728,69 @@ def test_seite_nennt_die_beiden_befoerderungsbedingungen(seite):
         "der Text sagt nicht, dass der laufende Krieg zählt"
     assert re.search(r"Beförderung.{0,250}Verwarnung", text, re.S), \
         "der Text nennt die Verwarnung nicht als Hinderungsgrund"
+
+
+def test_zz_stichtag_bleibt_unveraendert():
+    """Läuft als letzter Test der Datei: beweist, dass kein Vorgänger config verändert hat.
+
+    Ohne die autouse-Fixture karenz_unberuehrt schlägt dieser Test fehl –
+    nachgeprüft. Ein Test, der "2099-12-31" setzt und nicht zurücksetzt, hätte
+    jede folgende Prüfung auf Verwarnungen entschärft, ohne selbst zu scheitern.
+    """
+    assert _cfg.STRIKES_AUSGESETZT_BIS == "2026-10-20", \
+        f"Stichtag aus einem anderen Test übrig geblieben: {_cfg.STRIKES_AUSGESETZT_BIS!r}"
+
+
+def test_streak_legende_beschreibt_die_geltende_regel(seite):
+    """Die Legende erklärte "Mehrere Wochen 100% Score" – das gab es nie.
+
+    Score 100 ist unerreichbar (Höchstwert über 278 Verlaufseinträge: 94,67),
+    und die Regel lautet seit 12/2026: alle 16 Decks in jedem gewerteten Krieg,
+    mindestens STREAK_MIN_KRIEGE davon. Die Legende blieb bei der entfernten
+    Bedingung stehen.
+    """
+    from config import STREAK_MIN_KRIEGE
+
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    assert "100% Score" not in text, "die Legende nennt wieder das unerreichbare Score-Kriterium"
+    streak_stelle = re.search(r"Streak:?\s*(.{0,80})", text)
+    assert streak_stelle, "keine Streak-Legende gefunden"
+    erklaerung = streak_stelle.group(1)
+    assert str(STREAK_MIN_KRIEGE) in erklaerung, f"Mindestzahl fehlt: {erklaerung!r}"
+    assert "Decks" in erklaerung, f"Decks als Grundlage fehlen: {erklaerung!r}"
+
+
+def test_qualitaetsschwellen_stehen_nur_in_der_config():
+    """162 / 130 / 185 standen als nackte Zahlen im Code und viermal im Text."""
+    quelle = _master_quelle()
+    assert "_fpd >= 162" not in quelle, "die Verteilungsampel ist wieder hart verdrahtet"
+    assert "_fpd >= QUALITAET_SPIELER_GUT" in quelle
+    assert "_fpd >= QUALITAET_SPIELER_SOLIDE" in quelle
+    # Und im Seitentext darf keine dieser Zahlen mehr literal stehen.
+    for zahl in ("≥ 162", "&lt; 130", "&lt;130", "<b>185+</b>", "(130–161)"):
+        assert zahl not in quelle, f"{zahl!r} steht wieder als Zahl im Seitentext"
+
+
+def test_zwei_zeichen_fuer_zwei_bedeutungen(seite):
+    """🌱 ist der Welpenschutz, ⏳ die Stufe "Noch nicht bewertbar".
+
+    Beides hieß kurzzeitig 🌱 – sie überlappen aber nicht: ein Rückkehrer
+    bekommt die Stufe, aber keinen Welpenschutz.
+    """
+    quelle = _master_quelle()
+    assert '"⏳ " + t("Noch nicht bewertbar"' in quelle
+    assert '"🌱 " + t("Noch nicht bewertbar"' not in quelle, "🌱 bedeutet wieder zweierlei"
+    # Der Welpenschutz behält sein Zeichen.
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    assert re.search(r"🌱.{0,40}Welpenschutz|Welpenschutz.{0,40}🌱", text), \
+        "der Welpenschutz hat sein Zeichen verloren"
+
+
+def test_karenzzeit_regel_steht_nur_an_einer_stelle():
+    """Batch und API müssen dieselbe Karenzzeit-Funktion benutzen."""
+    quelle = _master_quelle()
+    assert "def karenzzeit_aktiv" not in quelle, \
+        "der Batch hat wieder eine eigene Karenzzeit-Funktion"
+    assert "from app.verwarnung import karenzzeit_aktiv" in quelle
