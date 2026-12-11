@@ -1257,3 +1257,62 @@ def test_kriegsverlauf_bleibt_im_hochformat_kompakt():
     for regel in (".datum-kurz", ".spalte-boot"):
         assert re.search(re.escape(regel) + r"[^{]*\{\{[^}]*display", quelle), \
             f"{regel} wird nirgends per display geschaltet"
+
+
+def test_regelseite_nennt_keinen_falschen_score_anteil(seite):
+    """Auch "N% des Scores" muss zu config.py passen, nicht nur "N% Erfüllung".
+
+    Diese Lücke war real und hat drei Monate gekostet:
+    test_regelseite_nennt_die_geltenden_gewichte sucht eine Prozentzahl direkt
+    vor einem Faktornamen. Der Abschnitt Deck-Nutzung schrieb aber "der
+    wichtigste Einzelfaktor im Bewertungs-System (50% des Scores)" – kein
+    Faktorname dahinter, also lief die Angabe durch und stand im Dezember 2026
+    immer noch auf der Seite, zwei Bildschirme unter den korrekten 80/20.
+    """
+    from config import (
+        SCORE_ALT_GEWICHT_ANWESENHEIT,
+        SCORE_ALT_GEWICHT_DECKS,
+        SCORE_GEWICHT_ERFUELLUNG,
+        SCORE_GEWICHT_QUALITAET,
+        SCORE_MODELL_ERFUELLUNG,
+    )
+    erlaubt = ({SCORE_GEWICHT_ERFUELLUNG, SCORE_GEWICHT_QUALITAET}
+               if SCORE_MODELL_ERFUELLUNG else
+               {SCORE_ALT_GEWICHT_DECKS, SCORE_ALT_GEWICHT_ANWESENHEIT, SCORE_GEWICHT_QUALITAET})
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", seite).split())
+    muster = (r"(\d{1,3})\s?%\s*(?:des Scores?|der Bewertung|der Gesamtwertung"
+              r"|of the score|of the rating|of the total)")
+    falsch = [int(w) for w in re.findall(muster, text) if int(w) not in erlaubt]
+    assert not falsch, (
+        f"Die Seite nennt {falsch} als Anteil am Score, config.py kennt nur "
+        f"{sorted(erlaubt)} (SCORE_MODELL_ERFUELLUNG={SCORE_MODELL_ERFUELLUNG})"
+    )
+
+
+def test_deck_formel_beschreibt_die_tatsaechliche_rechnung(seite):
+    """Der Nenner Y zählt Kriege IM CLAN, nicht nur die mit Teilnahme.
+
+    Die Seite erklärte "Y = Anzahl der Kriege, in denen du dabei warst × 16".
+    Seit SCORE_MODELL_ERFUELLUNG wird aber gegen wars_in_history_window
+    gerechnet, also gegen die Kriege im Clan. Ein voll gespielter und ein
+    verpasster Krieg ergeben dadurch 16/32 – nach dem alten Satz wären es
+    16/16 gewesen. Live belegt an pacemenn: dabei 3/6, Decks 24/96.
+
+    Geprüft wird beides zusammen, Text und Rechnung. Nur so fällt auf, wenn
+    eins von beiden wandert.
+    """
+    from config import SCORE_MODELL_ERFUELLUNG
+    if not SCORE_MODELL_ERFUELLUNG:
+        pytest.skip("altes Modell rechnet gegen die Kriege mit Teilnahme")
+
+    quelle = _master_quelle()
+    assert "max_moegliche_decks = wars_in_history_window * 16" in quelle, \
+        "Der Nenner wird nicht mehr aus den Kriegen im Clan gebildet – Text prüfen"
+
+    nur_de = re.sub(r"<span class=['\"]i18n-en['\"]>.*?</span>", "", seite, flags=re.S)
+    text = " ".join(re.sub(r"<[^>]+>", " ", nur_de).split())
+    assert "in denen du dabei warst × 16" not in text, \
+        "alte Formel zurück: zählt verpasste Kriege nicht in den Nenner"
+    assert "im Clan warst × 16" in text, "Y wird nicht über die Kriege im Clan erklärt"
+    assert "0 von 16" in text, "dass ein verpasster Krieg als 0 von 16 zählt, steht nirgends"

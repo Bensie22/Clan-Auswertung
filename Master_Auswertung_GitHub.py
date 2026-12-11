@@ -34,6 +34,7 @@ from config import (
     DECK_QUOTE_REGEL_AKTIV, DECK_QUOTE_MIN,
     DECK_QUOTE_MIN_KRIEGE, DECK_QUOTE_MIN_FEHLEND,
     SCORE_MODELL_ERFUELLUNG, SCORE_GEWICHT_ERFUELLUNG, SCORE_GEWICHT_QUALITAET,
+    SCORE_ALT_GEWICHT_DECKS, SCORE_ALT_GEWICHT_ANWESENHEIT,
     ZEIGE_KONSEQUENZEN_BLOCK, ZEIGE_LEISTUNGSTRAEGER, LEISTUNGSTRAEGER_QUOTE,
     ZEIGE_ERWARTUNG_BEITRITT, ERWARTUNG_DECKS_PRO_KRIEG,
     FAME_SCHNITT_ALLE_KRIEGE, STRIKES_AUSGESETZT_BIS,
@@ -1595,6 +1596,8 @@ def render_html_template(
     fame_zeitraum="",
     score_erklaerung="",
     score_gewichte_kurz="",
+    deck_anteil_satz="",
+    deck_nenner_satz="",
     opponent_meta_html="",
     warlog_data=None,
     join_cta_html=""
@@ -2178,8 +2181,8 @@ def render_html_template(
 
                 <button class="accordion-btn">🃏 {t('Deck-Nutzung (Dein größter Hebel)', 'Deck Usage (Your Biggest Lever)')}</button>
                 <div class="accordion-content">
-                    <p><span class="i18n-de">Die <b>Deck-Nutzung</b>-Spalte zeigt, wie viele deiner möglichen Kriegs-Decks du tatsächlich gespielt hast — das ist der <b>wichtigste Einzelfaktor</b> im Bewertungs-System (50% des Scores).</span><span class="i18n-en">The <b>Deck Usage</b> column shows how many of your available war decks you actually played — this is the <b>most important single factor</b> in the scoring system (50% of the score).</span></p>
-                    <p><span class="i18n-de">Die Zahl <b>X/Y</b> bedeutet: Du hast X von maximal Y Decks gespielt. <br><span style="color:#94a3b8; font-size:0.9em;">Y = Anzahl der Kriege, in denen du dabei warst × 16 (= 4 Decks pro Tag × 4 Kriegstage).</span></span><span class="i18n-en">The number <b>X/Y</b> means: You played X out of a maximum of Y decks. <br><span style="color:#94a3b8; font-size:0.9em;">Y = number of wars you participated in × 16 (= 4 decks per day × 4 war days).</span></span></p>
+                    <p><span class="i18n-de">Die <b>Deck-Nutzung</b>-Spalte zeigt, wie viele deiner möglichen Kriegs-Decks du tatsächlich gespielt hast — das ist der <b>wichtigste Einzelfaktor</b> im Bewertungs-System</span><span class="i18n-en">The <b>Deck Usage</b> column shows how many of your available war decks you actually played — this is the <b>most important single factor</b> in the scoring system</span> {deck_anteil_satz}</p>
+                    <p><span class="i18n-de">Die Zahl <b>X/Y</b> bedeutet: Du hast X von maximal Y Decks gespielt.</span><span class="i18n-en">The number <b>X/Y</b> means: You played X out of a maximum of Y decks.</span> <br><span style="color:#94a3b8; font-size:0.9em;">{deck_nenner_satz}</span></p>
                     <ul>
                         <li><span class="i18n-de"><b>Farben:</b> 🟢 ≥ 90% gespielt, 🟡 ≥ 70%, 🔴 unter 70%</span><span class="i18n-en"><b>Colors:</b> 🟢 ≥ 90% played, 🟡 ≥ 70%, 🔴 below 70%</span></li>
                         <li><span class="i18n-de"><b>Warum so wichtig?</b> Jedes nicht gespielte Deck kostet den Clan direkt Medaillen. Wer zuverlässig alle Decks einsetzt, ist für das Team wertvoller als jemand, der zwar hervorragende Einzelkämpfe liefert, aber oft Decks stehen lässt.</span><span class="i18n-en"><b>Why so important?</b> Every unplayed deck directly costs the clan medals. Anyone who reliably plays all decks is more valuable to the team than someone who delivers outstanding battles but often leaves decks unused.</span></li>
@@ -3313,9 +3316,9 @@ def generate_html_report(
             )
         else:
             score = round(
-                50 * deck_vollstaendigkeit +
-                30 * anwesenheits_rate +
-                20 * qualitaet,
+                SCORE_ALT_GEWICHT_DECKS * deck_vollstaendigkeit +
+                SCORE_ALT_GEWICHT_ANWESENHEIT * anwesenheits_rate +
+                SCORE_GEWICHT_QUALITAET * qualitaet,
                 2
             )
 
@@ -4627,6 +4630,37 @@ def generate_html_report(
             f"This score is the basis for warnings and promotions.",
         )
 
+    # Der Abschnitt "Deck-Nutzung" nannte beides von Hand: den Anteil am Score
+    # ("50% des Scores") und die Formel fuer den Nenner ("Kriege, in denen du
+    # dabei warst x 16"). Beides war nach der Umstellung falsch - der Anteil,
+    # weil er aus dem alten Modell stammte, die Formel, weil seitdem gegen die
+    # Kriege IM CLAN gerechnet wird. Ein voll gespielter und ein verpasster
+    # Krieg ergeben dadurch 16/32, nicht 16/16. Beide Saetze kommen jetzt aus
+    # config.py beziehungsweise beschreiben die Rechnung, die wirklich laeuft.
+    _deck_anteil = SCORE_GEWICHT_ERFUELLUNG if SCORE_MODELL_ERFUELLUNG else SCORE_ALT_GEWICHT_DECKS
+    deck_anteil_satz = t(
+        f"({_deck_anteil}% des Scores).",
+        f"({_deck_anteil}% of the score).",
+    )
+    if SCORE_MODELL_ERFUELLUNG:
+        deck_nenner_satz = t(
+            "Y = Anzahl der Kriege, in denen du <b>im Clan</b> warst × 16 "
+            "(= 4 Decks pro Tag × 4 Kriegstage). Ein komplett ausgelassener Krieg "
+            "bleibt also im Nenner und zählt als 0 von 16 – er fällt nicht heraus. "
+            "Kriege vor deinem Beitritt zählen nicht mit.",
+            "Y = number of wars you were <b>in the clan</b> × 16 "
+            "(= 4 decks per day × 4 war days). A war you sat out completely stays "
+            "in the denominator and counts as 0 out of 16 – it is not dropped. "
+            "Wars before you joined are not counted.",
+        )
+    else:
+        deck_nenner_satz = t(
+            "Y = Anzahl der Kriege, in denen du dabei warst × 16 "
+            "(= 4 Decks pro Tag × 4 Kriegstage).",
+            "Y = number of wars you participated in × 16 "
+            "(= 4 decks per day × 4 war days).",
+        )
+
     konsequenzen_html = ""
     if ZEIGE_KONSEQUENZEN_BLOCK:
         _demoted = len(strikes_data.get("demoted_this_week", []))
@@ -4858,6 +4892,8 @@ def generate_html_report(
         fame_zeitraum=t(_fame_zeitraum_de, _fame_zeitraum_en),
         score_erklaerung=score_erklaerung,
         score_gewichte_kurz=score_gewichte_kurz,
+        deck_anteil_satz=deck_anteil_satz,
+        deck_nenner_satz=deck_nenner_satz,
         opponent_meta_html=opponent_meta_html,
         warlog_data=warlog_data,
         join_cta_html=join_cta_html

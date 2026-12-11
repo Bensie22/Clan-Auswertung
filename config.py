@@ -90,6 +90,13 @@ SCORE_MODELL_ERFUELLUNG   = True
 SCORE_GEWICHT_ERFUELLUNG  = 80
 SCORE_GEWICHT_QUALITAET   = 20
 
+# Gewichte des alten Modells – nur wirksam, wenn SCORE_MODELL_ERFUELLUNG False ist.
+# Sie standen bis 12/2026 als nackte Zahlen in der Score-Formel UND im erklärenden
+# Seitentext. Von dort stammt die Angabe "50% des Scores", die im Abschnitt
+# Deck-Nutzung noch monatelang nach der Umstellung zu lesen war.
+SCORE_ALT_GEWICHT_DECKS        = 50
+SCORE_ALT_GEWICHT_ANWESENHEIT  = 30
+
 # 2) Konsequenzen sichtbar machen: Zahlen statt Namen.
 #    Die Engagierten sehen sonst nie, dass überhaupt etwas passiert.
 ZEIGE_KONSEQUENZEN_BLOCK  = True
