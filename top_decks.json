@@ -147,7 +147,7 @@
             "#CUQ2RUYQL": "20261212T002955.356Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261207T094550.724Z",
-            "#Q0YJ2GPYY": "20261212T021603.506Z",
+            "#Q0YJ2GPYY": "20261212T054440.647Z",
             "#QJVU8YVUC": "20261211T131552.087Z",
             "#G8L8UY82Y": "20261205T092030.735Z",
             "#VQU8JRCLG": "20261205T114441.852Z"
@@ -11264,7 +11264,7 @@
                 }
             ],
             "wins": 7,
-            "losses": 2,
+            "losses": 3,
             "players": [
                 "KKS-217"
             ],
@@ -11272,6 +11272,12 @@
                 "Q0YJ2GPYY"
             ],
             "recent_matches": [
+                {
+                    "time": "20261212T054440.647Z",
+                    "result": "loss",
+                    "player": "KKS-217",
+                    "tag": "Q0YJ2GPYY"
+                },
                 {
                     "time": "20261210T114213.871Z",
                     "result": "win",
@@ -724419,6 +724425,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000002-26000004-26000041-26000064-26000067-26000102-27000009-28000009": {
+            "cards": [
+                {
+                    "id": 26000064,
+                    "name": "Firecracker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
+                },
+                {
+                    "id": 26000002,
+                    "name": "Goblins",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/X_DQUye_OaS3QN6VC9CPw05Fit7wvSm3XegXIXKP--0.png"
+                },
+                {
+                    "id": 26000004,
+                    "name": "P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/MlArURKhn_zWAZY-Xj1qIRKLVKquarG25BXDjUQajNs.png"
+                },
+                {
+                    "id": 26000102,
+                    "name": "Berserker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NA6W8S1JBYBlOPwD3dNvJLFvVDKq-UuBs_J3i3ewLFI.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                },
+                {
+                    "id": 26000067,
+                    "name": "Elixir Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/puhMsZjCIqy21HW3hYxjrk_xt8NIPyFqjRy-BeLKZwo.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 27000009,
+                    "name": "Tombstone",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/LjSfSbwQfkZuRJY4pVxKspZ-a0iM5KAhU8w-a_N5Z7Y.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
