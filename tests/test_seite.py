@@ -2119,9 +2119,10 @@ def test_leitungstexte_landen_nicht_im_lauf_log():
 
 # ── Teilnahme-Bilanz ──────────────────────────────────────────────────────
 
-def _bilanz(tage, t_fn=lambda de, en: de):
+def _bilanz(tage, t_fn=lambda de, en: de, krieg_laeuft=True):
     """Rendert die Teilnahme-Karte aus gestellten Tageswerten."""
-    return _mg().baue_teilnahme_html({"rennen": "2026-12-10", "tage": tage}, t_fn)
+    return _mg().baue_teilnahme_html(
+        {"rennen": "2026-12-10", "tage": tage}, t_fn, krieg_laeuft)
 
 
 def _nur_text(html):
@@ -2147,10 +2148,10 @@ def test_bilanz_summiert_ueber_die_kriegstage():
     txt = _nur_text(_bilanz({"2026-12-11": _TAG_1, "2026-12-12": _TAG_2}))
     assert "290 / 376" in txt, f"GERMANY nicht aufsummiert: {txt}"
     assert "190 / 400" in txt, f"Hamburg nicht aufsummiert: {txt}"
-    assert "Kriegstag 1 bis 2" in txt
+    assert "Kriegstag 2, 3 von 4" in txt
 
     ein_tag = _nur_text(_bilanz({"2026-12-11": _TAG_1}))
-    assert "140 / 188" in ein_tag and "Kriegstag 1 bis 1" in ein_tag
+    assert "140 / 188" in ein_tag and "Kriegstag 2 von 4" in ein_tag
 
 
 def test_bilanz_sortiert_nach_decks_und_sagt_es():
@@ -2341,3 +2342,125 @@ def test_effizienz_basis_haengt_am_kriegstag_nicht_am_datum():
         "die Tagesbasis hängt wieder am Kalenderdatum"
     assert 'today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")' not in quelle, \
         "die alte Mitternachts-Basis ist zurück"
+
+
+def test_bilanz_nennt_den_echten_kriegstag():
+    """Nicht die Zahl der gespeicherten Tage, sondern den Tag des Rennens.
+
+    Am 13.12.2026 stand "Kriegstag 1 bis 1" auf der Seite, obwohl das
+    Rennen am 10.12. begonnen hatte und Sonntag der VIERTE Kriegstag war.
+    Eine Beschriftung, die den falschen Tag nennt, ist schlimmer als keine:
+    sie sieht richtig aus.
+    """
+    mg = _mg()
+    for tag, nr in [("2026-12-10", 1), ("2026-12-11", 2),
+                    ("2026-12-12", 3), ("2026-12-13", 4)]:
+        assert mg.kriegstag_nummer(tag) == nr, tag
+
+    nur_sonntag = {"2026-12-13": {"#Y9YQC8UG": {"name": "Hamburg", "decks": 83,
+                                                "moeglich": 196, "medaillen": 13550}}}
+    txt = _nur_text(_bilanz(nur_sonntag))
+    assert "Kriegstag 4 von 4" in txt, txt[:200]
+    assert "Frühere Kriegstage wurden noch nicht erfasst" in txt, \
+        "die Lücke wird verschwiegen"
+
+
+def test_bilanz_benennt_luecken():
+    """Fehlt ein Tag in der Mitte, darf die Karte keine Reihe vortäuschen."""
+    luecke = {t: {"#Y9YQC8UG": {"name": "Hamburg", "decks": 50,
+                                "moeglich": 50, "medaillen": 9000}}
+              for t in ("2026-12-11", "2026-12-13")}
+    txt = _nur_text(_bilanz(luecke))
+    assert "Kriegstag 2, 4 von 4" in txt, txt[:200]
+
+    voll = {f"2026-12-1{i}": {"#Y9YQC8UG": {"name": "Hamburg", "decks": 50,
+                                            "moeglich": 50, "medaillen": 9000}}
+            for i in range(0, 4)}
+    voll_txt = _nur_text(_bilanz(voll))
+    assert "Kriegstag 1 bis 4 von 4" in voll_txt
+    assert "noch nicht erfasst" not in voll_txt, "Hinweis ohne Lücke"
+
+
+def test_nur_kampftage_werden_abgelegt():
+    """An einem Trainingstag läuft dieselbe Schleife – er darf nicht hinein.
+
+    Ohne die Bedingung wäre der Trainingstag als fünfter Kriegstag in der
+    Bilanz gelandet.
+    """
+    quelle = _master_quelle()
+    assert "if radar_clans and period_type in KAMPF_PERIOD_TYPES:" in quelle, \
+        "die Ablage prüft die Kriegsphase nicht"
+
+
+def test_fazit_ohne_medaillen_behauptet_keine_platzierung():
+    """Im Kolosseum stand für alle Clans 0 – dann gibt es keine Rangfolge.
+
+    Das Fazit sortierte trotzdem danach und meldete den Clan mit den
+    meisten Decks als Führenden, auch wenn er in Wahrheit Letzter war.
+    """
+    nullen = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 180, "moeglich": 188, "medaillen": 0},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 190, "moeglich": 200, "medaillen": 0}}}
+    txt = _nur_text(_bilanz(nullen))
+    assert "führen das Rennen an" not in txt, "Führung aus lauter Nullen behauptet"
+    assert "liegt vor uns" not in txt, "Platzierung aus lauter Nullen behauptet"
+    # Die Tabelle selbst bleibt sichtbar – nur die Platzierung fehlt.
+    assert "190 / 200" in txt
+
+
+def test_ausblick_verspricht_nur_was_heute_noch_geht():
+    """Decks vergangener Kriegstage sind weg – sie sind keine Chance mehr.
+
+    Der Satz stand vorher unbesehen als "mehr als genug, um das zu drehen"
+    da: bei 80 Decks Rückstand und 10 offenen Decks schlicht falsch, und
+    bei 0 offenen Decks sinnlos.
+    """
+    # Rückstand 80, heute nur noch 10 Decks offen.
+    eng = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 180, "moeglich": 188, "medaillen": 30000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 110, "medaillen": 20000}}}
+    txt = _nur_text(_bilanz(eng))
+    assert "80 Decks mehr" in txt
+    assert "holt das nicht mehr ein" in txt, f"verspricht zu viel: {txt[-200:]}"
+    assert "genug, um" not in txt
+
+    # Rückstand 8, heute 96 Decks offen – hier trägt das Versprechen.
+    weit = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 108, "moeglich": 188, "medaillen": 30000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 196, "medaillen": 20000}}}
+    assert "genug, um die 8 aufzuholen" in _nur_text(_bilanz(weit))
+
+    # Nichts mehr offen: kein Ausblick.
+    voll = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 188, "moeglich": 188, "medaillen": 30000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 200, "moeglich": 200, "medaillen": 20000}}}
+    voll_txt = _nur_text(_bilanz(voll))
+    assert "offen" not in voll_txt, f"Ausblick ohne offene Decks: {voll_txt[-160:]}"
+
+
+def test_ohne_laufenden_krieg_kein_ausblick():
+    """Außerhalb eines Kriegstags gibt es nichts mehr zu spielen."""
+    weit = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 108, "moeglich": 188, "medaillen": 30000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 196, "medaillen": 20000}}}
+    im_krieg = _nur_text(_bilanz(weit, krieg_laeuft=True))
+    danach = _nur_text(_bilanz(weit, krieg_laeuft=False))
+    assert "noch 96 Decks offen" in im_krieg, "Gegenprobe: im Krieg muss der Ausblick stehen"
+    assert "offen" not in danach, f"Ausblick ohne laufenden Krieg: {danach[-160:]}"
+    # Der Rückblick bleibt – er ist eine Tatsache.
+    assert "8 Decks mehr" in danach
+
+
+def test_tagesablage_nimmt_den_echten_tageswert():
+    """Auch im Kolosseum, sonst steht dort für alle Clans eine harte 0.
+
+    Der Schutz im Fazit (keine Platzierung ohne Medaillen) fängt nur das
+    Symptom ab – die Karte zeigte dann gar keine Rangfolge mehr, obwohl es
+    eine gibt. Die Quelle ist die Ablage selbst: `medals_heute` ist in
+    beiden Phasen der Tageswert, den auch die Effizienz-Spalte benutzt.
+    """
+    quelle = _master_quelle()
+    assert '"medals_tag": medals_heute or 0,' in quelle, \
+        "die Tagesablage nimmt nicht den berechneten Tageswert"
+    assert '"medals_tag": 0 if period_type == "colosseum"' not in quelle, \
+        "die harte Null für das Kolosseum ist zurück"

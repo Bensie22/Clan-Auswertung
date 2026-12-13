@@ -175,6 +175,19 @@ def tages_medaillen(period_type: str, medals: int, cache_entry: dict,
     return medals, {"date": kriegstag, "baseline": 0}
 
 
+def kriegstag_nummer(kriegstag: str) -> int:
+    """Der wievielte Kriegstag des Rennens das ist – 1 bis 4.
+
+    len(tage) waere die Zahl der GESPEICHERTEN Tage, nicht die des Rennens.
+    Am 13.12.2026 stand deshalb "Kriegstag 1 bis 1" auf der Seite, obwohl
+    das Rennen am 10.12. begonnen hatte und Sonntag der vierte Kriegstag
+    war. Eine Beschriftung, die den falschen Tag nennt, ist schlimmer als
+    gar keine: sie sieht richtig aus.
+    """
+    d = datetime.strptime(kriegstag, "%Y-%m-%d").date()
+    return (d.weekday() - 3) % 7 + 1
+
+
 def load_kriegstage() -> dict:
     """Laedt die Tageswerte des laufenden Rennens (Decks je Clan und Tag)."""
     if kriegstage_path.exists():
@@ -1671,7 +1684,7 @@ def save_member_memory(member_memory: dict) -> None:
         json.dump(member_memory, f, ensure_ascii=False, indent=4)
 
 
-def baue_teilnahme_html(kriegstage: dict, t_fn) -> str:
+def baue_teilnahme_html(kriegstage: dict, t_fn, krieg_laeuft: bool = False) -> str:
     """Die Teilnahme-Bilanz des laufenden Rennens, Clan gegen Clan.
 
     Warum diese Karte mit der ABSOLUTEN Deckzahl fuehrt und nicht mit der
@@ -1706,17 +1719,31 @@ def baue_teilnahme_html(kriegstage: dict, t_fn) -> str:
 
     unser_tag = CLAN_TAG.replace("%23", "#")
     reihen = sorted(summe.items(), key=lambda kv: kv[1]["decks"], reverse=True)
-    anzahl_tage = len(tage)
     max_decks = max(e["decks"] for _, e in reihen) or 1
+
+    # Welche Kriegstage wirklich drinstehen. len(tage) waere die Zahl der
+    # gespeicherten Tage: am 13.12.2026 stand "Kriegstag 1 bis 1" auf der
+    # Seite, obwohl Sonntag der VIERTE Kriegstag des Rennens war.
+    nummern = sorted(kriegstag_nummer(k) for k in tage)
+    luecke = nummern != list(range(1, len(nummern) + 1))
+    if len(nummern) == 1:
+        welche = t_fn(f"Kriegstag {nummern[0]} von 4",
+                      f"war day {nummern[0]} of 4")
+    elif luecke:
+        welche = t_fn(f"Kriegstag {', '.join(str(n) for n in nummern)} von 4",
+                      f"war days {', '.join(str(n) for n in nummern)} of 4")
+    else:
+        welche = t_fn(f"Kriegstag 1 bis {nummern[-1]} von 4",
+                      f"war days 1 to {nummern[-1]} of 4")
 
     # Die Sortierung muss dastehen: Diese Karte ordnet nach gespielten Decks,
     # der Radar darueber nach Medaillen. Ohne den Hinweis liest sich unser
     # letzter Platz hier wie ein letzter Platz im Rennen.
-    kopf = t_fn(
-        f"Kriegstag 1 bis {anzahl_tage} dieses Rennens, zusammengezählt – "
-        f"sortiert nach gespielten Decks.",
-        f"War days 1 to {anzahl_tage} of this race, added up – "
-        f"sorted by decks played.")
+    kopf = t_fn(f"Erfasst: {welche}, zusammengezählt – sortiert nach gespielten Decks.",
+                f"Recorded: {welche}, added up – sorted by decks played.")
+    if luecke or (nummern and nummern[0] > 1):
+        kopf += " " + t_fn("Frühere Kriegstage wurden noch nicht erfasst.",
+                           "Earlier war days were not recorded yet.")
     html = (
         "<div class='info-box teilnahme-bilanz' style=\"border-left-color:#22d3ee; "
         "background:rgba(8,51,68,0.25); margin-bottom:25px;\">"
@@ -1756,58 +1783,94 @@ def baue_teilnahme_html(kriegstage: dict, t_fn) -> str:
             + "</div></div>"
         )
 
-    html += _teilnahme_fazit(reihen, unser_tag, t_fn)
+    # Nur die Decks des ZULETZT erfassten Kriegstags sind noch spielbar.
+    # Was an vergangenen Tagen liegen blieb, ist unwiederbringlich weg -
+    # es als Chance zu verkaufen waere eine Luege in der eigenen Bilanz.
+    letzter = tage[max(tage)] or {}
+    uns_heute = letzter.get(unser_tag) or {}
+    offen_heute = max(0, int(uns_heute.get("moeglich", 0)) - int(uns_heute.get("decks", 0)))
+    html += _teilnahme_fazit(reihen, unser_tag, t_fn, offen_heute, krieg_laeuft)
     return html + "</div>"
 
 
-def _teilnahme_fazit(reihen: list, unser_tag: str, t_fn) -> str:
-    """Der Schlusssatz – GERECHNET, nicht behauptet.
+def _teilnahme_fazit(reihen: list, unser_tag: str, t_fn, offen_heute: int,
+                     krieg_laeuft: bool) -> str:
+    """Der Schlusssatz – gerechnet, rueckblickend, und ohne Versprechen.
 
-    Die Karte soll zeigen, dass Mitkaempfen das Rennen entscheidet. Genau
-    deshalb darf der Satz keine Schablone sein: Spielt der Clan ueber uns
-    ausnahmsweise WENIGER Decks und gewinnt trotzdem, muss hier das stehen
-    und nicht die Wunschaussage. Ein Text, der das Gegenteil der eigenen
-    Tabelle behauptet, entwertet die ganze Karte.
+    Drei Dinge, die er frueher falsch machte:
+
+    1. "Mehr als genug, um das zu drehen" stand unbesehen da. Bei 80 Decks
+       Rueckstand und 10 offenen Decks war das schlicht falsch.
+    2. Er zaehlte ALLE ungespielten Decks des Rennens als Chance. Decks
+       vergangener Kriegstage sind unwiederbringlich weg; nur die des
+       laufenden Tages lassen sich noch spielen.
+    3. Er stand auch ausserhalb eines Kriegstags, wo es gar nichts mehr zu
+       spielen gibt.
+
+    Der Rueckblick ist immer eine Tatsache, der Ausblick nur dann, wenn
+    heute noch Decks offen sind UND ein Krieg laeuft.
     """
     nach_medaillen = sorted(reihen, key=lambda kv: kv[1]["medaillen"], reverse=True)
     pos = next((i for i, (tag, _) in enumerate(nach_medaillen) if tag == unser_tag), None)
     if pos is None:
         return ""
 
+    # Ohne Medaillen gibt es keine Platzierung. Im Kolosseum stand hier
+    # frueher fuer ALLE Clans 0, und die Sortierung meldete dann den Clan
+    # mit den meisten Decks als Fuehrenden - auch wenn er Letzter war.
+    if not any(e["medaillen"] for _, e in reihen):
+        return ""
+
     stil = ("margin:14px 0 0; padding-top:12px; border-top:1px solid rgba(148,163,184,0.15); "
             "font-size:0.88em; color:#cbd5e1;")
-    wir = nach_medaillen[pos][1]
 
+    def _ausblick(noetig: int | None = None) -> str:
+        """Was heute noch geht – oder nichts, wenn nichts mehr geht."""
+        if not krieg_laeuft or offen_heute <= 0:
+            return ""
+        if noetig is not None and offen_heute >= noetig:
+            return " " + t_fn(
+                f"Heute sind bei uns noch <b>{offen_heute} Decks</b> offen – genug, "
+                f"um die {noetig} aufzuholen.",
+                f"We still have <b>{offen_heute} decks</b> open today – enough to "
+                f"close the gap of {noetig}.")
+        if noetig is not None:
+            return " " + t_fn(
+                f"Heute sind noch <b>{offen_heute} Decks</b> offen. Die Lücke der "
+                f"vergangenen Tage holt das nicht mehr ein, aber jedes Deck zählt.",
+                f"<b>{offen_heute} decks</b> are still open today. That will not close "
+                f"the gap from earlier days, but every deck counts.")
+        return " " + t_fn(f"Heute sind noch <b>{offen_heute} Decks</b> offen.",
+                          f"<b>{offen_heute} decks</b> are still open today.")
+
+    wir = nach_medaillen[pos][1]
     if pos == 0:
-        return (f"<p style='{stil}'>🥇 {t_fn('Wir führen das Rennen an.', 'We are leading the race.')} "
-                f"{t_fn('Gehalten wird das mit gespielten Decks, nicht mit Vorsprung.', 'Holding that takes decks played, not a lead.')}</p>")
+        return (f"<p style='{stil}'>🥇 "
+                + t_fn("Wir führen das Rennen an.", "We are leading the race.")
+                + _ausblick() + "</p>")
 
     vorn = nach_medaillen[pos - 1][1]
     d_decks = vorn["decks"] - wir["decks"]
-    offen = wir["moeglich"] - wir["decks"]
     name = esc(vorn["name"])
 
     if d_decks > 0:
-        satz = t_fn(
-            f"<b>{name}</b> liegt vor uns und hat <b>{d_decks} Decks mehr</b> gespielt. "
-            f"Bei uns liegen <b>{offen}</b> ungespielte Decks – mehr als genug, um das zu drehen.",
-            f"<b>{name}</b> is ahead of us and played <b>{d_decks} more decks</b>. "
-            f"We left <b>{offen}</b> decks unplayed – more than enough to turn that around.")
-    elif d_decks < 0:
+        rueckblick = t_fn(
+            f"<b>{name}</b> liegt vor uns und hat <b>{d_decks} Decks mehr</b> gespielt.",
+            f"<b>{name}</b> is ahead of us and played <b>{d_decks} more decks</b>.")
+        return f"<p style='{stil}'>🎯 {rueckblick}{_ausblick(d_decks)}</p>"
+
+    if d_decks < 0:
         # Kommt vor und wird nicht verschwiegen.
-        satz = t_fn(
-            f"<b>{name}</b> liegt vor uns, obwohl wir <b>{-d_decks} Decks mehr</b> gespielt haben – "
-            f"diese Woche entscheiden die Siege, nicht die Menge. Unsere <b>{offen}</b> offenen Decks "
-            f"wären trotzdem der schnellste Hebel.",
-            f"<b>{name}</b> is ahead although we played <b>{-d_decks} more decks</b> – this week it is "
-            f"the wins, not the volume. Our <b>{offen}</b> unplayed decks are still the fastest lever.")
+        rueckblick = t_fn(
+            f"<b>{name}</b> liegt vor uns, obwohl wir <b>{-d_decks} Decks mehr</b> "
+            f"gespielt haben – hier entscheiden die Siege, nicht die Menge.",
+            f"<b>{name}</b> is ahead although we played <b>{-d_decks} more decks</b> – "
+            f"here the wins decide, not the volume.")
     else:
-        satz = t_fn(
-            f"<b>{name}</b> liegt vor uns bei <b>gleicher Deckzahl</b>. Unsere <b>{offen}</b> offenen "
-            f"Decks sind der Hebel, der uns vorbeibringt.",
-            f"<b>{name}</b> is ahead with the <b>same number of decks</b>. Our <b>{offen}</b> unplayed "
-            f"decks are the lever that gets us past.")
-    return f"<p style='{stil}'>🎯 {satz}</p>"
+        rueckblick = t_fn(
+            f"<b>{name}</b> liegt vor uns bei <b>gleicher Deckzahl</b>.",
+            f"<b>{name}</b> is ahead with the <b>same number of decks</b>.")
+    return f"<p style='{stil}'>🎯 {rueckblick}{_ausblick()}</p>"
 
 
 # === 4. HTML Templates ===
@@ -4469,7 +4532,7 @@ def generate_html_report(
     radar_html = ""
     # Die Teilnahme-Bilanz liest NUR die abgelegten Tageswerte, nicht die
     # Live-Liste: sie soll das ganze Rennen zeigen, nicht den heutigen Tag.
-    teilnahme_html = baue_teilnahme_html(load_kriegstage(), t)
+    teilnahme_html = baue_teilnahme_html(load_kriegstage(), t, _krieg_laeuft)
     if radar_clans:
         _state_i18n = {
             "Clankrieg":   t("Clankrieg",   "Clan War"),
@@ -5771,12 +5834,14 @@ def main():
                     "boat_attacks": boat_attacks,
                     "decks_used": decks_used,
                     "max_decks": member_count * 4,
-                    # Medaillen DIESES Kriegstags. Im reguraeren Krieg ist das
-                    # periodPoints (setzt taeglich zurueck); im Kolosseum gibt
-                    # es keinen Tagesreset, dort ist medals der Gesamtstand -
-                    # fuer die Tagesablage waere das von Tag zu Tag dieselbe
-                    # wachsende Zahl, deshalb 0 statt einer falschen Zuordnung.
-                    "medals_tag": 0 if period_type == "colosseum" else medals,
+                    # Medaillen DIESES Kriegstags - derselbe Wert, den die
+                    # Effizienz-Spalte benutzt. Frueher stand hier im Kolosseum
+                    # eine harte 0 fuer ALLE Clans; das Fazit sortierte dann
+                    # nach lauter Nullen und meldete den Clan mit den meisten
+                    # Decks als Fuehrenden. tages_medaillen() liefert in beiden
+                    # Phasen den Tageswert, beim ersten Lauf eines Kriegstags
+                    # noch None - dann 0, und max() traegt es spaeter nach.
+                    "medals_tag": medals_heute or 0,
                 })
 
                 if is_us:
@@ -5792,7 +5857,10 @@ def main():
 
             # Tageswerte fortschreiben: decksUsedToday ist nur der heutige
             # Stand, der Verlauf ueber das Rennen entsteht erst durch Ablage.
-            if radar_clans:
+            # NUR an Kampftagen: an einem Trainingstag laeuft dieselbe
+            # Schleife, und ohne diese Bedingung waere der Trainingstag als
+            # fuenfter Kriegstag in der Bilanz gelandet.
+            if radar_clans and period_type in KAMPF_PERIOD_TYPES:
                 _kriegstag = kriegstag_schluessel()
                 kriegstage_daten = merke_kriegstag(load_kriegstage(), _kriegstag, radar_clans)
                 save_kriegstage(kriegstage_daten)
