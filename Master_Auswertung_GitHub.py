@@ -143,6 +143,38 @@ def rennen_schluessel(kriegstag: str) -> str:
     return (d - timedelta(days=(d.weekday() - 3) % 7)).strftime("%Y-%m-%d")
 
 
+def tages_medaillen(period_type: str, medals: int, cache_entry: dict,
+                    kriegstag: str) -> tuple:
+    """Medaillen DIESES Kriegstags + der fortzuschreibende Cache-Eintrag.
+
+    Die Effizienz-Spalte im Radar ist "Medaillen pro Deck heute", geteilt
+    durch decksUsedToday. Zaehler und Nenner muessen denselben Zeitraum
+    haben, sonst steht dort eine Zahl ohne Bedeutung.
+
+    Zwei Faelle, und frueher behandelte der Code beide falsch:
+
+    * Reguraerer Krieg: periodPoints IST schon der Tageswert (Reset um
+      10:00 UTC). Es gibt nichts abzuziehen. Abgezogen wurde trotzdem -
+      eine Tagesbasis, die um MITTERNACHT UTC gesetzt wurde. Nach dem
+      Reset um 10:00 war periodPoints kleiner als diese Basis, max(0, ...)
+      lieferte 0, und die Spalte stand fast den ganzen Kriegstag auf null.
+      Gemessen am 13.12.2026: 4 von 5 Clans auf 0, richtig waeren 152 bis
+      174 Medaillen pro Deck gewesen.
+    * Kolosseum: periodPoints ist immer 0, medals ist die Fame seit
+      Kolosseumsstart. Dort WIRD eine Tagesbasis gebraucht - sonst waechst
+      der Zaehler ueber die Tage, waehrend der Nenner taeglich zurueck-
+      setzt. Beim ersten Lauf eines Kriegstags ist die Tagesleistung noch
+      unbekannt; dann None statt einer erfundenen Null.
+
+    Rueckgabe: (medals_heute | None, cache_eintrag)
+    """
+    if period_type == "colosseum":
+        if cache_entry.get("date") != kriegstag:
+            return None, {"date": kriegstag, "baseline": medals}
+        return max(0, medals - cache_entry.get("baseline", medals)), cache_entry
+    return medals, {"date": kriegstag, "baseline": 0}
+
+
 def load_kriegstage() -> dict:
     """Laedt die Tageswerte des laufenden Rennens (Decks je Clan und Tag)."""
     if kriegstage_path.exists():
@@ -5682,7 +5714,13 @@ def main():
                 race_state_de = "Trainingstag"
 
             clans_in_race = data.get("clans", [])
-            today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            # Kriegstag (10:00 UTC), NICHT das Kalenderdatum: periodPoints
+            # setzt um 10:00 UTC zurueck. Mit einer Basis von Mitternacht
+            # stand die Effizienz-Spalte nach dem Reset auf 0, bis
+            # periodPoints die alte Basis ueberholt hatte - also fast den
+            # ganzen Kriegstag. Gemessen am 13.12.2026: 4 von 5 Clans auf 0,
+            # richtig waeren 152 bis 174 Medaillen pro Deck gewesen.
+            today_str = kriegstag_schluessel()
             radar_cache = load_war_radar_cache()
             new_radar_cache = {}
 
@@ -5702,21 +5740,8 @@ def main():
                 boat_attacks = sum(p.get("boatAttacks", 0) for p in participants)
                 decks_used = sum(p.get("decksUsedToday", 0) for p in participants)
 
-                # Colosseum: kein täglicher Reset → medals direkt als Gesamtwert verwenden
-                if period_type == "colosseum":
-                    medals_heute = medals  # Gesamte Fame seit Colosseum-Start
-                    new_radar_cache[clan_tag_raw] = {"date": today_str, "baseline": 0}
-                else:
-                    # Delta-Effizienz: medals_heute = periodPoints - Tagesbasis
-                    cache_entry = radar_cache.get(clan_tag_raw, {})
-                    if cache_entry.get("date") != today_str:
-                        # Erster Run des Tages → Tagesbasis setzen
-                        medals_heute = None  # noch unbekannt
-                        new_radar_cache[clan_tag_raw] = {"date": today_str, "baseline": medals}
-                    else:
-                        baseline = cache_entry.get("baseline", medals)
-                        medals_heute = max(0, medals - baseline)
-                        new_radar_cache[clan_tag_raw] = cache_entry  # unverändert behalten
+                medals_heute, new_radar_cache[clan_tag_raw] = tages_medaillen(
+                    period_type, medals, radar_cache.get(clan_tag_raw, {}), today_str)
 
                 if is_us:
                     member_count = len(current_members)

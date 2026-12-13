@@ -2274,3 +2274,70 @@ def test_bilanz_escaped_clannamen():
     # "onerror" nicht – als Text ist es harmlos, nur die Klammern zählen.
     assert "<img" not in html, "unescapter Tag im HTML"
     assert "&lt;img src=x onerror=alert(1)&gt;" in html, "Name nicht escaped"
+
+
+# ── Effizienz-Spalte im Radar ─────────────────────────────────────────────
+
+def test_effizienz_ueberlebt_den_zehn_uhr_reset():
+    """Nach dem periodPoints-Reset um 10:00 UTC muss die Spalte weiterzählen.
+
+    Gemessen am 13.12.2026: vier von fünf Clans zeigten 0, richtig wären
+    152 bis 174 Medaillen pro Deck gewesen. Ursache: periodPoints setzt um
+    10:00 UTC zurück, die Tagesbasis wurde aber um Mitternacht UTC gesetzt.
+    Nach dem Reset war periodPoints kleiner als die Basis, max(0, …) ergab
+    0 — fast den ganzen echten Kriegstag lang.
+    """
+    mg = _mg()
+    # Cache aus dem vorherigen Kriegstag, Basis aus der Nacht.
+    alt = {"date": "2026-12-10", "baseline": 15000}
+    for punkte in (0, 5000, 17350):
+        heute, _ = mg.tages_medaillen("warDay", punkte, alt, "2026-12-11")
+        assert heute == punkte, \
+            f"periodPoints {punkte} wird zu {heute} verrechnet statt direkt genommen"
+
+
+def test_effizienz_rechnet_im_regulaeren_krieg_nichts_ab():
+    """periodPoints IST der Tageswert – die Subtraktion war überflüssig.
+
+    Zähler und Nenner der Spalte müssen denselben Zeitraum haben:
+    decks_used ist decksUsedToday, also muss der Zähler der Kriegstag sein.
+    """
+    mg = _mg()
+    for cache in ({}, {"date": "2026-12-11", "baseline": 9000},
+                  {"date": "2026-12-10", "baseline": 99999}):
+        heute, _ = mg.tages_medaillen("warDay", 17350, cache, "2026-12-11")
+        assert heute == 17350, f"abgezogen trotz Tageswert (Cache {cache})"
+
+
+def test_effizienz_im_kolosseum_braucht_die_tagesbasis():
+    """Dort ist medals die Fame seit Kolosseumsstart, nicht des Tages.
+
+    Ohne Tagesbasis wüchse der Zähler über die Tage, während der Nenner
+    (decksUsedToday) täglich zurücksetzt — die Spalte zeigte dann eine von
+    Tag zu Tag steigende Zahl, die keine Tagesleistung ist.
+    """
+    mg = _mg()
+    erst, cache = mg.tages_medaillen("colosseum", 40000, {}, "2026-12-11")
+    assert erst is None, "erster Lauf erfindet eine Tagesleistung"
+    assert cache == {"date": "2026-12-11", "baseline": 40000}
+
+    spaeter, _ = mg.tages_medaillen("colosseum", 46000, cache, "2026-12-11")
+    assert spaeter == 6000, f"Tagesdelta falsch: {spaeter}"
+
+    # Neuer Kriegstag: Basis neu setzen, nicht die alte weiterbenutzen.
+    neu, cache2 = mg.tages_medaillen("colosseum", 46000, cache, "2026-12-12")
+    assert neu is None and cache2["baseline"] == 46000
+
+
+def test_effizienz_basis_haengt_am_kriegstag_nicht_am_datum():
+    """Die Basis darf nicht um Mitternacht UTC wechseln.
+
+    Zwischen 00:00 und 10:00 UTC hat sich das Kalenderdatum gedreht, der
+    Kriegstag aber nicht. Ein Wechsel dort würde den laufenden Kriegstag
+    mitten im Rennen auf null zurücksetzen.
+    """
+    quelle = _master_quelle()
+    assert "today_str = kriegstag_schluessel()" in quelle, \
+        "die Tagesbasis hängt wieder am Kalenderdatum"
+    assert 'today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")' not in quelle, \
+        "die alte Mitternachts-Basis ist zurück"
