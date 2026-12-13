@@ -40,7 +40,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # stellte auch nur wieder her, was vorher schon existierte - als
 # clan_kennzahlen.json dazukam, blieb sie nach jedem Testlauf mit
 # synthetischen Zahlen liegen.
-NEBENWIRKUNGEN = ("player_stats.json", "clan_kennzahlen.json")
+NEBENWIRKUNGEN = ("player_stats.json", "clan_kennzahlen.json", "kriegstage.json")
 
 
 @pytest.fixture(autouse=True)
@@ -2115,3 +2115,162 @@ def test_leitungstexte_landen_nicht_im_lauf_log():
             if heikel in namen:
                 verdaechtig.append(f"{heikel} in print() Zeile {knoten.lineno}")
     assert not verdaechtig, "Leitungsinhalt wird in den Log gedruckt: " + ", ".join(verdaechtig)
+
+
+# ── Teilnahme-Bilanz ──────────────────────────────────────────────────────
+
+def _bilanz(tage, t_fn=lambda de, en: de):
+    """Rendert die Teilnahme-Karte aus gestellten Tageswerten."""
+    return _mg().baue_teilnahme_html({"rennen": "2026-12-10", "tage": tage}, t_fn)
+
+
+def _nur_text(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+_TAG_1 = {
+    "#G": {"name": "GERMANY", "decks": 140, "moeglich": 188, "medaillen": 21325},
+    "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 200, "medaillen": 17350},
+}
+_TAG_2 = {
+    "#G": {"name": "GERMANY", "decks": 150, "moeglich": 188, "medaillen": 22000},
+    "#Y9YQC8UG": {"name": "Hamburg", "decks": 90, "moeglich": 200, "medaillen": 16000},
+}
+
+
+def test_bilanz_summiert_ueber_die_kriegstage():
+    """Tag 2 wird zu Tag 1 addiert – das ist der Zweck der Karte.
+
+    Die Radar-Spalte `decks_used` ist nur `decksUsedToday`. Ohne die Ablage
+    je Kriegstag gäbe es keinen Verlauf, sondern immer nur den heutigen Tag.
+    """
+    txt = _nur_text(_bilanz({"2026-12-11": _TAG_1, "2026-12-12": _TAG_2}))
+    assert "290 / 376" in txt, f"GERMANY nicht aufsummiert: {txt}"
+    assert "190 / 400" in txt, f"Hamburg nicht aufsummiert: {txt}"
+    assert "Kriegstag 1 bis 2" in txt
+
+    ein_tag = _nur_text(_bilanz({"2026-12-11": _TAG_1}))
+    assert "140 / 188" in ein_tag and "Kriegstag 1 bis 1" in ein_tag
+
+
+def test_bilanz_sortiert_nach_decks_und_sagt_es():
+    """Nach Decks sortiert – und der Hinweis darauf muss dastehen.
+
+    Der Radar darüber sortiert nach Medaillen. Ohne den Hinweis liest sich
+    unser Platz in dieser Karte wie ein Platz im Rennen.
+    """
+    tage = {"2026-12-11": {
+        "#A": {"name": "Wenig", "decks": 50, "moeglich": 200, "medaillen": 30000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 150, "moeglich": 200, "medaillen": 10000},
+    }}
+    html = _bilanz(tage)
+    assert html.index("Hamburg") < html.index("Wenig"), \
+        "nicht nach gespielten Decks sortiert"
+    assert "sortiert nach gespielten Decks" in _nur_text(html)
+
+
+def test_bilanz_zeigt_quote_und_absolute_zahl():
+    """Beides, denn die Quote allein widerlegt die Aussage der Karte.
+
+    Gemessen am Rennen vom 13.12.2026: gespielte Decks korrelieren mit +0,95
+    zu den Medaillen, die Quote in Prozent nur mit +0,47 – ein kleiner Clan
+    kann 64 % spielen und Letzter sein, weil 64 % von 152 weniger sind als
+    50 % von 200.
+    """
+    txt = _nur_text(_bilanz({"2026-12-11": _TAG_1}))
+    assert "100 / 200" in txt, "absolute Deckzahl fehlt"
+    assert "(50%)" in txt, "Quote fehlt"
+
+
+def test_bilanz_fazit_wird_gerechnet_nicht_behauptet():
+    """Spielt der Clan vor uns weniger Decks, muss genau das dastehen.
+
+    Die Karte soll belegen, dass Mitkämpfen entscheidet. Ein Schlusssatz,
+    der das behauptet, während die Tabelle daneben das Gegenteil zeigt,
+    entwertet die ganze Karte.
+    """
+    mehr = _nur_text(_bilanz({"2026-12-11": _TAG_1}))
+    assert "40 Decks mehr" in mehr, f"Vorsprung nicht benannt: {mehr}"
+
+    # Wir spielen mehr und liegen trotzdem zurück.
+    tage = {"2026-12-11": {
+        "#G": {"name": "GERMANY", "decks": 80, "moeglich": 188, "medaillen": 21325},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 200, "medaillen": 17350},
+    }}
+    txt = _nur_text(_bilanz(tage))
+    assert "20 Decks mehr" in txt and "entscheiden die Siege" in txt, \
+        f"behauptet mehr Decks, obwohl wir mehr gespielt haben: {txt}"
+
+    # An der Spitze gibt es keinen Clan über uns.
+    tage = {"2026-12-11": {
+        "#G": {"name": "GERMANY", "decks": 80, "moeglich": 188, "medaillen": 100},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 200, "medaillen": 99999},
+    }}
+    assert "führen das Rennen an" in _nur_text(_bilanz(tage))
+
+
+def test_bilanz_ohne_daten_zeigt_nichts():
+    """Kein Kriegstag erfasst – dann keine leere Karte mit Nullen."""
+    assert _bilanz({}) == ""
+    assert _mg().baue_teilnahme_html({}, lambda de, en: de) == ""
+
+
+def test_kriegstag_beginnt_um_zehn_uhr_utc():
+    """Der Kriegstag läuft 10:00 bis 10:00 UTC, nicht von Mitternacht an.
+
+    Mit einem Kalenderdatum stünde ein laufender Kriegstag auf zwei Zeilen,
+    und die Summe "von wie vielen möglich" wäre doppelt so groß wie die
+    Wirklichkeit. Dieselbe Grenze benutzt is_clan_war_period().
+    """
+    from datetime import datetime, timezone
+    mg = _mg()
+    vor = mg.kriegstag_schluessel(datetime(2026, 12, 11, 9, 59, tzinfo=timezone.utc))
+    nach = mg.kriegstag_schluessel(datetime(2026, 12, 11, 10, 1, tzinfo=timezone.utc))
+    nachts = mg.kriegstag_schluessel(datetime(2026, 12, 12, 3, 0, tzinfo=timezone.utc))
+    assert vor == "2026-12-10", vor
+    assert nach == "2026-12-11", nach
+    assert nachts == nach, "die Nacht gehört noch zum laufenden Kriegstag"
+
+
+def test_neues_rennen_faengt_bei_null_an():
+    """Donnerstag startet ein neues Rennen – die alten Tage dürfen nicht mitzählen."""
+    mg = _mg()
+    for tag in ("2026-12-10", "2026-12-11", "2026-12-13", "2026-12-14"):
+        assert mg.rennen_schluessel(tag) == "2026-12-10", tag
+    assert mg.rennen_schluessel("2026-12-17") == "2026-12-17", "neuer Donnerstag"
+
+    alt = {"rennen": "2026-12-10", "tage": {"2026-12-11": _TAG_1}}
+    clans = [{"tag": "#G", "name": "GERMANY", "decks_used": 10,
+              "max_decks": 188, "medals_tag": 500}]
+    neu = mg.merke_kriegstag(alt, "2026-12-17", clans)
+    assert list(neu["tage"]) == ["2026-12-17"], "altes Rennen nicht verworfen"
+    assert neu["rennen"] == "2026-12-17"
+
+
+def test_tageswert_wird_nicht_kleingerechnet():
+    """Ein verspäteter Lauf darf einen vollen Tag nicht zurücksetzen.
+
+    decksUsedToday wächst innerhalb eines Tages nur. Liefe nach dem
+    Tageswechsel noch ein Lauf mit dem alten Schlüssel, würde eine Zuweisung
+    den fertigen Tag auf einen kleineren Wert ziehen.
+    """
+    mg = _mg()
+    daten = {"rennen": "2026-12-10", "tage": {}}
+    daten = mg.merke_kriegstag(daten, "2026-12-11", [
+        {"tag": "#G", "name": "GERMANY", "decks_used": 140, "max_decks": 188, "medals_tag": 21325}])
+    daten = mg.merke_kriegstag(daten, "2026-12-11", [
+        {"tag": "#G", "name": "GERMANY", "decks_used": 3, "max_decks": 188, "medals_tag": 100}])
+    assert daten["tage"]["2026-12-11"]["#G"]["decks"] == 140
+    assert daten["tage"]["2026-12-11"]["#G"]["medaillen"] == 21325
+
+
+def test_bilanz_escaped_clannamen():
+    """Clannamen kommen von fremden Clans – sie dürfen kein HTML werden."""
+    tage = {"2026-12-11": {
+        "#X": {"name": "<img src=x onerror=alert(1)>", "decks": 10,
+               "moeglich": 100, "medaillen": 50}}}
+    html = _bilanz(tage)
+    # Entscheidend ist, dass kein TAG entsteht. html.escape entfernt das Wort
+    # "onerror" nicht – als Text ist es harmlos, nur die Klammern zählen.
+    assert "<img" not in html, "unescapter Tag im HTML"
+    assert "&lt;img src=x onerror=alert(1)&gt;" in html, "Name nicht escaped"

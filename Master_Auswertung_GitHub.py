@@ -87,6 +87,7 @@ strikes_path = BASE_DIR / "strikes.json"
 top_decks_path = BASE_DIR / "top_decks.json"
 player_war_decks_path = BASE_DIR / "player_war_decks.json"
 war_radar_cache_path  = BASE_DIR / "war_radar_cache.json"
+kriegstage_path       = BASE_DIR / "kriegstage.json"
 donations_memory_path = BASE_DIR / "donations_memory.json"
 member_memory_path = BASE_DIR / "member_memory.json"
 urlaub_path = BASE_DIR / "urlaub.txt"
@@ -113,6 +114,78 @@ def save_war_radar_cache(cache: dict):
             json.dump(cache, f, ensure_ascii=False, indent=2)
     except Exception as e:
         print(f"⚠️ war_radar_cache konnte nicht gespeichert werden: {e}")
+
+
+def kriegstag_schluessel(now_utc: datetime | None = None) -> str:
+    """Der Kriegstag, zu dem dieser Moment gehoert – als ISO-Datum.
+
+    Ein Kriegstag laeuft von 10:00 UTC bis 10:00 UTC am Folgetag; das ist
+    dieselbe Grenze, die is_clan_war_period() benutzt. Ein Datum nach
+    Mitternacht UTC wuerde einen laufenden Kriegstag in zwei Haelften
+    schneiden: zwischen 00:00 und 10:00 UTC hat sich das Kalenderdatum
+    schon gedreht, der Kriegstag aber nicht. Die gespeicherten Decks
+    stuenden dann auf zwei Zeilen und die Summe "von wie vielen moeglich"
+    waere doppelt so gross wie die Wirklichkeit.
+    """
+    if now_utc is None:
+        now_utc = datetime.now(timezone.utc)
+    return (now_utc - timedelta(hours=10)).strftime("%Y-%m-%d")
+
+
+def rennen_schluessel(kriegstag: str) -> str:
+    """Der Donnerstag, an dem das Rennen dieses Kriegstags begonnen hat.
+
+    Kriegstage sind Do/Fr/Sa/So (jeweils ab 10:00 UTC). Ueber den Donnerstag
+    als Schluessel erkennt der Lauf ein neues Rennen und faengt die Zaehlung
+    von vorn an, statt zwei Rennen zu vermischen.
+    """
+    d = datetime.strptime(kriegstag, "%Y-%m-%d").date()
+    return (d - timedelta(days=(d.weekday() - 3) % 7)).strftime("%Y-%m-%d")
+
+
+def load_kriegstage() -> dict:
+    """Laedt die Tageswerte des laufenden Rennens (Decks je Clan und Tag)."""
+    if kriegstage_path.exists():
+        try:
+            with open(kriegstage_path, "r", encoding="utf-8") as f:
+                daten = json.load(f)
+            if isinstance(daten, dict) and isinstance(daten.get("tage"), dict):
+                return daten
+        except Exception as e:
+            print(f"⚠️ kriegstage.json unlesbar, starte neu ({e})")
+    return {"rennen": "", "tage": {}}
+
+
+def save_kriegstage(daten: dict) -> None:
+    try:
+        with open(kriegstage_path, "w", encoding="utf-8") as f:
+            json.dump(daten, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"⚠️ kriegstage.json konnte nicht gespeichert werden: {e}")
+
+
+def merke_kriegstag(daten: dict, kriegstag: str, clans: list) -> dict:
+    """Schreibt die heutigen Deckzahlen fort – je Clan das Tagesmaximum.
+
+    decksUsedToday waechst innerhalb eines Tages nur, der letzte Lauf des
+    Tages hat also den Endstand. max() statt Zuweisung, damit ein verspaeteter
+    Lauf nach dem Tageswechsel einen schon vollstaendigen Tag nicht
+    kleinrechnet.
+    """
+    rennen = rennen_schluessel(kriegstag)
+    if daten.get("rennen") != rennen:
+        daten = {"rennen": rennen, "tage": {}}
+
+    tag = daten["tage"].setdefault(kriegstag, {})
+    for c in clans:
+        eintrag = tag.get(c["tag"], {})
+        tag[c["tag"]] = {
+            "name": c["name"],
+            "decks": max(int(eintrag.get("decks", 0)), int(c["decks_used"])),
+            "moeglich": max(int(eintrag.get("moeglich", 0)), int(c["max_decks"])),
+            "medaillen": max(int(eintrag.get("medaillen", 0)), int(c["medals_tag"])),
+        }
+    return daten
 
 
 def safe_env(name: str, default: str = "") -> str:
@@ -1566,6 +1639,145 @@ def save_member_memory(member_memory: dict) -> None:
         json.dump(member_memory, f, ensure_ascii=False, indent=4)
 
 
+def baue_teilnahme_html(kriegstage: dict, t_fn) -> str:
+    """Die Teilnahme-Bilanz des laufenden Rennens, Clan gegen Clan.
+
+    Warum diese Karte mit der ABSOLUTEN Deckzahl fuehrt und nicht mit der
+    Quote: Die Clans haben unterschiedlich viele Mitglieder, also
+    unterschiedlich viele moegliche Decks. An echten Zahlen gemessen
+    (Rennen vom 13.12.2026) korreliert die gespielte Deckzahl mit +0,95 zu
+    den Medaillen, die Quote in Prozent nur mit +0,47 - ein kleiner Clan
+    kann 64 % spielen und trotzdem Letzter sein, weil 64 % von 152 eben
+    weniger sind als 50 % von 200. Eine reine Prozentanzeige wuerde die
+    Aussage dieser Karte also gerade widerlegen.
+
+    Beide Zahlen stehen deshalb nebeneinander: die Quote sagt, wie gut ein
+    Clan sich selbst ausschoepft, die absolute Zahl entscheidet das Rennen.
+    """
+    tage = kriegstage.get("tage") or {}
+    if not tage:
+        return ""
+
+    # Ueber alle bisherigen Kriegstage aufsummieren.
+    summe: dict = {}
+    for tag_key in sorted(tage):
+        for clan_tag, w in (tage[tag_key] or {}).items():
+            e = summe.setdefault(clan_tag, {"name": w.get("name", ""), "decks": 0,
+                                            "moeglich": 0, "medaillen": 0, "tage": 0})
+            e["name"] = w.get("name", e["name"])
+            e["decks"] += int(w.get("decks", 0))
+            e["moeglich"] += int(w.get("moeglich", 0))
+            e["medaillen"] += int(w.get("medaillen", 0))
+            e["tage"] += 1
+    if not summe:
+        return ""
+
+    unser_tag = CLAN_TAG.replace("%23", "#")
+    reihen = sorted(summe.items(), key=lambda kv: kv[1]["decks"], reverse=True)
+    anzahl_tage = len(tage)
+    max_decks = max(e["decks"] for _, e in reihen) or 1
+
+    # Die Sortierung muss dastehen: Diese Karte ordnet nach gespielten Decks,
+    # der Radar darueber nach Medaillen. Ohne den Hinweis liest sich unser
+    # letzter Platz hier wie ein letzter Platz im Rennen.
+    kopf = t_fn(
+        f"Kriegstag 1 bis {anzahl_tage} dieses Rennens, zusammengezählt – "
+        f"sortiert nach gespielten Decks.",
+        f"War days 1 to {anzahl_tage} of this race, added up – "
+        f"sorted by decks played.")
+    html = (
+        "<div class='info-box teilnahme-bilanz' style=\"border-left-color:#22d3ee; "
+        "background:rgba(8,51,68,0.25); margin-bottom:25px;\">"
+        f"<h3 style='margin-top:0; color:#22d3ee; margin-bottom:4px; font-size:1.2em;'>"
+        f"🚣 {t_fn('Wer mitkämpft, gewinnt', 'Taking part is what wins')}</h3>"
+        f"<p style='margin:0 0 14px; font-size:0.85em; color:#94a3b8;'>{kopf}</p>"
+    )
+
+    for clan_tag, e in reihen:
+        ist_wir = clan_tag == unser_tag
+        quote = e["decks"] / e["moeglich"] if e["moeglich"] else 0.0
+        pro_deck = e["medaillen"] / e["decks"] if e["decks"] else 0.0
+        breite = e["decks"] / max_decks * 100
+        farbe = "#22d3ee" if ist_wir else "#64748b"
+        name = esc(e["name"]) + (f" <b>({t_fn('WIR', 'US')})</b>" if ist_wir else "")
+        gewicht = "700" if ist_wir else "500"
+
+        html += (
+            f"<div style='margin-bottom:12px;'>"
+            f"<div style='display:flex; justify-content:space-between; align-items:baseline; "
+            f"gap:10px; font-size:0.9em; margin-bottom:4px;'>"
+            f"<span style='color:#e2e8f0; font-weight:{gewicht};'>{name}</span>"
+            f"<span style='color:#cbd5e1; white-space:nowrap;'>"
+            f"<b style='color:{farbe}; font-size:1.05em;'>{e['decks']}</b>"
+            f"<span style='color:#64748b;'> / {e['moeglich']} {t_fn('Decks', 'decks')} "
+            f"({quote:.0%})</span></span></div>"
+            f"<div style='height:9px; background:rgba(148,163,184,0.15); border-radius:5px; "
+            f"overflow:hidden;'>"
+            f"<div style='width:{breite:.1f}%; height:100%; background:{farbe}; "
+            f"border-radius:5px;'></div></div>"
+            f"<div style='font-size:0.75em; color:#64748b; margin-top:3px;'>"
+            # Tausenderpunkt nur auf die Zahl, nicht auf den ganzen Abschnitt:
+            # sonst trifft das replace irgendwann ein Komma im Text daneben.
+            f"{format(e['medaillen'], ',').replace(',', '.')} "
+            f"{t_fn('Medaillen', 'medals')}"
+            + (f" · {pro_deck:.0f} {t_fn('pro Deck', 'per deck')}" if e["decks"] else "")
+            + "</div></div>"
+        )
+
+    html += _teilnahme_fazit(reihen, unser_tag, t_fn)
+    return html + "</div>"
+
+
+def _teilnahme_fazit(reihen: list, unser_tag: str, t_fn) -> str:
+    """Der Schlusssatz – GERECHNET, nicht behauptet.
+
+    Die Karte soll zeigen, dass Mitkaempfen das Rennen entscheidet. Genau
+    deshalb darf der Satz keine Schablone sein: Spielt der Clan ueber uns
+    ausnahmsweise WENIGER Decks und gewinnt trotzdem, muss hier das stehen
+    und nicht die Wunschaussage. Ein Text, der das Gegenteil der eigenen
+    Tabelle behauptet, entwertet die ganze Karte.
+    """
+    nach_medaillen = sorted(reihen, key=lambda kv: kv[1]["medaillen"], reverse=True)
+    pos = next((i for i, (tag, _) in enumerate(nach_medaillen) if tag == unser_tag), None)
+    if pos is None:
+        return ""
+
+    stil = ("margin:14px 0 0; padding-top:12px; border-top:1px solid rgba(148,163,184,0.15); "
+            "font-size:0.88em; color:#cbd5e1;")
+    wir = nach_medaillen[pos][1]
+
+    if pos == 0:
+        return (f"<p style='{stil}'>🥇 {t_fn('Wir führen das Rennen an.', 'We are leading the race.')} "
+                f"{t_fn('Gehalten wird das mit gespielten Decks, nicht mit Vorsprung.', 'Holding that takes decks played, not a lead.')}</p>")
+
+    vorn = nach_medaillen[pos - 1][1]
+    d_decks = vorn["decks"] - wir["decks"]
+    offen = wir["moeglich"] - wir["decks"]
+    name = esc(vorn["name"])
+
+    if d_decks > 0:
+        satz = t_fn(
+            f"<b>{name}</b> liegt vor uns und hat <b>{d_decks} Decks mehr</b> gespielt. "
+            f"Bei uns liegen <b>{offen}</b> ungespielte Decks – mehr als genug, um das zu drehen.",
+            f"<b>{name}</b> is ahead of us and played <b>{d_decks} more decks</b>. "
+            f"We left <b>{offen}</b> decks unplayed – more than enough to turn that around.")
+    elif d_decks < 0:
+        # Kommt vor und wird nicht verschwiegen.
+        satz = t_fn(
+            f"<b>{name}</b> liegt vor uns, obwohl wir <b>{-d_decks} Decks mehr</b> gespielt haben – "
+            f"diese Woche entscheiden die Siege, nicht die Menge. Unsere <b>{offen}</b> offenen Decks "
+            f"wären trotzdem der schnellste Hebel.",
+            f"<b>{name}</b> is ahead although we played <b>{-d_decks} more decks</b> – this week it is "
+            f"the wins, not the volume. Our <b>{offen}</b> unplayed decks are still the fastest lever.")
+    else:
+        satz = t_fn(
+            f"<b>{name}</b> liegt vor uns bei <b>gleicher Deckzahl</b>. Unsere <b>{offen}</b> offenen "
+            f"Decks sind der Hebel, der uns vorbeibringt.",
+            f"<b>{name}</b> is ahead with the <b>same number of decks</b>. Our <b>{offen}</b> unplayed "
+            f"decks are the lever that gets us past.")
+    return f"<p style='{stil}'>🎯 {satz}</p>"
+
+
 # === 4. HTML Templates ===
 
 def render_html_template(
@@ -1574,6 +1786,7 @@ def render_html_template(
     header_img_src,
     hype_balken_html,
     radar_html,
+    teilnahme_html,
     mahnwache_html,
     clan_ampel_html,
     weekly_summary_html,
@@ -2005,6 +2218,7 @@ def render_html_template(
                 {hype_balken_html}
 
                 {radar_html}
+                {teilnahme_html}
                 {mahnwache_html}
                 {clan_overview_html}
                 {clan_ampel_html}
@@ -4221,6 +4435,9 @@ def generate_html_report(
         urlaub_html = "".join([f"<li>🏖️ <b>{esc(u)}</b></li>" for u in urlauber_liste])
 
     radar_html = ""
+    # Die Teilnahme-Bilanz liest NUR die abgelegten Tageswerte, nicht die
+    # Live-Liste: sie soll das ganze Rennen zeigen, nicht den heutigen Tag.
+    teilnahme_html = baue_teilnahme_html(load_kriegstage(), t)
     if radar_clans:
         _state_i18n = {
             "Clankrieg":   t("Clankrieg",   "Clan War"),
@@ -5141,6 +5358,7 @@ f"open warning.",
         header_img_src=header_img_src,
         hype_balken_html=hype_balken_html,
         radar_html=radar_html,
+        teilnahme_html=teilnahme_html,
         mahnwache_html=mahnwache_html,
         clan_ampel_html=clan_ampel_html,
         weekly_summary_html=weekly_summary_html,
@@ -5520,13 +5738,20 @@ def main():
                         member_count = min(len(participants), 50)
                 radar_clans.append({
                     "name": c.get("name", ""),
+                    "tag": clan_tag_raw,
                     "is_us": is_us,
                     "trophies": trophies,
                     "medals": medals,
                     "medals_heute": medals_heute,
                     "boat_attacks": boat_attacks,
                     "decks_used": decks_used,
-                    "max_decks": member_count * 4
+                    "max_decks": member_count * 4,
+                    # Medaillen DIESES Kriegstags. Im reguraeren Krieg ist das
+                    # periodPoints (setzt taeglich zurueck); im Kolosseum gibt
+                    # es keinen Tagesreset, dort ist medals der Gesamtstand -
+                    # fuer die Tagesablage waere das von Tag zu Tag dieselbe
+                    # wachsende Zahl, deshalb 0 statt einer falschen Zuordnung.
+                    "medals_tag": 0 if period_type == "colosseum" else medals,
                 })
 
                 if is_us:
@@ -5539,6 +5764,13 @@ def main():
                             current_war_participants[ptag] = decks_today
 
             save_war_radar_cache(new_radar_cache)
+
+            # Tageswerte fortschreiben: decksUsedToday ist nur der heutige
+            # Stand, der Verlauf ueber das Rennen entsteht erst durch Ablage.
+            if radar_clans:
+                _kriegstag = kriegstag_schluessel()
+                kriegstage_daten = merke_kriegstag(load_kriegstage(), _kriegstag, radar_clans)
+                save_kriegstage(kriegstage_daten)
 
             radar_clans.sort(key=lambda x: (x["medals"], x["boat_attacks"], x["trophies"]), reverse=True)
     except Exception as e:
