@@ -14,6 +14,11 @@
       "name": "Abmelker Ju",
       "scenario": "STRIKE_ESKALATION",
       "priority": 5
+    },
+    {
+      "name": "hi2oka",
+      "scenario": "TOP",
+      "priority": 2
     }
   ],
   "smart": [
@@ -523,6 +528,20 @@
   "commander": {
     "generated_from": "_prefetch.json",
     "remove": [],
-    "core": []
+    "core": [
+      {
+        "name": "hi2oka",
+        "player_tag": "#UJ2P9UYUV",
+        "role": "member",
+        "score": 68.8,
+        "fame": 2950,
+        "strikes": 0,
+        "donations": 124,
+        "participation_count": 10,
+        "trend": "🟡🟢🟡🟡🟡🟡",
+        "reason": "Fame über 2800",
+        "recommended_action": "promote_review"
+      }
+    ]
   }
 }
