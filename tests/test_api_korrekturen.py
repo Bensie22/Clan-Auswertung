@@ -220,3 +220,32 @@ def test_prognose_ohne_gespielte_decks_erfindet_keine_zahl(monkeypatch):
     prognose = war_routes.war_status()["prognose"]
     assert prognose["moeglich"] is True
     assert prognose["avg_fame_per_deck"] == 200
+
+
+def test_prognose_endpunkt_laeuft(monkeypatch):
+    """/war/prognose endete vom 11.12. an in einem NameError.
+
+    Die Grenzen PROGNOSE_EFF_* zogen nach config.py um, der Import hier nicht.
+    Getestet war nur /war/status – deshalb fiel es niemandem auf.
+    """
+    from app.routes import war as war_routes
+
+    def clan(tag, name, medaillen, decks, mitglieder=50):
+        teilnehmer, rest = [], decks
+        for i in range(mitglieder):
+            d = min(4, rest)
+            rest -= d
+            teilnehmer.append({"tag": f"{tag}{i}", "name": f"S{i}", "fame": 0,
+                               "decksUsedToday": d, "decksUsed": d})
+        return {"tag": tag, "name": name, "periodPoints": medaillen, "clanScore": 3000,
+                "participants": teilnehmer}
+
+    rennen = {"state": "full", "periodType": "warDay",
+              "clans": [clan(war_routes.CLAN_TAG_RAW, "HAMBURG", 25000, 150),
+                        clan("#X", "Gegner", 12000, 120)]}
+    monkeypatch.setattr(war_routes, "cr_api_get", lambda pfad: rennen)
+
+    erg = war_routes.war_prognose()
+    assert erg.get("fazit"), erg
+    # Worst Case: wir am unteren, der Gegner am oberen Rand – 28.750 gegen 32.000.
+    assert "Worst Case Platz 2" in erg["fazit"], erg["fazit"]

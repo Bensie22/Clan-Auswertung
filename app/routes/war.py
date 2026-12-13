@@ -9,6 +9,9 @@ from app.utils import normalize_tag, parse_float, parse_int
 from app.data import load_player_stats, score_history_rows
 from app.services import build_players_enriched, get_focus_badge
 from app.cr_api import cr_api_get, fetch_riverracelog, fetch_currentriverrace, CLAN_TAG_RAW, CLAN_TAG_ENCODED
+# Fehlte bis 12/2026: Die Grenzen zogen am 11.12. nach config.py um, der
+# Import hier nicht - /war/prognose endete seitdem in einem NameError.
+from config import PROGNOSE_EFF_RUECKFALL, PROGNOSE_EFF_MIN, PROGNOSE_EFF_MAX
 
 router = APIRouter()
 
@@ -286,7 +289,7 @@ def war_prognose():
     real_projections = []
     for c in clans:
         eff = c["effizienz"] if c["effizienz"] is not None else fallback_eff
-        eff = max(75, min(250, eff))
+        eff = max(PROGNOSE_EFF_MIN, min(PROGNOSE_EFF_MAX, eff))
         projected = int(c["medals"] + c["remaining_decks"] * eff)
         real_projections.append({"name": c["name"], "is_us": c["is_us"],
                                  "projected": projected, "remaining": c["remaining_decks"], "eff": eff})
@@ -297,10 +300,10 @@ def war_prognose():
     rank_real = real_projections.index(our_real) + 1
 
     # Worst Case: wir am unteren Rand, die Gegner am oberen. Best Case umgekehrt.
-    # 75 und 250 sind dieselben Grenzen, auf die oben schon die gemessene
+    # PROGNOSE_EFF_MIN/MAX sind dieselben Grenzen, auf die oben schon die gemessene
     # Effizienz gekappt wird - ausserhalb davon ist nichts beobachtet worden.
-    rank_worst, medals_worst, _ = project_rank(clans, 75, gegner_pro_deck=250)
-    rank_best, medals_best, _   = project_rank(clans, 250, gegner_pro_deck=75)
+    rank_worst, medals_worst, _ = project_rank(clans, PROGNOSE_EFF_MIN, gegner_pro_deck=PROGNOSE_EFF_MAX)
+    rank_best, medals_best, _   = project_rank(clans, PROGNOSE_EFF_MAX, gegner_pro_deck=PROGNOSE_EFF_MIN)
     medals_real = our_real["projected"]
     our_eff_real = our_real["eff"]
 

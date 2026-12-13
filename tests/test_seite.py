@@ -1461,8 +1461,13 @@ def test_prognose_rechnet_den_best_case_fuer_uns():
     with open(os.path.join(REPO, "app", "routes", "war.py"), encoding="utf-8") as f:
         quelle = f.read()
     assert "gegner_pro_deck" in quelle, "Prognose trennt uns nicht mehr von den Gegnern"
-    assert "project_rank(clans, 250, gegner_pro_deck=75)" in quelle, "Best Case ist nicht unserer"
-    assert "project_rank(clans, 75, gegner_pro_deck=250)" in quelle, "Worst Case ist nicht unserer"
+    # Die Grenzen kommen aus config.py (PROGNOSE_EFF_MIN/MAX). Dass die
+    # Rechnung damit auch läuft, prüft test_prognose_endpunkt_laeuft am Ergebnis –
+    # dieser Textvergleich allein hat den NameError vom 11.12. nicht bemerkt.
+    assert "project_rank(clans, PROGNOSE_EFF_MAX, gegner_pro_deck=PROGNOSE_EFF_MIN)" in quelle, \
+        "Best Case ist nicht unserer"
+    assert "project_rank(clans, PROGNOSE_EFF_MIN, gegner_pro_deck=PROGNOSE_EFF_MAX)" in quelle, \
+        "Worst Case ist nicht unserer"
     assert "project_rank(clans, 200)" not in quelle
 
 
@@ -2866,3 +2871,35 @@ def test_jede_zustandsdatei_laeuft_ueber_den_strengen_lader():
             name = getattr(f, "name", "<modul>")
             assert name in _NACHSICHTIGE_LADER, \
                 f"json.load in {name} (Zeile {k.lineno}) – Zustandsdateien über lade_zustandsdatei laden"
+
+
+def test_kein_modul_benutzt_einen_nicht_definierten_namen():
+    """Das Projekt hat keinen Linter; das hier ist der Teil, der Abstürze findet.
+
+    Anlass: /war/prognose benutzte PROGNOSE_EFF_MIN/MAX/RUECKFALL, nachdem die
+    Konstanten nach config.py umgezogen waren – ohne Import. Der Endpunkt
+    stürzte bei jedem Aufruf ab, und kein Test lief bis dorthin.
+    """
+    import builtins
+    import symtable
+
+    eingebaut = set(dir(builtins)) | {"__file__", "__name__", "__doc__", "__builtins__",
+                                      "__spec__", "__package__", "__conditional_annotations__"}
+    funde = []
+    for pfad in sorted(_REPO_PFAD.rglob("*.py")):
+        if any(t in pfad.parts for t in (".git", "tests", "venv", ".venv", "__pycache__")):
+            continue
+        quelle = pfad.read_text(encoding="utf-8")
+        tab = symtable.symtable(quelle, str(pfad), "exec")
+        modul = {s.get_name() for s in tab.get_symbols() if s.is_assigned() or s.is_imported()}
+
+        def pruefe(t):
+            for s in t.get_symbols():
+                n = s.get_name()
+                if (s.is_referenced() and (s.is_global() or t is tab) and not s.is_assigned()
+                        and not s.is_imported() and n not in modul and n not in eingebaut):
+                    funde.append(f"{pfad.relative_to(_REPO_PFAD)}: '{n}' in {t.get_name()}")
+            for k in t.get_children():
+                pruefe(k)
+        pruefe(tab)
+    assert not funde, "nicht definierte Namen:\n" + "\n".join(funde)
