@@ -185,6 +185,15 @@ Two API token names is intentional, not a bug — batch and FastAPI are wired up
 
 Switch via workflow YAML `env.RUN_MODE` or one-off `workflow_dispatch`.
 
+### One snapshot of the running race
+
+`main()` fetches `currentriverrace` exactly once (`lade_aktuelles_rennen()`) and hands the same
+answer to both consumers: `fetch_and_build_player_csv(rennen)` builds the live fame column
+(`s_zzzcurrent_*`, which also decides `krieg_laeuft`), and the radar block derives the phase
+(`kriegsphase_de`), the Mahnwache, the radar table and the `kriegstage.json` entry from it. A failed
+fetch yields `None` everywhere: no live column, phase `KRIEGSPHASE_UNBEKANNT`, `raw_mahnwache = None`
+— and the page says the live data is missing instead of guessing. See CLAUDE.md rule 21.
+
 ## Patterns
 
 ### Injectable nothing — direct imports, single instance

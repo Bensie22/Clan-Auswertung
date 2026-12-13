@@ -47,7 +47,7 @@ from config import (
     DECK_QUOTE_GUT, DECK_QUOTE_SOLIDE,
     PROGNOSE_EFF_RUECKFALL, PROGNOSE_EFF_MIN, PROGNOSE_EFF_MAX,
     AUFSTIEG_BAND,
-    LIVE_RACE_ID, LIVE_FAME_SPALTE, KAMPF_PERIOD_TYPES, KAMPFTAG_ZUSTAENDE,
+    LIVE_RACE_ID, LIVE_FAME_SPALTE, KAMPF_PERIOD_TYPES, KAMPFTAG_ZUSTAENDE, KRIEGSPHASE_UNBEKANNT,
 )
 
 # APP_CONFIG kommt aus config.py - siehe dort, warum es nicht mehr
@@ -549,7 +549,7 @@ def build_legal_pages() -> Tuple[str, str]:
 
 # === 2. API Datenabruf ===
 
-def fetch_and_build_player_csv() -> Tuple[bool, dict]:
+def fetch_and_build_player_csv(rennen: dict | None = None) -> Tuple[bool, dict]:
     if not API_TOKEN:
         print("❌ Fehler: Bitte trage deinen SUPERCELL_API_TOKEN in die GitHub Secrets ein.")
         return False, {}
@@ -716,55 +716,52 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
     # siehe _krieg_laeuft in generate_html_report.
     # Nur einbauen wenn ein aktiver Krieg läuft (warDay oder colosseum).
     # Kein Datums-Kalkül → kein Konflikt mit Warlog-Einträgen möglich.
-    print("Schritt 2b: Lade Live-Daten aus aktuellem Krieg...")
-    try:
-        cur_resp = requests.get(f"{BASE_URL}/clans/{CLAN_TAG}/currentriverrace", headers=headers, timeout=30)
-        if cur_resp.status_code == 200:
-            cur_data = cur_resp.json()
-            period_type = cur_data.get("periodType", "")
+    print("Schritt 2b: Übernehme Live-Daten aus dem aktuellen Rennen...")
+    # Kein eigener Abruf: main() holt currentriverrace genau einmal
+    # (lade_aktuelles_rennen) und reicht dieselbe Antwort an den Radar weiter.
+    if rennen is None:
+        print("ℹ️ currentriverrace nicht verfügbar – keine Live-Spalte.")
+    else:
+        period_type = rennen.get("periodType", "")
 
-            if period_type in KAMPF_PERIOD_TYPES:
-                my_clan_live = None
-                for c in cur_data.get("clans", []):
-                    if c.get("tag") == CLAN_TAG.replace("%23", "#"):
-                        my_clan_live = c
-                        break
+        if period_type in KAMPF_PERIOD_TYPES:
+            my_clan_live = None
+            for c in rennen.get("clans", []):
+                if c.get("tag") == CLAN_TAG.replace("%23", "#"):
+                    my_clan_live = c
+                    break
 
-                if my_clan_live:
-                    current_race_id = LIVE_RACE_ID
-                    for p in my_clan_live.get("participants", []):
-                        ptag = p.get("tag")
-                        pname = p.get("name")
-                        fame = p.get("fame", 0)        # kumulative Fame im aktuellen Krieg
-                        decks = p.get("decksUsed", 0)  # Decks gesamt im aktuellen Krieg
-                        ba = p.get("boatAttacks", 0)
+            if my_clan_live:
+                current_race_id = LIVE_RACE_ID
+                for p in my_clan_live.get("participants", []):
+                    ptag = p.get("tag")
+                    pname = p.get("name")
+                    fame = p.get("fame", 0)        # kumulative Fame im aktuellen Krieg
+                    decks = p.get("decksUsed", 0)  # Decks gesamt im aktuellen Krieg
+                    ba = p.get("boatAttacks", 0)
 
-                        if ptag not in players_data:
-                            is_curr = ptag in current_members
-                            players_data[ptag] = {
-                                "name": pname,
-                                "is_current": is_curr,
-                                "role": current_members[ptag]["role"] if is_curr else "unknown",
-                                "donations": current_members[ptag]["donations"] if is_curr else 0,
-                                "donations_received": current_members[ptag]["donations_received"] if is_curr else 0,
-                                "trophies": current_members[ptag]["trophies"] if is_curr else 0,
-                                "history": {}
-                            }
-
-                        players_data[ptag]["history"][current_race_id] = {
-                            "decks": decks, "fame": fame, "boat_attacks": ba
+                    if ptag not in players_data:
+                        is_curr = ptag in current_members
+                        players_data[ptag] = {
+                            "name": pname,
+                            "is_current": is_curr,
+                            "role": current_members[ptag]["role"] if is_curr else "unknown",
+                            "donations": current_members[ptag]["donations"] if is_curr else 0,
+                            "donations_received": current_members[ptag]["donations_received"] if is_curr else 0,
+                            "trophies": current_members[ptag]["trophies"] if is_curr else 0,
+                            "history": {}
                         }
 
-                    race_ids.append(current_race_id)
-                    print(f"✅ Aktiver Krieg ({period_type}) als Live-Spalte '{LIVE_RACE_ID}' eingefügt.")
-                else:
-                    print("ℹ️ Unser Clan nicht im aktuellen Rennen gefunden.")
+                    players_data[ptag]["history"][current_race_id] = {
+                        "decks": decks, "fame": fame, "boat_attacks": ba
+                    }
+
+                race_ids.append(current_race_id)
+                print(f"✅ Aktiver Krieg ({period_type}) als Live-Spalte '{LIVE_RACE_ID}' eingefügt.")
             else:
-                print(f"ℹ️ Kein aktiver Krieg (periodType={period_type}) – keine Live-Spalte.")
+                print("ℹ️ Unser Clan nicht im aktuellen Rennen gefunden.")
         else:
-            print(f"ℹ️ currentriverrace nicht verfügbar ({cur_resp.status_code}).")
-    except Exception as e:
-        print(f"⚠️ Live-Kriegsdaten konnten nicht geladen werden: {e}")
+            print(f"ℹ️ Kein aktiver Krieg (periodType={period_type}) – keine Live-Spalte.")
 
     date_str = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = upload_folder / f"clan_export_{date_str}.csv"
@@ -1644,8 +1641,55 @@ def is_clan_war_period(now_utc: datetime | None = None) -> bool:
     return False
 
 
-def get_river_race_status_de(now_utc: datetime | None = None) -> str:
-    return "Clankrieg" if is_clan_war_period(now_utc) else "Trainingstag"
+def lade_aktuelles_rennen() -> dict | None:
+    """Holt currentriverrace EINMAL pro Lauf. None heisst: keine Daten.
+
+    Frueher holten der CSV-Export und der Radar die Ressource je selbst.
+    Fiel einer der beiden Abrufe aus, widersprachen sich die Haelften der
+    Seite: Die Beförderungsprüfung hielt die Fame des letzten Kriegs fuer
+    aktuell (Regel 10), die Teilnahme-Bilanz versprach Decks von gestern
+    (Regel 20), und die Mahnwache meldete "Alle haben gespielt", 100 %
+    Tagesziel, obwohl niemand gespielt hatte. Ein Abruf, ein Zustand: Phase,
+    Live-Fame, Mahnwache, Radar und Kriegstag-Ablage stammen jetzt aus
+    derselben Antwort und koennen sich nicht mehr widersprechen.
+    """
+    if not API_TOKEN:
+        return None
+    headers = {"Authorization": f"Bearer {API_TOKEN}", "Accept": "application/json"}
+    try:
+        resp = requests.get(f"{BASE_URL}/clans/{CLAN_TAG}/currentriverrace",
+                            headers=headers, timeout=30)
+    except Exception as e:
+        print(f"⚠️ currentriverrace nicht erreichbar: {e}")
+        return None
+    if resp.status_code != 200:
+        print(f"⚠️ currentriverrace nicht verfügbar ({resp.status_code}).")
+        return None
+    try:
+        daten = resp.json()
+    except ValueError as e:
+        print(f"⚠️ currentriverrace lieferte kein JSON: {e}")
+        return None
+    return daten if isinstance(daten, dict) else None
+
+
+def kriegsphase_de(rennen: dict | None) -> str:
+    """Phase aus demselben Abruf, der auch Fame und Mahnwache liefert.
+
+    Ohne Daten: KRIEGSPHASE_UNBEKANNT. Der fruehere Rueckfall riet die Phase
+    aus dem Wochentag - eine erfundene Angabe (Regel 18), die erst zusammen
+    mit der leeren Mahnwache zur falschen Entwarnung wurde.
+    """
+    if not rennen:
+        return KRIEGSPHASE_UNBEKANNT
+    period_type = rennen.get("periodType") or ""
+    if not period_type:
+        return KRIEGSPHASE_UNBEKANNT
+    if period_type == "colosseum":
+        return "Colosseum"
+    if period_type == "warDay":
+        return "Clankrieg"
+    return "Trainingstag"
 
 
 def load_member_memory() -> dict:
@@ -3496,7 +3540,7 @@ def generate_html_report(
     records: dict,
     strikes_data: dict,
     race_state_de: str,
-    raw_mahnwache: list,
+    raw_mahnwache: list | None,
     top_decks_data: dict,
     echte_neulinge: list,
     rueckkehrer: list,
@@ -4326,7 +4370,7 @@ def generate_html_report(
     aktive_namen_set = set(df_active["player_name"].tolist())
     preliminary_open_decks = sum(
         m["offen"]
-        for m in raw_mahnwache
+        for m in (raw_mahnwache or [])
         if m["name"].lower() not in urlauber_liste_lower and m["name"] in aktive_namen_set
     )
 
@@ -4565,6 +4609,7 @@ def generate_html_report(
             "Clankrieg":   t("Clankrieg",   "Clan War"),
             "Colosseum":   "Colosseum",
             "Trainingstag": t("Trainingstag", "Training Day"),
+            KRIEGSPHASE_UNBEKANNT: t("Unbekannt", "Unknown"),
         }
         radar_hint = f" <span style='font-size:0.8em; opacity:0.8; font-weight:normal;'>(Status: {_state_i18n.get(race_state_de, race_state_de)})</span>"
         radar_html = f"<div class='info-box' style='border-left-color: #f43f5e; background: rgba(159, 18, 57, 0.15); margin-bottom: 25px;'><h3 style='margin-top: 0; color: #f43f5e; margin-bottom: 12px; font-size: 1.2em;'>📡 {t('Live Kriegs-Radar', 'Live War Radar')}{radar_hint}</h3>"
@@ -4594,13 +4639,20 @@ def generate_html_report(
 
     mahnwache_html = ""
     ist_kampftag = race_state_de in KAMPFTAG_ZUSTAENDE
+    # None heisst: keine Teilnehmerdaten. Dann gibt es weder offene Decks noch
+    # eine Entwarnung zu melden. Frueher war die leere Liste eines
+    # ausgefallenen Abrufs von "niemand hat offene Decks" nicht zu
+    # unterscheiden - reproduziert: niemand hatte gespielt, die Seite meldete
+    # "Alle aktiven Spieler haben ihre Decks für heute gespielt!" und
+    # 8 / 8 Decks (100 %).
+    mahnwache_daten = raw_mahnwache is not None
 
     total_active_players = len(aktive_spieler)
     total_decks_today = total_active_players * 4
     total_open_decks = 0
     hype_balken_html = ""
 
-    if ist_kampftag:
+    if ist_kampftag and mahnwache_daten:
         aktive_namen_list = df_active["player_name"].tolist()
         raw_mahnwache.sort(key=lambda x: x["offen"], reverse=True)
         gefilterte_mahnwache = []
@@ -4639,6 +4691,19 @@ def generate_html_report(
             </div>
         </div>
         """
+
+    elif ist_kampftag or race_state_de == KRIEGSPHASE_UNBEKANNT:
+        # Eine fehlende Grundlage ist eine Aussage, kein Anlass fuer einen
+        # Ersatzwert (Regel 18). Neutral in Gelb: kein Erfolg, kein Alarm.
+        mahnwache_html = (
+            "<div class='info-box' style='border-left-color: #fbbf24; "
+            "background: rgba(251, 191, 36, 0.10); padding: 15px 25px; margin-bottom: 40px;'>"
+            f"<h4 style='margin-top: 0; color: #fbbf24; margin-bottom: 6px;'>⚠️ "
+            f"{t('Live-Kriegsdaten gerade nicht abrufbar', 'Live war data currently unavailable')}</h4>"
+            f"<p style='margin: 0; font-size: 0.95em;'>"
+            f"{t('Offene Decks und Tagesziel erscheinen wieder mit dem nächsten Lauf.', 'Open decks and the daily goal will return with the next run.')}"
+            "</p></div>"
+        )
 
     cr_top_names = ", ".join([p["name"] for p in top_performers_list])
     top_spender_names = ", ".join([p["name"] for p in top_spender_list][:2])
@@ -5673,7 +5738,10 @@ def main():
     is_weekly_run = run_mode == "weekly"
 
     print("=== STARTE CLAN-DATEN ABRUF ===")
-    success, current_members = fetch_and_build_player_csv()
+    # currentriverrace genau EINMAL: CSV-Export (Live-Fame, krieg_laeuft) und
+    # Radar (Phase, Mahnwache, Kriegstag-Ablage) lesen dieselbe Antwort.
+    rennen = lade_aktuelles_rennen()
+    success, current_members = fetch_and_build_player_csv(rennen)
     if not success:
         return
 
@@ -5782,26 +5850,22 @@ def main():
         "pending_events": fresh_pending_events
     })
 
-    print("Schritt 3: Rufe Live-Radar (Current River Race) ab...")
+    print("Schritt 3: Werte Live-Radar (Current River Race) aus...")
     radar_clans = []
-    race_state_de = get_river_race_status_de()
-    raw_mahnwache = []
+    # Phase aus DERSELBEN Antwort wie Live-Fame und Mahnwache - ohne Daten
+    # "Unbekannt", nicht aus dem Wochentag geraten.
+    race_state_de = kriegsphase_de(rennen)
+    # None = keine Daten ueber unsere Teilnehmer, [] = Daten da, niemand offen.
+    # Genau diese Unterscheidung fehlte: Die leere Liste eines ausgefallenen
+    # Abrufs las die Seite als "Alle aktiven Spieler haben gespielt".
+    raw_mahnwache = None
     current_war_participants = {}  # tag → decksUsedToday
 
     try:
         headers = {"Authorization": f"Bearer {API_TOKEN}", "Accept": "application/json"}
-        race_resp = requests.get(f"{BASE_URL}/clans/{CLAN_TAG}/currentriverrace", headers=headers, timeout=30)
-        if race_resp.status_code == 200:
-            data = race_resp.json()
-
-            # Echten Status aus API lesen statt Wochentag-Schätzung
+        if rennen is not None:
+            data = rennen
             period_type = data.get("periodType", "")
-            if period_type == "colosseum":
-                race_state_de = "Colosseum"
-            elif period_type == "warDay":
-                race_state_de = "Clankrieg"
-            else:
-                race_state_de = "Trainingstag"
 
             clans_in_race = data.get("clans", [])
             # Kriegstag (10:00 UTC), NICHT das Kalenderdatum: periodPoints
@@ -5872,6 +5936,7 @@ def main():
                 })
 
                 if is_us:
+                    raw_mahnwache = []
                     for p in participants:
                         decks_today = p.get("decksUsedToday", 0)
                         if decks_today < 4:
@@ -5995,10 +6060,11 @@ def main():
         return
     fame_spalte = fame_columns[0]
 
-    raw_mahnwache = [
-        item for item in raw_mahnwache
-        if not is_player_opted_out(name=item.get("name", ""), opted_out_tags=opted_out_tags, opted_out_names=opted_out_names)
-    ]
+    if raw_mahnwache is not None:
+        raw_mahnwache = [
+            item for item in raw_mahnwache
+            if not is_player_opted_out(name=item.get("name", ""), opted_out_tags=opted_out_tags, opted_out_names=opted_out_names)
+        ]
 
     echte_neulinge = [name for name in echte_neulinge if not is_player_opted_out(name=name, opted_out_tags=opted_out_tags, opted_out_names=opted_out_names)]
     rueckkehrer = [name for name in rueckkehrer if not is_player_opted_out(name=name, opted_out_tags=opted_out_tags, opted_out_names=opted_out_names)]

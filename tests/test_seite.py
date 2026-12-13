@@ -2525,3 +2525,166 @@ def test_ausblick_nur_mit_dem_heutigen_kriegstag():
     aktuell = _nur_text(_bilanz({"2026-12-13": stand}, heute="2026-12-13"))
     assert "noch 156 Decks offen" in aktuell, \
         "Gegenprobe: mit heutigem Tag muss der Ausblick stehen"
+
+
+# ── Ein Abruf pro Ressource ──────────────────────────────────────────────
+# currentriverrace wurde zweimal geholt: für die Live-Fame im CSV-Export und
+# für Phase, Mahnwache und Radar. Fiel einer der beiden aus, widersprachen
+# sich die Hälften der Seite. Drei Folgefehler sind bereits einzeln behoben
+# (Beförderung, Regel 10; Teilnahme-Ausblick, Regel 20); der dritte war eine
+# falsche Entwarnung in der Mahnwache. Die Tests hier halten die Ursache fest.
+
+def _seite_mahnwache(race_state, mahnwache):
+    """Rendert die Seite mit zwei Spielern, die heute noch nichts gespielt haben."""
+    import pandas as pd
+
+    os.environ.setdefault("SUPERCELL_API_TOKEN", "dummy")
+    os.environ["ADMIN_PASSPHRASE"] = TESTPASSWORT
+    kriege = {"zzzcurrent": _krieg(800, 8)}
+    for rid in ABGESCHLOSSEN:
+        kriege[rid] = _krieg(2000, 16)
+    mg = _mg()
+    _gesichert = zustand_sichern()
+    alter_pfad = os.getcwd()
+    os.chdir(REPO)
+    try:
+        html, *_ = mg.generate_html_report(
+            df_active=pd.DataFrame([_zeile("#A", "Anna", "member", kriege),
+                                    _zeile("#B", "Bert", "member", kriege)]),
+            df_history=pd.DataFrame(columns=["player_name", "score", "date", "trophies"]),
+            fame_spalte=mg.LIVE_FAME_SPALTE, heute_datum="12.12.2026, 16:00 Uhr",
+            header_img_src="data:image/gif;base64,R0lGODlhAQABAAAAACw=", radar_clans=[],
+            records={"donations": {"name": "B", "val": 1}, "delta": {"name": "B", "val": 1.0},
+                     "trophies": {"name": "B", "val": 1}},
+            strikes_data={"players": {}, "last_strike_week": 0,
+                          "demoted_this_week": [], "kicked_this_week": []},
+            race_state_de=race_state, raw_mahnwache=mahnwache, top_decks_data={"decks": {}},
+            opponent_decks={}, warlog_data={}, echte_neulinge=[], rueckkehrer=[],
+            warn_rueckkehrer=[], kicked_players={}, is_weekly_run=False, player_profiles={})
+    finally:
+        os.chdir(alter_pfad)
+        zustand_zurueck(_gesichert)
+    return _nur_text(re.sub(r'<span class="i18n-en">.*?</span>', "", html))
+
+
+def test_ohne_livedaten_keine_entwarnung():
+    """Ein ausgefallener Abruf ist keine Aussage über die Spieler.
+
+    Reproduziert vor der Änderung: Niemand hatte gespielt, der Radar-Abruf
+    fiel aus, die Phase wurde aus dem Wochentag geraten ("Clankrieg") und
+    traf auf eine leere Mahnwache. Die Seite meldete "Alle aktiven Spieler
+    haben ihre Decks für heute gespielt!" und 8 / 8 Decks (100 %) – das
+    genaue Gegenteil, und es sah nach Erfolg aus statt nach einem Fehler.
+    """
+    mg = _mg()
+    txt = _seite_mahnwache(mg.kriegsphase_de(None), None)
+    assert "Alle aktiven Spieler haben" not in txt, "falsche Entwarnung ohne Daten"
+    # Auf die Balken-Überschrift prüfen: das Wort "Tagesziel" steht auch im
+    # Hinweistext ("Offene Decks und Tagesziel erscheinen wieder …").
+    assert "🎯 Tagesziel" not in txt, "Tagesziel-Balken ohne Daten"
+    assert "Decks (100%)" not in txt, "100 % ohne Daten"
+    assert "Live-Kriegsdaten gerade nicht abrufbar" in txt, \
+        "eine fehlende Grundlage muss gesagt werden, nicht verschwiegen"
+
+
+def test_ohne_eigene_teilnehmerliste_keine_entwarnung():
+    """Phase bekannt, aber unser Clan fehlt in der Antwort: auch keine Entwarnung."""
+    txt = _seite_mahnwache("Clankrieg", None)
+    assert "Alle aktiven Spieler haben" not in txt
+    assert "Live-Kriegsdaten gerade nicht abrufbar" in txt
+
+
+def test_leere_mahnwache_mit_daten_bleibt_echte_entwarnung():
+    """Gegenprobe: Mit Daten und ohne offene Decks ist die Entwarnung richtig."""
+    txt = _seite_mahnwache("Clankrieg", [])
+    assert "Alle aktiven Spieler haben ihre Decks für heute gespielt" in txt
+    assert "8 / 8 Decks (100%)" in txt
+    assert "nicht abrufbar" not in txt
+
+    offen = _seite_mahnwache("Clankrieg", [{"name": "Anna", "offen": 4},
+                                           {"name": "Bert", "offen": 4}])
+    assert "Anna (4 offen)" in offen and "0 / 8 Decks (0%)" in offen
+
+
+def test_kriegsphase_kommt_aus_den_daten_nicht_aus_dem_kalender():
+    mg = _mg()
+    assert mg.kriegsphase_de(None) == _cfg.KRIEGSPHASE_UNBEKANNT
+    assert mg.kriegsphase_de({}) == _cfg.KRIEGSPHASE_UNBEKANNT
+    assert mg.kriegsphase_de({"periodType": ""}) == _cfg.KRIEGSPHASE_UNBEKANNT
+    assert mg.kriegsphase_de({"periodType": "warDay"}) == "Clankrieg"
+    assert mg.kriegsphase_de({"periodType": "colosseum"}) == "Colosseum"
+    assert mg.kriegsphase_de({"periodType": "training"}) == "Trainingstag"
+    assert _cfg.KRIEGSPHASE_UNBEKANNT not in _cfg.KAMPFTAG_ZUSTAENDE
+
+    # race_state_de darf nur aus kriegsphase_de() entstehen. Der Wochentag-
+    # Rueckfall war die erfundene Haelfte der falschen Entwarnung.
+    baum = ast.parse(_master_quelle())
+    for knoten in ast.walk(baum):
+        if isinstance(knoten, ast.Assign) and any(
+                isinstance(z, ast.Name) and z.id == "race_state_de" for z in knoten.targets):
+            wert = knoten.value
+            assert (isinstance(wert, ast.Call) and getattr(wert.func, "id", "") == "kriegsphase_de"), \
+                f"race_state_de wird in Zeile {knoten.lineno} anders gesetzt als über kriegsphase_de()"
+
+
+def test_rennen_wird_genau_einmal_abgerufen():
+    """Ein Abruf, ein Zustand: Phase, Live-Fame, Mahnwache und Radar aus einer Antwort.
+
+    Mit zwei Abrufen derselben Ressource kann immer einer ausfallen, während
+    der andere klappt – und dann stammt die eine Hälfte der Seite aus dem
+    laufenden Kriegstag und die andere aus einer Lücke.
+    """
+    baum = ast.parse(_master_quelle())
+    abrufe = []
+    for knoten in ast.walk(baum):
+        if not (isinstance(knoten, ast.Call) and getattr(knoten.func, "attr", "") == "get"
+                and getattr(getattr(knoten.func, "value", None), "id", "") == "requests"):
+            continue
+        teile = [c.value for c in ast.walk(knoten.args[0]) if isinstance(c, ast.Constant)
+                 and isinstance(c.value, str)] if knoten.args else []
+        if any("currentriverrace" in t for t in teile):
+            abrufe.append(knoten.lineno)
+    assert len(abrufe) == 1, f"currentriverrace wird {len(abrufe)}x abgerufen (Zeilen {abrufe})"
+
+    # Und beide Verbraucher bekommen dieselbe Antwort.
+    quelle = _master_quelle()
+    assert "rennen = lade_aktuelles_rennen()" in quelle
+    assert "fetch_and_build_player_csv(rennen)" in quelle
+    assert "race_state_de = kriegsphase_de(rennen)" in quelle
+
+
+def test_mahnwache_ist_ohne_eigene_daten_none():
+    """Leer heißt "niemand offen" – nur wenn unsere Teilnehmerliste da war.
+
+    main() startet mit None und setzt die leere Liste ausschließlich in dem
+    Zweig, der unseren Clan in der Antwort gefunden hat. Startet die Liste
+    wieder als [], ist die falsche Entwarnung zurück – und main() läuft in
+    keinem Test, deshalb prüft das hier der Syntaxbaum.
+    """
+    baum = ast.parse(_master_quelle())
+    main = next(n for n in ast.walk(baum)
+                if isinstance(n, ast.FunctionDef) and n.name == "main")
+
+    eltern = {}
+    for knoten in ast.walk(main):
+        for kind in ast.iter_child_nodes(knoten):
+            eltern[kind] = knoten
+
+    def unter_is_us(knoten):
+        while knoten in eltern:
+            knoten = eltern[knoten]
+            if isinstance(knoten, ast.If) and getattr(knoten.test, "id", "") == "is_us":
+                return True
+        return False
+
+    zuweisungen = [k for k in ast.walk(main) if isinstance(k, ast.Assign)
+                   and any(getattr(z, "id", "") == "raw_mahnwache" for z in k.targets)]
+    leer = [k for k in zuweisungen if isinstance(k.value, ast.List) and not k.value.elts]
+    start = [k for k in zuweisungen
+             if isinstance(k.value, ast.Constant) and k.value.value is None]
+
+    assert start, "raw_mahnwache startet nicht mit None"
+    assert leer, "die leere Liste für 'Daten da, niemand offen' fehlt"
+    for k in leer:
+        assert unter_is_us(k), \
+            f"Zeile {k.lineno}: leere Mahnwache außerhalb des is_us-Zweigs – das ist 'keine Daten'"

@@ -183,6 +183,10 @@ LIVE_FAME_SPALTE = f"s_{LIVE_RACE_ID}_fame"
 KAMPF_PERIOD_TYPES = ("warDay", "colosseum")
 # Unsere deutschen Bezeichner derselben Phasen.
 KAMPFTAG_ZUSTAENDE = ("Clankrieg", "Colosseum")
+# Ohne Live-Daten ist die Phase UNBEKANNT - nicht aus dem Wochentag geraten.
+# Der geratene "Clankrieg" traf auf eine leere Mahnwache, und die Seite
+# meldete "Alle haben gespielt", 100 % Tagesziel, obwohl niemand gespielt hatte.
+KRIEGSPHASE_UNBEKANNT = "Unbekannt"
 
 # ── Ein einziges Schwellenwert-Dict ──────────────────────────────────────────
 # Stand bis 12/2026 zweimal handgepflegt: in api.py mit 16 Schlüsseln, in
