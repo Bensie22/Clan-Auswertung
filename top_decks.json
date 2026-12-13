@@ -5,8 +5,8 @@
             "#L8PV090J": "20261212T212547.498Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261213T112103.819Z",
-            "#ULYJ2CQP": "20261213T114355.490Z",
-            "#UJ2P9UYUV": "20261212T133534.379Z",
+            "#ULYJ2CQP": "20261213T121945.695Z",
+            "#UJ2P9UYUV": "20261213T122033.233Z",
             "#P0JYR9YUY": "20261212T151503.292Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261213T104803.016Z",
@@ -18,7 +18,7 @@
             "#PPR2QQC0U": "20261213T081105.885Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261213T094847.804Z",
-            "#QVQGCV8Y9": "20261213T091939.507Z",
+            "#QVQGCV8Y9": "20261213T121057.150Z",
             "#Q8L0RJ8Y8": "20261213T101245.671Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261213T092417.323Z",
@@ -37,7 +37,7 @@
             "#8QYYL8LCQ": "20261213T074542.845Z",
             "#8P0J8P0L": "20261212T224216.606Z",
             "#Y882QLJQJ": "",
-            "#CUJ9PJ2UV": "20261213T095933.384Z",
+            "#CUJ9PJ2UV": "20261213T121849.467Z",
             "#2P0U2RLGY": "20261212T212601.510Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20261213T061318.611Z",
@@ -3552,7 +3552,7 @@
                 }
             ],
             "wins": 4,
-            "losses": 10,
+            "losses": 11,
             "players": [
                 "AaleDieter"
             ],
@@ -3560,6 +3560,12 @@
                 "CUJ9PJ2UV"
             ],
             "recent_matches": [
+                {
+                    "time": "20261213T121849.467Z",
+                    "result": "loss",
+                    "player": "AaleDieter",
+                    "tag": "CUJ9PJ2UV"
+                },
                 {
                     "time": "20261212T094852.567Z",
                     "result": "loss",
@@ -730695,6 +730701,52 @@
                     "id": 28000003,
                     "name": "Rocket",
                     "icon": "https://api-assets.clashroyale.com/cards/300/Ie07nQNK9CjhKOa4-arFAewi4EroqaA-86Xo7r5tx94.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000023-26000032-26000041-26000042-26000045-26000049-26000055-28000009": {
+            "cards": [
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 26000042,
+                    "name": "Electro Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/RsFaHgB3w6vXsTjXdPr3x8l_GbV9TbOUCvIx07prbrQ.png"
+                },
+                {
+                    "id": 26000045,
+                    "name": "Executioner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/9XL5BP2mqzV8kza6KF8rOxrpCZTyuGLp2l413DTjEoM.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 26000032,
+                    "name": "Miner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Y4yWvdwBCg2FpAZgs8T09Gy34WOwpLZW-ttL52Ae8NE.png"
+                },
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                },
+                {
+                    "id": 26000023,
+                    "name": "Ice Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W3dkw0HTw9n1jB-zbknY2w3wHuyuLxSRIAV5fUT1SEY.png"
                 }
             ],
             "seen": 1,
