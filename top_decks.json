@@ -15,7 +15,7 @@
             "#2L8LLRUYV": "20260418T100346.000Z",
             "#Y8PVULPU0": "20260410T091410.000Z",
             "#9CG2CRRJG": "20260510T191323.000Z",
-            "#PPR2QQC0U": "20261213T203800.016Z",
+            "#PPR2QQC0U": "20261213T204130.073Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261213T191633.596Z",
             "#QVQGCV8Y9": "20261213T130220.696Z",
@@ -79,7 +79,7 @@
             "#GC2VQJVQR": "20260518T075040.000Z",
             "#UP0G0P09L": "20260517T192640.000Z",
             "#YPURGGJQ": "20260528T170655.000Z",
-            "#YUQVVVLQ": "20261213T203509.799Z",
+            "#YUQVVVLQ": "20261213T204824.746Z",
             "#JVRRPYQ9Q": "20260520T044915.000Z",
             "#VP82QGC8Y": "20261213T132212.322Z",
             "#GLGY98U08": "20260712T133249.000Z",
@@ -147,7 +147,7 @@
             "#CUQ2RUYQL": "20261213T171713.094Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261213T184829.465Z",
-            "#Q0YJ2GPYY": "20261213T200138.207Z",
+            "#Q0YJ2GPYY": "20261213T204155.150Z",
             "#QJVU8YVUC": "20261211T131552.087Z",
             "#G8L8UY82Y": "20261205T092030.735Z",
             "#VQU8JRCLG": "20261205T114441.852Z"
@@ -2718,7 +2718,7 @@
                 }
             ],
             "wins": 7,
-            "losses": 6,
+            "losses": 7,
             "players": [
                 "Flauschos"
             ],
@@ -2726,6 +2726,12 @@
                 "PPR2QQC0U"
             ],
             "recent_matches": [
+                {
+                    "time": "20261213T204130.073Z",
+                    "result": "loss",
+                    "player": "Flauschos",
+                    "tag": "PPR2QQC0U"
+                },
                 {
                     "time": "20261213T080629.369Z",
                     "result": "loss",
@@ -2939,7 +2945,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/GSHY_wrooMMLET6bG_WJB8redtwx66c4i80ipi4gYOM.png"
                 }
             ],
-            "wins": 7,
+            "wins": 6,
             "losses": 9,
             "players": [
                 "Reklaminator"
@@ -3035,12 +3041,6 @@
                 {
                     "time": "20261115T094307.000Z",
                     "result": "loss",
-                    "player": "Reklaminator",
-                    "tag": "P0G2GYJQ9"
-                },
-                {
-                    "time": "20261113T205022.000Z",
-                    "result": "win",
                     "player": "Reklaminator",
                     "tag": "P0G2GYJQ9"
                 }
@@ -733695,6 +733695,52 @@
                     "id": 27000009,
                     "name": "Tombstone",
                     "icon": "https://api-assets.clashroyale.com/cards/300/LjSfSbwQfkZuRJY4pVxKspZ-a0iM5KAhU8w-a_N5Z7Y.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000000-26000001-26000007-26000010-26000025-26000026-26000027-27000009": {
+            "cards": [
+                {
+                    "id": 26000001,
+                    "name": "Archers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W4Hmp8MTSdXANN8KdblbtHwtsbt0o749BbxNqmJYfA8.png"
+                },
+                {
+                    "id": 26000010,
+                    "name": "Skeletons",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/oO7iKMU5m0cdxhYPZA3nWQiAUh2yoGgdThLWB1rVSec.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 26000025,
+                    "name": "Guards",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/1ArKfLJxYo6_NU_S9cAeIrfbXqWH0oULVJXedxBXQlU.png"
+                },
+                {
+                    "id": 27000009,
+                    "name": "Tombstone",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/LjSfSbwQfkZuRJY4pVxKspZ-a0iM5KAhU8w-a_N5Z7Y.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000026,
+                    "name": "Princess",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bAwMcqp9EKVIKH3ZLm_m0MqZFSG72zG-vKxpx8aKoVs.png"
+                },
+                {
+                    "id": 26000027,
+                    "name": "Dark Prince",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/M7fXlrKXHu2IvpSGpk36kXVstslbR08Bbxcy0jQcln8.png"
                 }
             ],
             "seen": 1,
