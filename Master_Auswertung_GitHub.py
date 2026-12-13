@@ -1684,7 +1684,8 @@ def save_member_memory(member_memory: dict) -> None:
         json.dump(member_memory, f, ensure_ascii=False, indent=4)
 
 
-def baue_teilnahme_html(kriegstage: dict, t_fn, krieg_laeuft: bool = False) -> str:
+def baue_teilnahme_html(kriegstage: dict, t_fn, krieg_laeuft: bool = False,
+                        heutiger_kriegstag: str | None = None) -> str:
     """Die Teilnahme-Bilanz des laufenden Rennens, Clan gegen Clan.
 
     Warum diese Karte mit der ABSOLUTEN Deckzahl fuehrt und nicht mit der
@@ -1783,13 +1784,20 @@ def baue_teilnahme_html(kriegstage: dict, t_fn, krieg_laeuft: bool = False) -> s
             + "</div></div>"
         )
 
-    # Nur die Decks des ZULETZT erfassten Kriegstags sind noch spielbar.
-    # Was an vergangenen Tagen liegen blieb, ist unwiederbringlich weg -
-    # es als Chance zu verkaufen waere eine Luege in der eigenen Bilanz.
-    letzter = tage[max(tage)] or {}
-    uns_heute = letzter.get(unser_tag) or {}
+    # "Heute noch offen" darf NUR aus dem heutigen Kriegstag kommen.
+    # krieg_laeuft stammt aus dem currentriverrace-Abruf des CSV-Exports,
+    # die Ablage aus dem des Radars - zwei Abrufe, von denen einer
+    # ausfallen kann. Faellt der Radar-Abruf aus, ist der letzte erfasste
+    # Tag gestern, und dessen Reste als heutige Chance auszugeben waere
+    # frei erfunden: reproduziert als "noch 156 Decks offen - genug, um
+    # die 140 aufzuholen", obwohl kein einziges davon noch spielbar war.
+    if heutiger_kriegstag is None:
+        heutiger_kriegstag = kriegstag_schluessel()
+    aktuell = max(tage) == heutiger_kriegstag
+    uns_heute = (tage[max(tage)] or {}).get(unser_tag) or {}
     offen_heute = max(0, int(uns_heute.get("moeglich", 0)) - int(uns_heute.get("decks", 0)))
-    html += _teilnahme_fazit(reihen, unser_tag, t_fn, offen_heute, krieg_laeuft)
+    html += _teilnahme_fazit(reihen, unser_tag, t_fn, offen_heute,
+                             krieg_laeuft and aktuell)
     return html + "</div>"
 
 
@@ -1845,9 +1853,25 @@ def _teilnahme_fazit(reihen: list, unser_tag: str, t_fn, offen_heute: int,
 
     wir = nach_medaillen[pos][1]
     if pos == 0:
-        return (f"<p style='{stil}'>🥇 "
-                + t_fn("Wir führen das Rennen an.", "We are leading the race.")
-                + _ausblick() + "</p>")
+        # NICHT "Wir führen das Rennen an": Diese Karte summiert die
+        # Medaillen der ERFASSTEN Tage. Das Flussrennen entscheidet sich an
+        # der Bootsbewegung ueber das ganze Rennen, und erfasst sind unter
+        # Umstaenden nur einzelne Tage - die Ueberschrift sagt das selbst.
+        # Bei Gleichstand ist es ohnehin keine Fuehrung: sorted() ist
+        # stabil, bei gleichen Medaillen gewann schlicht der Erste der nach
+        # Decks sortierten Liste.
+        gleichauf = [e for _, e in nach_medaillen[1:]
+                     if e["medaillen"] == wir["medaillen"]]
+        if gleichauf:
+            satz = t_fn(
+                f"An den erfassten Kriegstagen liegen wir mit "
+                f"<b>{esc(gleichauf[0]['name'])}</b> gleichauf.",
+                f"Across the recorded war days we are level with "
+                f"<b>{esc(gleichauf[0]['name'])}</b>.")
+        else:
+            satz = t_fn("An den erfassten Kriegstagen haben wir die meisten Medaillen.",
+                        "Across the recorded war days we have the most medals.")
+        return f"<p style='{stil}'>🥇 {satz}{_ausblick()}</p>"
 
     vorn = nach_medaillen[pos - 1][1]
     d_decks = vorn["decks"] - wir["decks"]
@@ -1855,20 +1879,23 @@ def _teilnahme_fazit(reihen: list, unser_tag: str, t_fn, offen_heute: int,
 
     if d_decks > 0:
         rueckblick = t_fn(
-            f"<b>{name}</b> liegt vor uns und hat <b>{d_decks} Decks mehr</b> gespielt.",
-            f"<b>{name}</b> is ahead of us and played <b>{d_decks} more decks</b>.")
+            f"<b>{name}</b> liegt an den erfassten Tagen vor uns und hat "
+            f"<b>{d_decks} Decks mehr</b> gespielt.",
+            f"Across the recorded days <b>{name}</b> is ahead of us and played "
+            f"<b>{d_decks} more decks</b>.")
         return f"<p style='{stil}'>🎯 {rueckblick}{_ausblick(d_decks)}</p>"
 
     if d_decks < 0:
         # Kommt vor und wird nicht verschwiegen.
         rueckblick = t_fn(
-            f"<b>{name}</b> liegt vor uns, obwohl wir <b>{-d_decks} Decks mehr</b> "
-            f"gespielt haben – hier entscheiden die Siege, nicht die Menge.",
+            f"<b>{name}</b> liegt an den erfassten Tagen vor uns, obwohl wir "
+            f"<b>{-d_decks} Decks mehr</b> gespielt haben – hier entscheiden die Siege, "
+            f"nicht die Menge.",
             f"<b>{name}</b> is ahead although we played <b>{-d_decks} more decks</b> – "
             f"here the wins decide, not the volume.")
     else:
         rueckblick = t_fn(
-            f"<b>{name}</b> liegt vor uns bei <b>gleicher Deckzahl</b>.",
+            f"<b>{name}</b> liegt an den erfassten Tagen vor uns, bei <b>gleicher Deckzahl</b>.",
             f"<b>{name}</b> is ahead with the <b>same number of decks</b>.")
     return f"<p style='{stil}'>🎯 {rueckblick}{_ausblick()}</p>"
 

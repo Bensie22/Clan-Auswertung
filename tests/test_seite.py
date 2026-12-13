@@ -2119,10 +2119,16 @@ def test_leitungstexte_landen_nicht_im_lauf_log():
 
 # ── Teilnahme-Bilanz ──────────────────────────────────────────────────────
 
-def _bilanz(tage, t_fn=lambda de, en: de, krieg_laeuft=True):
-    """Rendert die Teilnahme-Karte aus gestellten Tageswerten."""
+def _bilanz(tage, t_fn=lambda de, en: de, krieg_laeuft=True, heute=None):
+    """Rendert die Teilnahme-Karte aus gestellten Tageswerten.
+
+    `heute` ist der laufende Kriegstag. Ohne Angabe der zuletzt erfasste –
+    so sehen die Tests den Normalfall, in dem der Radar-Abruf geklappt hat.
+    """
+    if heute is None:
+        heute = max(tage) if tage else "2026-12-13"
     return _mg().baue_teilnahme_html(
-        {"rennen": "2026-12-10", "tage": tage}, t_fn, krieg_laeuft)
+        {"rennen": "2026-12-10", "tage": tage}, t_fn, krieg_laeuft, heute)
 
 
 def _nur_text(html):
@@ -2207,7 +2213,7 @@ def test_bilanz_fazit_wird_gerechnet_nicht_behauptet():
         "#G": {"name": "GERMANY", "decks": 80, "moeglich": 188, "medaillen": 100},
         "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 200, "medaillen": 99999},
     }}
-    assert "führen das Rennen an" in _nur_text(_bilanz(tage))
+    assert "die meisten Medaillen" in _nur_text(_bilanz(tage))
 
 
 def test_bilanz_ohne_daten_zeigt_nichts():
@@ -2402,7 +2408,7 @@ def test_fazit_ohne_medaillen_behauptet_keine_platzierung():
         "#G": {"name": "GERMANY", "decks": 180, "moeglich": 188, "medaillen": 0},
         "#Y9YQC8UG": {"name": "Hamburg", "decks": 190, "moeglich": 200, "medaillen": 0}}}
     txt = _nur_text(_bilanz(nullen))
-    assert "führen das Rennen an" not in txt, "Führung aus lauter Nullen behauptet"
+    assert "meisten Medaillen" not in txt, "Führung aus lauter Nullen behauptet"
     assert "liegt vor uns" not in txt, "Platzierung aus lauter Nullen behauptet"
     # Die Tabelle selbst bleibt sichtbar – nur die Platzierung fehlt.
     assert "190 / 200" in txt
@@ -2464,3 +2470,58 @@ def test_tagesablage_nimmt_den_echten_tageswert():
         "die Tagesablage nimmt nicht den berechneten Tageswert"
     assert '"medals_tag": 0 if period_type == "colosseum"' not in quelle, \
         "die harte Null für das Kolosseum ist zurück"
+
+
+def test_fazit_behauptet_keine_rennfuehrung():
+    """Die Karte summiert Medaillen ERFASSTER Tage – das ist nicht das Rennen.
+
+    Das Flussrennen entscheidet sich an der Bootsbewegung über das ganze
+    Rennen, und erfasst sind unter Umständen nur einzelne Tage — die
+    Überschrift sagt das selbst. "Wir führen das Rennen an" behauptete
+    beides, was die Karte gar nicht messen kann.
+    """
+    vorn = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 180, "moeglich": 188, "medaillen": 10000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 100, "moeglich": 200, "medaillen": 20000}}}
+    txt = _nur_text(_bilanz(vorn))
+    assert "An den erfassten Kriegstagen haben wir die meisten Medaillen" in txt, txt[-200:]
+    assert "führen das Rennen an" not in txt, "behauptet wieder die Rennführung"
+
+
+def test_gleichstand_ist_keine_fuehrung():
+    """Bei gleichen Medaillen gewann schlicht der Erste der Deck-Sortierung.
+
+    sorted() ist stabil: bei Gleichstand stand die Karte auf "wir führen",
+    weil wir in der nach Decks sortierten Liste vorn standen.
+    """
+    gleich = {"2026-12-13": {
+        "#G": {"name": "GERMANY", "decks": 180, "moeglich": 188, "medaillen": 20000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 190, "moeglich": 200, "medaillen": 20000}}}
+    txt = _nur_text(_bilanz(gleich))
+    assert "gleichauf" in txt, f"Gleichstand als Führung gemeldet: {txt[-200:]}"
+    assert "GERMANY" in txt
+    assert "die meisten Medaillen" not in txt
+
+
+def test_ausblick_nur_mit_dem_heutigen_kriegstag():
+    """Fehlt der heutige Tag in der Ablage, gibt es keine heutige Chance.
+
+    krieg_laeuft stammt aus dem currentriverrace-Abruf des CSV-Exports, die
+    Ablage aus dem des Radars — zwei Abrufe, von denen einer ausfallen
+    kann. Reproduziert: der Radar-Abruf fiel aus, der letzte erfasste Tag
+    war gestern, und die Karte versprach "noch 156 Decks offen – genug, um
+    die 140 aufzuholen", obwohl kein einziges davon noch spielbar war.
+    """
+    stand = {
+        "#G": {"name": "GERMANY", "decks": 180, "moeglich": 188, "medaillen": 30000},
+        "#Y9YQC8UG": {"name": "Hamburg", "decks": 40, "moeglich": 196, "medaillen": 20000}}
+
+    veraltet = _nur_text(_bilanz({"2026-12-12": stand}, heute="2026-12-13"))
+    assert "offen" not in veraltet, f"Ausblick aus gestrigen Resten: {veraltet[-200:]}"
+    # Die Bilanz selbst bleibt stehen, nur das Versprechen fällt weg.
+    assert "40 / 196" in veraltet and "180 / 188" in veraltet
+    assert "140 Decks mehr" in veraltet, "der Rückblick fehlt ebenfalls"
+
+    aktuell = _nur_text(_bilanz({"2026-12-13": stand}, heute="2026-12-13"))
+    assert "noch 156 Decks offen" in aktuell, \
+        "Gegenprobe: mit heutigem Tag muss der Ausblick stehen"
