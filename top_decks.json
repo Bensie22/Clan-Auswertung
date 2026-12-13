@@ -9,7 +9,7 @@
             "#UJ2P9UYUV": "20261212T133534.379Z",
             "#P0JYR9YUY": "20261212T151503.292Z",
             "#R22R8GYG": "20260512T134220.000Z",
-            "#YQ82VR9JQ": "20261213T101318.679Z",
+            "#YQ82VR9JQ": "20261213T102741.497Z",
             "#G02LC9C8": "20261213T094723.580Z",
             "#2U8288CVY": "20261212T145946.752Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261202T125539.214Z",
             "#2PUQYJC02": "20261213T052053.265Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261213T092852.043Z",
+            "#2V800VCQ0": "20261213T102452.474Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261212T211627.148Z",
             "#2U09UULRR": "20261213T064123.538Z",
@@ -2094,7 +2094,7 @@
                 }
             ],
             "wins": 13,
-            "losses": 16,
+            "losses": 17,
             "players": [
                 "Desteoyer"
             ],
@@ -2102,6 +2102,12 @@
                 "2V800VCQ0"
             ],
             "recent_matches": [
+                {
+                    "time": "20261213T102452.474Z",
+                    "result": "loss",
+                    "player": "Desteoyer",
+                    "tag": "2V800VCQ0"
+                },
                 {
                     "time": "20261212T170342.588Z",
                     "result": "loss",
@@ -8948,7 +8954,7 @@
                 }
             ],
             "wins": 3,
-            "losses": 10,
+            "losses": 9,
             "players": [
                 "seroo"
             ],
@@ -9025,12 +9031,6 @@
                 {
                     "time": "20261114T114307.000Z",
                     "result": "win",
-                    "player": "seroo",
-                    "tag": "JRGC9RRQG"
-                },
-                {
-                    "time": "20261113T102250.000Z",
-                    "result": "loss",
                     "player": "seroo",
                     "tag": "JRGC9RRQG"
                 }
@@ -730167,6 +730167,52 @@
                     "id": 26000018,
                     "name": "Mini P.E.K.K.A",
                     "icon": "https://api-assets.clashroyale.com/cards/300/Fmltc4j3Ve9vO_xhHHPEO3PRP3SmU2oKp2zkZQHRZT4.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000024-26000025-26000036-26000084-26000102-27000000-27000003-28000003": {
+            "cards": [
+                {
+                    "id": 26000024,
+                    "name": "Royal Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/mnlRaNtmfpQx2e6mp70sLd0ND-pKPF70Cf87_agEKg4.png"
+                },
+                {
+                    "id": 26000102,
+                    "name": "Berserker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NA6W8S1JBYBlOPwD3dNvJLFvVDKq-UuBs_J3i3ewLFI.png"
+                },
+                {
+                    "id": 26000036,
+                    "name": "Battle Ram",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dyc50V2cplKi4H7pq1B3I36pl_sEH5DQrNHboS_dbbM.png"
+                },
+                {
+                    "id": 27000000,
+                    "name": "Cannon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/nZK1y-beLxO5vnlyUhK6-2zH2NzXJwqykcosqQ1cmZ8.png"
+                },
+                {
+                    "id": 27000003,
+                    "name": "Inferno Tower",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/GSHY_wrooMMLET6bG_WJB8redtwx66c4i80ipi4gYOM.png"
+                },
+                {
+                    "id": 28000003,
+                    "name": "Rocket",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Ie07nQNK9CjhKOa4-arFAewi4EroqaA-86Xo7r5tx94.png"
+                },
+                {
+                    "id": 26000084,
+                    "name": "Electro Spirit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/WKd4-IAFsgPpMo7dDi9sujmYjRhOMEWiE07OUJpvD9g.png"
+                },
+                {
+                    "id": 26000025,
+                    "name": "Guards",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/1ArKfLJxYo6_NU_S9cAeIrfbXqWH0oULVJXedxBXQlU.png"
                 }
             ],
             "seen": 1,
