@@ -164,6 +164,26 @@ ERWARTUNG_DECKS_PRO_KRIEG = 14     # von 16
 FAME_SCHNITT_ALLE_KRIEGE = True
 
 
+# ── Laufender Krieg: EINE Quelle fuer Phase und Daten ────────────────────────
+# Der laufende Krieg steht als Spalte "s_zzzcurrent_fame" im Export. Der
+# Schluessel sortiert bewusst vor alle Datums-IDs (z > Ziffer), damit
+# fame_columns[0] den laufenden Krieg trifft.
+#
+# WARUM beides hier steht: "Laeuft gerade ein Krieg?" wurde frueher aus einem
+# ZWEITEN currentriverrace-Abruf abgeleitet (race_state_de == "Clankrieg").
+# Zwei Abrufe derselben Ressource koennen sich widersprechen - faellt der
+# Abruf fuer die Fame-Spalte aus und der fuer die Phase nicht, gilt die Fame
+# des VORKRIEGS als aktuelle Leistung. Und "Clankrieg" liess das Kolosseum
+# aus, obwohl dort genauso Fame gesammelt wird. Deshalb haengt die Frage
+# jetzt am Vorhandensein der Live-Spalte: dieselbe Quelle, derselbe Abruf.
+LIVE_RACE_ID = "zzzcurrent"
+LIVE_FAME_SPALTE = f"s_{LIVE_RACE_ID}_fame"
+
+# Supercells periodType-Werte, in denen Fame gesammelt wird.
+KAMPF_PERIOD_TYPES = ("warDay", "colosseum")
+# Unsere deutschen Bezeichner derselben Phasen.
+KAMPFTAG_ZUSTAENDE = ("Clankrieg", "Colosseum")
+
 # ── Ein einziges Schwellenwert-Dict ──────────────────────────────────────────
 # Stand bis 12/2026 zweimal handgepflegt: in api.py mit 16 Schlüsseln, in
 # Master_Auswertung_GitHub.py mit 12. Der Batch kannte KICK_THRESHOLD und die

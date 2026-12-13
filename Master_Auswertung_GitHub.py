@@ -47,6 +47,7 @@ from config import (
     DECK_QUOTE_GUT, DECK_QUOTE_SOLIDE,
     PROGNOSE_EFF_RUECKFALL, PROGNOSE_EFF_MIN, PROGNOSE_EFF_MAX,
     AUFSTIEG_BAND,
+    LIVE_RACE_ID, LIVE_FAME_SPALTE, KAMPF_PERIOD_TYPES, KAMPFTAG_ZUSTAENDE,
 )
 
 # APP_CONFIG kommt aus config.py - siehe dort, warum es nicht mehr
@@ -591,7 +592,10 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
             players_data[tag]["trophies"] = data["trophies"]
 
     # Schritt 2b: Aktuellen Krieg live integrieren (currentriverrace)
-    # Strategie: Fester Schlüssel "zzzcurrent" – sortiert immer ganz vorne (z > Ziffern).
+    # Strategie: Fester Schlüssel LIVE_RACE_ID (config.py) – sortiert immer ganz
+    # vorne (z > Ziffern), damit fame_columns[0] den laufenden Krieg trifft.
+    # Ob die Spalte entsteht, ist zugleich die Antwort auf "läuft ein Krieg?" –
+    # siehe _krieg_laeuft in generate_html_report.
     # Nur einbauen wenn ein aktiver Krieg läuft (warDay oder colosseum).
     # Kein Datums-Kalkül → kein Konflikt mit Warlog-Einträgen möglich.
     print("Schritt 2b: Lade Live-Daten aus aktuellem Krieg...")
@@ -601,7 +605,7 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
             cur_data = cur_resp.json()
             period_type = cur_data.get("periodType", "")
 
-            if period_type in ("warDay", "colosseum"):
+            if period_type in KAMPF_PERIOD_TYPES:
                 my_clan_live = None
                 for c in cur_data.get("clans", []):
                     if c.get("tag") == CLAN_TAG.replace("%23", "#"):
@@ -609,7 +613,7 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
                         break
 
                 if my_clan_live:
-                    current_race_id = "zzzcurrent"
+                    current_race_id = LIVE_RACE_ID
                     for p in my_clan_live.get("participants", []):
                         ptag = p.get("tag")
                         pname = p.get("name")
@@ -634,7 +638,7 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
                         }
 
                     race_ids.append(current_race_id)
-                    print(f"✅ Aktiver Krieg ({period_type}) als Live-Spalte 'zzzcurrent' eingefügt.")
+                    print(f"✅ Aktiver Krieg ({period_type}) als Live-Spalte '{LIVE_RACE_ID}' eingefügt.")
                 else:
                     print("ℹ️ Unser Clan nicht im aktuellen Rennen gefunden.")
             else:
@@ -690,7 +694,7 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
 
                 # zzzcurrent ist der laufende Krieg (noch nicht abgeschlossen).
                 # Er wird nicht in den Score-Metriken gezählt – unfair, da noch nicht fertig.
-                if rid != "zzzcurrent":
+                if rid != LIVE_RACE_ID:
                     total_decks += decks
                     total_boat_attacks += ba
                     if decks > 0:
@@ -700,7 +704,7 @@ def fetch_and_build_player_csv() -> Tuple[bool, dict]:
             # Entspricht der tatsaechlichen Clan-Zugehoerigkeit im Auswertungsfenster.
             # Nicht total_races (immer 10), weil neue Spieler die frueheren Kriege schlicht
             # noch nicht kennen konnten. zzzcurrent (laufender Krieg) wird nicht mitgezählt.
-            wars_in_clan = len([k for k in data["history"] if k != "zzzcurrent"])
+            wars_in_clan = len([k for k in data["history"] if k != LIVE_RACE_ID])
 
             row = [
                 tag,
@@ -3233,7 +3237,7 @@ def generate_html_report(
     # nicht abgeschlossen und wuerde den Wert waehrend des Kriegstags wandern
     # lassen – dieselbe Begruendung, aus der er schon bei Decks und Teilnahme
     # ausgeklammert wird.
-    _fame_cols_fertig = [c for c in fame_columns_all if "zzzcurrent" not in c]
+    _fame_cols_fertig = [c for c in fame_columns_all if LIVE_RACE_ID not in c]
     if FAME_SCHNITT_ALLE_KRIEGE:
         # Ueber alle verzeichneten Kriege: laesst sich vom Mitglied im
         # Kriegsverlauf nachrechnen und schwankt nicht mit dem Zeitfenster.
@@ -3250,9 +3254,22 @@ def generate_html_report(
 
     # Laeuft gerade ein Krieg? Entscheidet ueber die Beförderungsempfehlung:
     # Ohne laufenden Krieg stammt die Fame aus dem vergangenen Krieg und ist
-    # keine aktuelle Leistung. Derselbe Vergleichswert wie bei der Coach-Ecke
-    # weiter unten (race_state_de == "Trainingstag").
-    _krieg_laeuft = (race_state_de == "Clankrieg")
+    # keine aktuelle Leistung.
+    #
+    # Die Frage haengt bewusst an der FAME-SPALTE, nicht an race_state_de.
+    # Vorher stand hier (race_state_de == "Clankrieg") - zwei Fehler in einer
+    # Zeile:
+    #   1. Das Kolosseum fiel raus, obwohl dort genauso Fame gesammelt wird
+    #      und die Live-Spalte dafuer gebaut wird. Gemessen: bei 2800 Fame im
+    #      Kolosseum kam keine Empfehlung. Betrifft jede vierte Woche.
+    #   2. race_state_de kommt aus einem ZWEITEN currentriverrace-Abruf.
+    #      Faellt der Abruf fuer die Live-Spalte aus und dieser nicht, gibt es
+    #      keine s_zzzcurrent_fame-Spalte, fame_spalte rutscht auf den letzten
+    #      ABGESCHLOSSENEN Krieg - und dessen Fame galt dann als aktuelle
+    #      Leistung. Beide Ausfaelle werden nur geloggt, nichts bricht ab.
+    # Die Spalte existiert nur, wenn derselbe Abruf Daten geliefert hat, aus
+    # dem die Fame stammt. Phase und Zahl koennen so nicht auseinanderlaufen.
+    _krieg_laeuft = (fame_spalte == LIVE_FAME_SPALTE)
 
     for row in df_active.itertuples(index=False):
         raw_role = str(getattr(row, "player_role", "unknown") or "unknown").strip().lower()
@@ -3278,7 +3295,7 @@ def generate_html_report(
         # Deck-Vollstaendigkeit ueber die abgeschlossenen Kriege, chronologisch
         # (aeltester zuerst), damit bewerte_deck_quote den Beitrittskrieg erkennt.
         _kriege_chrono = []
-        for fame_col in reversed([c for c in fame_columns_all if "zzzcurrent" not in c]):
+        for fame_col in reversed([c for c in fame_columns_all if LIVE_RACE_ID not in c]):
             decks_col = fame_col.replace("_fame", "_decks_used")
             in_clan_col = fame_col.replace("_fame", "_in_clan")
             _roh = getattr(row, in_clan_col, None)
@@ -3434,7 +3451,7 @@ def generate_html_report(
         # Nur abgeschlossene Kriege: der laufende Krieg (zzzcurrent) zaehlt wie beim Score nicht mit,
         # sonst stuende dort fuer alle ein roter Punkt, solange der Kriegstag laeuft.
         trend_dots = []
-        for fame_col in [c for c in fame_columns_all if "zzzcurrent" not in c][:6]:
+        for fame_col in [c for c in fame_columns_all if LIVE_RACE_ID not in c][:6]:
             decks_col = fame_col.replace("_fame", "_decks_used")
             in_clan_col = fame_col.replace("_fame", "_in_clan")
             w_decks = int(getattr(row, decks_col, 0) or 0)
@@ -3948,7 +3965,7 @@ def generate_html_report(
         summary_lines.append(f"⚠️ {t('Stärkster Rückgang:', 'Biggest decline:')} {names_str}")
 
     # 7+8. Nur an Kampftagen (nicht Trainingstag, da dort bereits in Coach-Ecke)
-    if race_state_de in ("Clankrieg", "Colosseum"):
+    if race_state_de in KAMPFTAG_ZUSTAENDE:
         streak_players = sorted(
             [p for p in aktive_spieler if p.get("streak_badge") and not p["is_welpenschutz"]],
             key=lambda x: x["score"], reverse=True
@@ -4066,7 +4083,7 @@ def generate_html_report(
         )
     else:
         # ── Sieg-Prognose aus Radar-Daten ─────────────────────────────────────
-        if race_state_de in ("Clankrieg", "Colosseum") and len(radar_clans) >= 2:
+        if race_state_de in KAMPFTAG_ZUSTAENDE and len(radar_clans) >= 2:
             us = next((c for c in radar_clans if c["is_us"]), None)
             if us:
                 def get_eff(c):
@@ -4237,7 +4254,7 @@ def generate_html_report(
         radar_html += "</table></div></div>"
 
     mahnwache_html = ""
-    ist_kampftag = race_state_de in ("Clankrieg", "Colosseum")
+    ist_kampftag = race_state_de in KAMPFTAG_ZUSTAENDE
 
     total_active_players = len(aktive_spieler)
     total_decks_today = total_active_players * 4

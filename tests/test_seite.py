@@ -1632,19 +1632,105 @@ def test_befoerderung_blockiert_bei_verwarnung(zeilen):
 
 
 def test_befoerderung_braucht_laufenden_krieg():
-    """Ohne laufenden Krieg keine Empfehlung – die Fame stammt dann aus dem letzten."""
+    """Ohne laufenden Krieg keine Empfehlung – die Fame stammt dann aus dem letzten.
+
+    Die Prüfung muss an der FAME-SPALTE hängen, nicht an race_state_de. Das
+    war vorher anders und enthielt zwei Fehler: das Kolosseum fiel raus, und
+    die Phase kam aus einem zweiten API-Abruf, der dem Abruf für die Fame
+    widersprechen kann.
+    """
     quelle = _master_quelle()
-    assert '_krieg_laeuft = (race_state_de == "Clankrieg")' in quelle
+    assert "_krieg_laeuft = (fame_spalte == LIVE_FAME_SPALTE)" in quelle, \
+        "die Prüfung hängt nicht an der Fame-Spalte"
+    # Über den AST, nicht über Text: der erklärende Kommentar direkt darüber
+    # nennt die alte Zeile absichtlich, und ein Textabgleich würde darauf
+    # anspringen statt auf echten Code.
+    import ast
+    for knoten in ast.walk(ast.parse(quelle)):
+        if not isinstance(knoten, ast.Compare):
+            continue
+        namen = {n.id for n in ast.walk(knoten) if isinstance(n, ast.Name)}
+        werte = [n.value for n in ast.walk(knoten)
+                 if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+        assert not ("race_state_de" in namen and werte == ["Clankrieg"]), \
+            f"alte Phasenprüfung in Zeile {knoten.lineno} – sie lässt das Kolosseum aus"
     assert '"krieg_laeuft": _krieg_laeuft,' in quelle, \
         "der Kriegszustand wird nicht exportiert, die API kann ihn nicht lesen"
 
 
-def _lauf_befoerderung(race_state="Clankrieg", strikes=None, stark_in_historie=False):
+def test_kolosseum_zaehlt_als_laufender_krieg():
+    """Im Kolosseum wird genauso Fame gesammelt – die Empfehlung muss kommen.
+
+    Gemessen vor der Änderung: `race_state_de == "Clankrieg"` ließ das
+    Kolosseum aus, während der Export die Live-Fame-Spalte dafür sehr wohl
+    baute (`period_type in ("warDay", "colosseum")`). Die Fame war also
+    korrekt und aktuell – nur die Prüfung erkannte die Phase nicht. Das
+    Kolosseum läuft etwa jede vierte Woche, die Empfehlung fiel damit
+    regelmäßig für eine ganze Woche aus, ohne dass etwas kaputt aussah.
+    """
+    for phase in _cfg.KAMPFTAG_ZUSTAENDE:
+        zeile = _lauf_befoerderung(race_state=phase, stark_in_historie=True)
+        assert "BEFÖRDERN" in zeile, \
+            f"keine Empfehlung bei 2.800 Fame in der Phase {phase}"
+
+
+def test_ohne_live_daten_keine_empfehlung():
+    """Fehlt die Live-Spalte, ist die Fame die des Vorkriegs – dann kein Badge.
+
+    Der Lauf holt `currentriverrace` an ZWEI Stellen: einmal für die
+    Live-Fame-Spalte, einmal für die Phase. Fällt der erste Abruf aus
+    (Timeout, 503) und der zweite nicht, gibt es keine Live-Spalte, aber
+    einen gemeldeten Kampftag. `fame_spalte` rutscht dann auf den letzten
+    abgeschlossenen Krieg – dessen Fame galt als aktuelle Leistung.
+
+    Beide Ausfälle werden nur geloggt, nichts bricht ab. Deshalb wird hier
+    der Kampftag absichtlich MIT einer historischen Spalte kombiniert.
+    """
+    ohne_live = _lauf_befoerderung(race_state="Clankrieg", stark_in_historie=True,
+                                   fame_spalte=f"s_{ABGESCHLOSSEN[0]}_fame")
+    assert "BEFÖRDERN" not in ohne_live, \
+        "Empfehlung ohne Live-Daten – die Fame stammt aus dem letzten Krieg"
+
+    mit_live = _lauf_befoerderung(race_state="Clankrieg", stark_in_historie=True,
+                                  fame_spalte=_cfg.LIVE_FAME_SPALTE)
+    assert "BEFÖRDERN" in mit_live, \
+        "Gegenprobe: mit Live-Daten muss die Empfehlung stehen"
+
+
+def test_kampfphasen_stehen_nur_in_der_config():
+    """Die Phasenprüfung darf nicht wieder an mehreren Stellen stehen.
+
+    Der Fehler entstand genau so: `ist_kampftag` prüfte auf beide Phasen,
+    `_krieg_laeuft` auf eine – dieselbe Frage, zwei Antworten.
+    """
+    quelle = _master_quelle()
+    assert '("Clankrieg", "Colosseum")' not in quelle, \
+        "Kampftag-Zustände wieder im Code statt in KAMPFTAG_ZUSTAENDE"
+    assert '("warDay", "colosseum")' not in quelle, \
+        "periodType-Werte wieder im Code statt in KAMPF_PERIOD_TYPES"
+    # Der Live-Schlüssel steht in config.LIVE_RACE_ID – im Code nur noch
+    # als erklärender Kommentar, nie als Vergleichswert.
+    import ast
+    for knoten in ast.walk(ast.parse(quelle)):
+        if isinstance(knoten, ast.Compare):
+            werte = [n.value for n in ast.walk(knoten)
+                     if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+            assert "zzzcurrent" not in werte, \
+                f"Vergleich gegen \"zzzcurrent\" in Zeile {knoten.lineno} statt LIVE_RACE_ID"
+
+
+def _lauf_befoerderung(race_state="Clankrieg", strikes=None, stark_in_historie=False,
+                       fame_spalte=None):
     """Rendert einen Lauf mit einem Mitglied, das 2.800 Fame im laufenden Krieg hat.
 
     `stark_in_historie=False` baut absichtlich eine schwache Historie: Sonst
     raeumt der Wochenlauf die Verwarnung wegen der guten Woche ab, und das
     Szenario "Verwarnung UND Beförderungsempfehlung" entsteht gar nicht.
+
+    `fame_spalte` wird standardmaessig AUS DER PHASE abgeleitet, so wie es der
+    echte Lauf tut: Die Live-Spalte entsteht nur an einem Kampftag. Wer beides
+    entkoppelt setzt, baut einen Zustand, den es in echt nicht gibt - ausser
+    dem einen, der geprueft werden muss: Kampftag ohne Live-Daten.
     """
     import pandas as pd
 
@@ -1654,6 +1740,12 @@ def _lauf_befoerderung(race_state="Clankrieg", strikes=None, stark_in_historie=F
     for rid in ABGESCHLOSSEN:
         kriege[rid] = _krieg(2800, 16) if stark_in_historie else _krieg(100, 1)
 
+    # An einem Kampftag baut der Export die Live-Spalte, sonst nicht.
+    if fame_spalte is None:
+        fame_spalte = (_cfg.LIVE_FAME_SPALTE if race_state in _cfg.KAMPFTAG_ZUSTAENDE
+                       else f"s_{ABGESCHLOSSEN[0]}_fame")
+    _spalte = fame_spalte
+
     _gesichert = zustand_sichern()
     alter_pfad = os.getcwd()
     os.chdir(REPO)
@@ -1662,7 +1754,7 @@ def _lauf_befoerderung(race_state="Clankrieg", strikes=None, stark_in_historie=F
         html, *_ = mg.generate_html_report(
             df_active=pd.DataFrame([_zeile("#STR", "Kandidat", "member", kriege)]),
             df_history=pd.DataFrame(columns=["player_name", "score", "date", "trophies"]),
-            fame_spalte="s_zzzcurrent_fame", heute_datum="23.08.2026, 12:00 Uhr",
+            fame_spalte=_spalte, heute_datum="23.08.2026, 12:00 Uhr",
             header_img_src="data:image/gif;base64,R0lGODlhAQABAAAAACw=", radar_clans=[],
             records={"donations": {"name": "B", "val": 1}, "delta": {"name": "B", "val": 1.0},
                      "trophies": {"name": "B", "val": 1}},
