@@ -2751,3 +2751,118 @@ def test_niemand_liest_die_pipeline_ausgaben_auf_der_seite():
         text = seite.read_text(encoding="utf-8", errors="ignore")
         for name in _pipeline_ausgaben():
             assert name not in text, f"{seite.name} lädt {name} – dann fehlt sie jetzt"
+
+
+# ── Kaputte Zustandsdatei: Abbruch, nicht Nullstand ─────────────────────
+
+def _optout(tmp_path, monkeypatch, inhalt):
+    mg = _mg()
+    pfad = tmp_path / "website_opt_out.json"
+    pfad.write_text(inhalt, encoding="utf-8")
+    monkeypatch.setattr(mg, "website_opt_out_path", pfad)
+    return mg
+
+
+def test_opt_out_korrekt_blendet_aus(tmp_path, monkeypatch):
+    mg = _optout(tmp_path, monkeypatch,
+                 '{"players": [{"tag": "#ABC", "name": "Anna", "reviewed": true}]}')
+    _, tags, namen = mg.load_website_opt_outs()
+    assert mg.is_player_opted_out(tag="#ABC", name="Anna", opted_out_tags=tags, opted_out_names=namen)
+
+
+def test_opt_out_ohne_datei_ist_leer(tmp_path, monkeypatch):
+    mg = _mg()
+    monkeypatch.setattr(mg, "website_opt_out_path", tmp_path / "gibt_es_nicht.json")
+    _, tags, namen = mg.load_website_opt_outs()
+    assert tags == set() and namen == set()
+
+
+@pytest.mark.parametrize("inhalt, warum", [
+    ('{"players": [ {"tag": "#ABC", "name": "Anna", "reviewed": true} {"tag": "#DEF"} ]}',
+     "Tippfehler (fehlendes Komma)"),
+    ('{"players": {"anna": {"tag": "#ABC", "name": "Anna", "reviewed": true}}}',
+     "players als Objekt statt Liste – vorher ohne jede Warnung ignoriert"),
+    ('{"players": ["#ABC"]}', "Eintrag ist kein Objekt"),
+    ('{"players": [{"reviewed": true}]}', "freigegeben, aber weder tag noch name"),
+    ('[]', "falsche Form der ganzen Datei"),
+    ('', "leere Datei"),
+])
+def test_kaputtes_opt_out_bricht_ab(tmp_path, monkeypatch, inhalt, warum):
+    """Ein Tippfehler darf niemanden veröffentlichen, der sich abgemeldet hat.
+
+    Vorher: "website_opt_out.json fehlerhaft, ignoriere Opt-Outs" – und jeder
+    Abgemeldete stand wieder auf der öffentlichen Seite, dauerhaft in der
+    Git-Historie. Nachgestellt mit einem einzigen fehlenden Komma.
+    """
+    mg = _optout(tmp_path, monkeypatch, inhalt)
+    with pytest.raises(mg.ZustandsdateiDefekt):
+        mg.load_website_opt_outs()
+
+
+def test_unfreigegebener_eintrag_wirkt_noch_nicht(tmp_path, monkeypatch):
+    """Die Freigabe-Stufe bleibt: ohne reviewed kein Ausblenden, aber auch kein Abbruch."""
+    mg = _optout(tmp_path, monkeypatch, '{"players": [{"tag": "#ABC", "name": "Anna"}]}')
+    _, tags, namen = mg.load_website_opt_outs()
+    assert not tags and not namen
+
+
+def test_zustandsdatei_fehlt_heisst_standardwert(tmp_path):
+    mg = _mg()
+    standard = {"players": {}}
+    erg = mg.lade_zustandsdatei(tmp_path / "fehlt.json", standard)
+    assert erg == standard and erg is not standard, "Standardwert muss eine Kopie sein"
+
+
+@pytest.mark.parametrize("inhalt", ['{"players": {"#A": 1}', "", "[1, 2]", '"text"'])
+def test_kaputte_zustandsdatei_bricht_ab(tmp_path, inhalt):
+    """Vorher "fange bei 0 an" – und der Nullstand wurde zurückgeschrieben.
+
+    Nachgestellt für strikes.json: die laufenden Verwarnungen waren gelöscht,
+    und am Montag nach dem Wochenlauf startete ein zweiter Wochenlauf in
+    derselben Woche, weil last_strike_week auf 0 stand.
+    """
+    mg = _mg()
+    pfad = tmp_path / "strikes.json"
+    pfad.write_text(inhalt, encoding="utf-8")
+    with pytest.raises(mg.ZustandsdateiDefekt):
+        mg.lade_zustandsdatei(pfad, {})
+
+
+def test_member_memory_mit_unbekannter_form_bricht_ab(tmp_path, monkeypatch):
+    """Vorher still ein Neuanfang: alle Mitglieder "neu", first_seen überschrieben."""
+    mg = _mg()
+    pfad = tmp_path / "member_memory.json"
+    pfad.write_text('{"irgendwas": {}}', encoding="utf-8")
+    monkeypatch.setattr(mg, "member_memory_path", pfad)
+    with pytest.raises(mg.ZustandsdateiDefekt):
+        mg.load_member_memory()
+
+    pfad.write_text('{"current_players": {"#A": {}}, "ever_seen_players": {"#A": {}}}', encoding="utf-8")
+    assert "#A" in mg.load_member_memory()["current_players"], "Gegenprobe: gültige Form lädt"
+
+
+# Bewusst nachsichtig: ein reiner Zwischenspeicher und die Kriegstag-Ablage,
+# deren Karte fehlende Tage selbst benennt (Regel 20).
+_NACHSICHTIGE_LADER = {"load_war_radar_cache", "load_kriegstage", "lade_zustandsdatei"}
+
+
+def test_jede_zustandsdatei_laeuft_ueber_den_strengen_lader():
+    """Kein json.load mehr außerhalb von lade_zustandsdatei – außer den zwei Ausnahmen.
+
+    Ein neuer Lader mit eigenem try/except und "fange bei 0 an" wäre
+    derselbe Fehler noch einmal.
+    """
+    baum = ast.parse(_master_quelle())
+    eltern = {}
+    for k in ast.walk(baum):
+        for c in ast.iter_child_nodes(k):
+            eltern[c] = k
+    for k in ast.walk(baum):
+        if (isinstance(k, ast.Call) and getattr(k.func, "attr", "") == "load"
+                and getattr(getattr(k.func, "value", None), "id", "") == "json"):
+            f = k
+            while f in eltern and not isinstance(f, ast.FunctionDef):
+                f = eltern[f]
+            name = getattr(f, "name", "<modul>")
+            assert name in _NACHSICHTIGE_LADER, \
+                f"json.load in {name} (Zeile {k.lineno}) – Zustandsdateien über lade_zustandsdatei laden"

@@ -333,33 +333,71 @@ def migrate_strikes_to_tags(strikes: dict, tag_by_name: dict) -> dict:
     return migrated
 
 
-def load_website_opt_outs() -> tuple[dict, set, set]:
-    default_registry = {"players": []}
-    if not website_opt_out_path.exists():
-        return default_registry, set(), set()
+class ZustandsdateiDefekt(RuntimeError):
+    """Eine vorhandene Zustandsdatei ist unlesbar. Der Lauf bricht ab."""
 
+
+def lade_zustandsdatei(pfad: Path, standard, erwarteter_typ: type = dict):
+    """Fehlt die Datei: Standardwert. Ist sie da, aber unlesbar: Abbruch.
+
+    Vorher behandelte jeder Lader eine kaputte Datei wie eine fehlende und
+    fing "bei 0 an" - und speicherte den Nullstand am Ende des Laufs zurueck.
+    Nachgestellt fuer strikes.json: die laufenden Verwarnungen waren weg, und
+    am Montag nach dem Wochenlauf startete ein zweiter Wochenlauf in
+    derselben Woche (last_strike_week = 0). Bei member_memory.json galten alle
+    Mitglieder als neu. Ein abgebrochener Lauf committet nichts (der
+    Commit-Schritt im Workflow laeuft nur nach Erfolg); die Seite behaelt den
+    letzten guten Stand, und der rote Lauf zeigt, dass jemand nachsehen muss.
+
+    Bewusst NICHT hierueber: war_radar_cache.json (reiner Zwischenspeicher)
+    und kriegstage.json (die Teilnahme-Karte nennt fehlende Tage selbst).
+    """
+    if not pfad.exists():
+        return copy.deepcopy(standard)
     try:
-        with open(website_opt_out_path, "r", encoding="utf-8") as f:
-            registry = json.load(f)
-    except Exception as e:
-        print(f"⚠️ Warnung: website_opt_out.json fehlerhaft, ignoriere Opt-Outs. ({e})")
-        return default_registry, set(), set()
+        with open(pfad, "r", encoding="utf-8") as f:
+            daten = json.load(f)
+    except (OSError, ValueError) as e:
+        raise ZustandsdateiDefekt(f"{pfad.name} ist unlesbar ({e})") from e
+    if erwarteter_typ is not None and not isinstance(daten, erwarteter_typ):
+        raise ZustandsdateiDefekt(
+            f"{pfad.name} hat die falsche Form: {type(daten).__name__} statt {erwarteter_typ.__name__}")
+    return daten
 
-    if not isinstance(registry, dict) or not isinstance(registry.get("players", []), list):
-        return default_registry, set(), set()
+
+def load_website_opt_outs() -> tuple[dict, set, set]:
+    """Wer sich abgemeldet hat, bleibt draussen - auch wenn die Datei kaputt ist.
+
+    Vorher: "website_opt_out.json fehlerhaft, ignoriere Opt-Outs". Ein
+    fehlendes Komma in der von Hand gepflegten Datei, und jeder Abgemeldete
+    stand wieder auf der oeffentlichen Seite - dauerhaft, denn index.html
+    liegt in der Git-Historie. Bei falscher Struktur geschah es sogar ohne
+    Warnung. Jetzt bricht der Lauf ab, bevor etwas veroeffentlicht wird.
+    """
+    registry = lade_zustandsdatei(website_opt_out_path, {"players": []})
+    eintraege = registry.get("players", [])
+    if not isinstance(eintraege, list):
+        raise ZustandsdateiDefekt(
+            "website_opt_out.json: 'players' muss eine Liste sein, ist aber "
+            f"{type(eintraege).__name__}")
 
     active_tags = set()
     active_names = set()
-    for entry in registry.get("players", []):
+    for nr, entry in enumerate(eintraege, start=1):
         if not isinstance(entry, dict):
-            continue
+            raise ZustandsdateiDefekt(
+                f"website_opt_out.json: Eintrag {nr} ist kein Objekt ({entry!r})")
         if not entry.get("active", True):
             continue
+        # Freigabe-Stufe: erst ein geprüfter Eintrag wirkt (gewollt).
         if not entry.get("reviewed", False):
             continue
 
         tag = normalize_player_tag(entry.get("tag", ""))
         name = normalize_player_name(entry.get("name", ""))
+        if not tag and not name:
+            raise ZustandsdateiDefekt(
+                f"website_opt_out.json: Eintrag {nr} ist freigegeben, nennt aber weder tag noch name")
         if tag:
             active_tags.add(tag)
         if name:
@@ -568,13 +606,7 @@ def fetch_and_build_player_csv(rennen: dict | None = None) -> Tuple[bool, dict]:
         return False, {}
 
     # --- SPENDEN-GEDÄCHTNIS LOGIK ---
-    memory = {}
-    if donations_memory_path.exists():
-        try:
-            with open(donations_memory_path, "r", encoding="utf-8") as f:
-                memory = json.load(f)
-        except Exception as e:
-            print(f"⚠️ Gedächtnis konnte nicht geladen werden: {e}")
+    memory = lade_zustandsdatei(donations_memory_path, {})
 
     # Europe/Berlin wie bei jeder anderen Wochengrenze (Regel 6). In UTC lag der
     # Donnerstag im Sommer zwei Stunden daneben.
@@ -1697,30 +1729,30 @@ def load_member_memory() -> dict:
     if not member_memory_path.exists():
         return default_memory
 
-    try:
-        with open(member_memory_path, "r", encoding="utf-8") as f:
-            loaded = json.load(f)
-            if isinstance(loaded, dict):
-                if (
-                    "current_players" in loaded and isinstance(loaded["current_players"], dict)
-                    and "ever_seen_players" in loaded and isinstance(loaded["ever_seen_players"], dict)
-                ):
-                    loaded.setdefault("pending_events", [])
-                    if not isinstance(loaded["pending_events"], list):
-                        loaded["pending_events"] = []
-                    return loaded
+    # Unlesbar oder unbekannte Form: Abbruch statt Neuanfang. Ein Neuanfang
+    # machte alle Mitglieder zu "neuen", ueberschrieb first_seen und loeschte
+    # die Liste der frueheren Mitglieder (Rueckkehr-Warnung).
+    loaded = lade_zustandsdatei(member_memory_path, default_memory)
+    if (
+        "current_players" in loaded and isinstance(loaded["current_players"], dict)
+        and "ever_seen_players" in loaded and isinstance(loaded["ever_seen_players"], dict)
+    ):
+        loaded.setdefault("pending_events", [])
+        if not isinstance(loaded["pending_events"], list):
+            loaded["pending_events"] = []
+        return loaded
 
-                # Migration alter Struktur
-                if "players" in loaded and isinstance(loaded["players"], dict):
-                    return {
-                        "current_players": loaded["players"],
-                        "ever_seen_players": loaded["players"].copy(),
-                        "pending_events": []
-                    }
-    except Exception as e:
-        print(f"⚠️ Warnung: member_memory.json fehlerhaft, fange bei 0 an. ({e})")
+    # Migration alter Struktur
+    if "players" in loaded and isinstance(loaded["players"], dict):
+        return {
+            "current_players": loaded["players"],
+            "ever_seen_players": loaded["players"].copy(),
+            "pending_events": []
+        }
 
-    return default_memory
+    raise ZustandsdateiDefekt(
+        "member_memory.json hat eine unbekannte Form (weder current_players/"
+        "ever_seen_players noch players)")
 
 
 def save_member_memory(member_memory: dict) -> None:
@@ -5747,13 +5779,7 @@ def main():
 
     _, opted_out_tags, opted_out_names = load_website_opt_outs()
 
-    kicked_players = {}
-    if kicked_players_path.exists():
-        try:
-            with open(kicked_players_path, "r", encoding="utf-8") as f:
-                kicked_players = json.load(f)
-        except Exception as e:
-            print(f"⚠️ Warnung: kicked_players.json fehlerhaft ({e})")
+    kicked_players = lade_zustandsdatei(kicked_players_path, {})
 
     member_memory = load_member_memory()
     current_known_players = member_memory.get("current_players", {})
@@ -5961,21 +5987,8 @@ def main():
     except Exception as e:
         print(f"Warnung: Radar konnte nicht geladen werden ({e})")
 
-    top_decks_data = {}
-    if top_decks_path.exists():
-        try:
-            with open(top_decks_path, "r", encoding="utf-8") as f:
-                top_decks_data = json.load(f)
-        except Exception as e:
-            print(f"⚠️ Warnung: top_decks.json fehlerhaft, fange bei 0 an. ({e})")
-
-    player_war_decks = {}
-    if player_war_decks_path.exists():
-        try:
-            with open(player_war_decks_path, "r", encoding="utf-8") as f:
-                player_war_decks = json.load(f)
-        except Exception as e:
-            print(f"⚠️ Warnung: player_war_decks.json fehlerhaft, fange bei 0 an. ({e})")
+    top_decks_data = lade_zustandsdatei(top_decks_path, {})
+    player_war_decks = lade_zustandsdatei(player_war_decks_path, {})
 
     top_decks_data, opponent_decks, player_war_decks = update_top_decks(current_members, top_decks_data, player_war_decks)
 
@@ -5984,13 +5997,7 @@ def main():
     player_profiles = fetch_player_profiles(current_members)
 
     records = {"donations": {"name": "-", "val": 0}, "delta": {"name": "-", "val": 0}, "trophies": {"name": "-", "val": 0}}
-    if records_path.exists():
-        try:
-            with open(records_path, "r", encoding="utf-8") as f:
-                loaded = json.load(f)
-                records.update(loaded)
-        except Exception as e:
-            print(f"⚠️ Warnung: records.json fehlerhaft, fange bei 0 an. ({e})")
+    records.update(lade_zustandsdatei(records_path, {}))
 
     strikes_data = {
         "last_strike_week": 0,
@@ -5998,16 +6005,14 @@ def main():
         "demoted_this_week": [],
         "kicked_this_week": []
     }
-    if strikes_path.exists():
-        try:
-            with open(strikes_path, "r", encoding="utf-8") as f:
-                loaded_strikes = json.load(f)
-                if "players" in loaded_strikes:
-                    strikes_data.update(loaded_strikes)
-                else:
-                    strikes_data["players"] = loaded_strikes
-        except Exception as e:
-            print(f"⚠️ Warnung: strikes.json fehlerhaft, fange bei 0 an. ({e})")
+    # Kaputt heisst Abbruch, nicht Nullstand: der Nullstand loeschte die
+    # Verwarnungen und loeste mit last_strike_week = 0 einen zweiten
+    # Wochenlauf in derselben Woche aus.
+    loaded_strikes = lade_zustandsdatei(strikes_path, {})
+    if "players" in loaded_strikes:
+        strikes_data.update(loaded_strikes)
+    elif loaded_strikes:
+        strikes_data["players"] = loaded_strikes
 
     # Nachholen eines ausgefallenen Wochenlaufs. Erst hier moeglich, weil die
     # Entscheidung strikes.json braucht (last_strike_week). Begruendung siehe
@@ -6151,6 +6156,13 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except ZustandsdateiDefekt as e:
+        print(f"\n❌ ZUSTANDSDATEI DEFEKT: {e}")
+        print("   Lauf abgebrochen, damit kein Nullstand gespeichert und nichts")
+        print("   veröffentlicht wird. Die Seite behält den letzten guten Stand.")
+        print("   Reparieren: Datei korrigieren oder den letzten guten Stand")
+        print("   aus der Git-Historie holen (git log -- <datei>).")
+        sys.exit(1)
     except Exception:
         print("\n❌ EIN KRITISCHER FEHLER IST AUFGETRETEN:")
         traceback.print_exc()

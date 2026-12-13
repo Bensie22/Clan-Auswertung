@@ -187,6 +187,13 @@ Two API token names is intentional, not a bug — batch and FastAPI are wired up
 
 Switch via workflow YAML `env.RUN_MODE` or one-off `workflow_dispatch`.
 
+### Loading state files
+
+Every state file the batch writes back is read through `lade_zustandsdatei(pfad, standard)`:
+missing → default, present but unreadable or of the wrong form → `ZustandsdateiDefekt`, the run
+exits 1 and nothing is committed. Exceptions (lenient by design): `war_radar_cache.json`,
+`kriegstage.json`. See CLAUDE.md rule 22.
+
 ### One snapshot of the running race
 
 `main()` fetches `currentriverrace` exactly once (`lade_aktuelles_rennen()`) and hands the same
