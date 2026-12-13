@@ -7,7 +7,7 @@ Zwei Python-Runtimes, ein State:
 - **`Master_Auswertung_GitHub.py`** — Cron-Batch (alle 10 Min., GitHub Actions). Holt Spieler- und Kriegsdaten von der Supercell-API, aktualisiert die State-Dateien im Repo-Root und erzeugt im `weekly`-Modus den HTML-Wochenbericht plus Versand-Mail.
 - **`api.py`** — schreibgeschützte FastAPI (Render-Deploy). Liest dieselben State-Dateien und proxiert bei Bedarf Live-Calls zur CR-API. Versorgt Frontend, ChatGPT-Aktionen und die Pipeline-Skripte.
 
-Eine kleine **Pipeline** (`prefetch.py` → `full_auto.py` / `smart_mode.py` / `coaching_mode.py` / `commander_mode.py` → `merge_outputs.py`) ruft die API auf und baut die `dashboard_data.json`, die das Frontend (`index.html`) anzeigt.
+Eine kleine **Pipeline** (`prefetch.py` → `full_auto.py` / `smart_mode.py` / `coaching_mode.py` / `commander_mode.py` → `merge_outputs.py`) nutzt die `app/`-Funktionen direkt und baut `dashboard_data.json`. Die Datei bleibt im Runner und wird **nicht** committet: Sie enthält Maßnahmen mit Namen, und keine Seite liest sie.
 
 ## Schnelleinstieg
 
@@ -84,7 +84,7 @@ Der Job führt der Reihe nach aus:
 1. `Master_Auswertung_GitHub.py` (Datenabruf + State-Mutation; baut `warlog_cache.json` für den Kriegsverlauf; im `weekly`-Lauf zusätzlich Maßnahmen + Bericht)
 2. `prefetch.py` → `_prefetch.json`
 3. `full_auto.py`, `smart_mode.py`, `coaching_mode.py`, `commander_mode.py`
-4. `merge_outputs.py` → `dashboard_data.json`
+4. `merge_outputs.py` → `dashboard_data.json` (bleibt im Runner, `.gitignore`)
 5. `git add . && git commit -m "📊 Automatische Clan-Auswertung + Full Auto" && git push`
 
 Dadurch sind die generierten State-Dateien Teil des Repos — das ist das Deploy-Artefakt für GitHub Pages und Render. **Nicht** lokal pushen, ohne Rücksprache: jeder manuelle Push kann den nächsten Cron-Lauf irritieren.
@@ -114,11 +114,9 @@ Kurzfassung in [`CLAUDE.md`](CLAUDE.md), Vollreferenz inkl. State-Datei-Schema u
 ```
 GitHub Cron ──► Master_Auswertung_GitHub.py ──► State-JSON/CSV im Repo-Root
                                                  │
-                                                 ├─► FastAPI (Render) ──► Pipeline ──► dashboard_data.json
-                                                 │                                          │
-                                                 └─► output/auswertung_*.html (weekly)      ▼
-                                                                                       index.html
-                                                                                    (GitHub Pages)
+                                                 ├─► index.html (GitHub Pages)
+                                                 ├─► Pipeline ──► dashboard_data.json (nicht committet)
+                                                 └─► output/auswertung_*.html (weekly)
 ```
 
 ## Repo-Layout

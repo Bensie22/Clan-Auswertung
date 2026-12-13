@@ -9,7 +9,7 @@ Clash Royale Clan-Management for clan **HAMBURG** (`#Y9YQC8UG`). Two cooperating
 - **`Master_Auswertung_GitHub.py`** — 3700-line batch script. Pulls Supercell data via RoyaleAPI proxy, mutates state JSON/CSVs at repo root, renders HTML report + email. Cron every 10 min in GitHub Actions.
 - **`api.py`** (FastAPI, deployed at `clan-gpt-api.onrender.com`) — read-only JSON API over the same state files; serves static `index.html` / legal pages.
 
-Pipeline scripts (`prefetch.py` → `full_auto.py` / `smart_mode.py` / `coaching_mode.py` / `commander_mode.py` → `merge_outputs.py`) call the deployed API and rebuild `dashboard_data.json` consumed by the static frontend.
+Pipeline scripts (`prefetch.py` → `full_auto.py` / `smart_mode.py` / `coaching_mode.py` / `commander_mode.py` → `merge_outputs.py`) run in the cron after the batch, import the `app/` functions directly and build `dashboard_data.json`. **Nobody reads the result:** no page, no script, not the API. It stays on the runner and is *not* committed (`.gitignore`) — from 04/2026 to 12/2026 it was, and with it measures and shortcomings with names (`STRIKE_ESKALATION`, `RISIKO`, `recommended_action`, the `remove` list), publicly at `clan-hamburg.de/dashboard_data.json`. `test_pipeline_ausgaben_landen_nicht_im_repo` finds every file a pipeline script writes (AST) and fails if one is not ignored or still tracked.
 
 ## Layout
 
@@ -25,7 +25,7 @@ app/
   routes/                 clan, player, war, analytics, coaching routers
 Master_Auswertung_GitHub.py   Cron batch: fetch + mutate state + render report
 config.py                 Single source of truth for thresholds
-prefetch.py + *_mode.py + merge_outputs.py   Pipeline scripts → dashboard_data.json
+prefetch.py + *_mode.py + merge_outputs.py   Pipeline scripts → dashboard_data.json (not committed)
 run_pipeline.py           Local orchestrator for the pipeline
 fonts/                    Self-hosted Nunito (woff2 + OFL.txt) — never load fonts from a CDN
 docs/                     Deeper architecture reference

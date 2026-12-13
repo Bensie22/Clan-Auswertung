@@ -75,10 +75,12 @@ Clan-Auswertung/
                   │   → *_output.json                          │
                   │  merge_outputs.py → dashboard_data.json    │
                   └────────────────┬───────────────────────────┘
-                                   │ commit + push
+                                   │ stays on the runner – NOT committed
+                                   │ (.gitignore; nobody reads it)
                   ┌────────────────▼──────────────────┐
                   │  Static frontend (GitHub Pages)   │
-                  │  index.html reads dashboard_data  │
+                  │  index.html – built by the batch, │
+                  │  does not read dashboard_data     │
                   └───────────────────────────────────┘
 ```
 
@@ -117,8 +119,8 @@ Clan-Auswertung/
 | `urlaub.txt` | Manuell | Master | Urlaubsmeldungen (Welpenschutz) |
 | `website_opt_out.json` | Manuell | Master | Spieler/Tags die im Web ausgeblendet werden |
 | `_prefetch.json` | `prefetch.py` | mode scripts | leaderboard + warnings + promotions Snapshot |
-| `full_auto_output.json` / `smart_output.json` / `coaching_output.json` / `commander_output.json` | mode scripts | `merge_outputs.py` | Mode-Result |
-| `dashboard_data.json` | `merge_outputs.py` | `index.html` | Vereinigtes Dashboard-Payload |
+| `full_auto_output.json` / `smart_output.json` / `coaching_output.json` / `commander_output.json` | mode scripts | `merge_outputs.py` | Mode-Result — **not committed** (contains measures with names) |
+| `dashboard_data.json` | `merge_outputs.py` | — (niemand) | Vereinigtes Dashboard-Payload — **nicht committet**: lag 04–12/2026 mit Maßnahmen und Namen öffentlich im Repo |
 | `action_log.db` | Master | Master | SQLite Aktionslog |
 
 ### `uploads/clan_export_*.csv` (Zwischenstand, nur Master-intern)

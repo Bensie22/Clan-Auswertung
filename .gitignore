@@ -41,6 +41,15 @@ desktop.ini
 # _prefetch.json wird in jedem Cron-Lauf neu erzeugt und sollte nicht committet werden
 _prefetch.json
 
+# Die Ergebnisse der Pipeline enthalten Maßnahmen und Schwächen mit Namen
+# (STRIKE_ESKALATION, RISIKO, recommended_action, die remove-Liste). Sie lagen
+# von 04/2026 bis 12/2026 öffentlich im Repo und unter clan-hamburg.de –
+# gelesen hat sie in der Zeit niemand: keine Seite, kein Skript, nicht die API.
+# Auf der Website steht genau diese Maßnahmen-Empfehlung nur verschlüsselt
+# (CLAUDE.md, Regeln 15 und 16). Sie entstehen im Lauf und bleiben im Runner.
+*_output.json
+dashboard_data.json
+
 # --- Automatisch generierte CSV-Exporte ---
 uploads/*.csv
 uploads/archiv/

@@ -2688,3 +2688,66 @@ def test_mahnwache_ist_ohne_eigene_daten_none():
     for k in leer:
         assert unter_is_us(k), \
             f"Zeile {k.lineno}: leere Mahnwache außerhalb des is_us-Zweigs – das ist 'keine Daten'"
+
+
+# ── Was die Pipeline schreibt, bleibt im Runner ─────────────────────────
+_REPO_PFAD = __import__("pathlib").Path(REPO)
+PIPELINE_SKRIPTE = ("prefetch.py", "full_auto.py", "smart_mode.py", "coaching_mode.py",
+                    "commander_mode.py", "merge_outputs.py")
+
+
+def _pipeline_ausgaben():
+    """Dateinamen, die die Pipeline-Skripte zum Schreiben öffnen (aus dem AST)."""
+    namen = set()
+    for skript in PIPELINE_SKRIPTE:
+        baum = ast.parse((_REPO_PFAD / skript).read_text(encoding="utf-8"))
+        for k in ast.walk(baum):
+            if not (isinstance(k, ast.Call) and getattr(k.func, "id", "") == "open" and k.args):
+                continue
+            modus = k.args[1] if len(k.args) > 1 else next(
+                (kw.value for kw in k.keywords if kw.arg == "mode"), None)
+            if not (isinstance(modus, ast.Constant) and "w" in str(modus.value)):
+                continue
+            for c in ast.walk(k.args[0]):
+                if isinstance(c, ast.Constant) and isinstance(c.value, str) and c.value.endswith(".json"):
+                    namen.add(c.value)
+    return namen
+
+
+def test_pipeline_ausgaben_landen_nicht_im_repo():
+    """Maßnahmen mit Namen gehören nicht in ein öffentliches Repo.
+
+    dashboard_data.json und die *_output.json enthielten STRIKE_ESKALATION,
+    RISIKO, recommended_action und die remove-Liste – unverschlüsselt, von
+    04/2026 bis 12/2026, abrufbar unter clan-hamburg.de/dashboard_data.json.
+    Gelesen hat sie niemand. Auf der Website liegt dieselbe Empfehlung nur
+    verschlüsselt im Leitungsbereich (Regeln 15 und 16).
+    """
+    import fnmatch
+    import subprocess
+
+    ausgaben = _pipeline_ausgaben()
+    assert {"dashboard_data.json", "commander_output.json", "_prefetch.json"} <= ausgaben, \
+        f"die AST-Suche findet die bekannten Ausgaben nicht – sie prüft sonst nichts: {ausgaben}"
+
+    muster = [z.strip() for z in (_REPO_PFAD / ".gitignore").read_text(encoding="utf-8").splitlines()
+              if z.strip() and not z.lstrip().startswith("#")]
+    for name in sorted(ausgaben):
+        assert any(fnmatch.fnmatch(name, m) for m in muster), \
+            f"{name} wird von der Pipeline geschrieben, steht aber nicht in .gitignore"
+
+    try:
+        versioniert = subprocess.run(["git", "ls-files"], cwd=_REPO_PFAD, capture_output=True,
+                                     text=True, timeout=30, check=True).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        pytest.skip("git nicht verfügbar – .gitignore ist oben geprüft")
+    erwischt = sorted(set(versioniert) & ausgaben)
+    assert not erwischt, f"trotz .gitignore versioniert: {erwischt}"
+
+
+def test_niemand_liest_die_pipeline_ausgaben_auf_der_seite():
+    """Würde eine Seite sie doch lesen, wäre das Ausblenden ein stiller Ausfall."""
+    for seite in _REPO_PFAD.glob("*.html"):
+        text = seite.read_text(encoding="utf-8", errors="ignore")
+        for name in _pipeline_ausgaben():
+            assert name not in text, f"{seite.name} lädt {name} – dann fehlt sie jetzt"
