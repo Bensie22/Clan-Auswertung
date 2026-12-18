@@ -17,7 +17,7 @@
             "#9CG2CRRJG": "20260510T191323.000Z",
             "#PPR2QQC0U": "20261213T204130.073Z",
             "#QULCQGGG": "20261129T130441.000Z",
-            "#JRGC9RRQG": "20261218T014144.118Z",
+            "#JRGC9RRQG": "20261218T103023.017Z",
             "#QVQGCV8Y9": "20261218T085636.178Z",
             "#Q8L0RJ8Y8": "20261218T084735.189Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
@@ -3110,7 +3110,7 @@
                 }
             ],
             "wins": 9,
-            "losses": 4,
+            "losses": 5,
             "players": [
                 "seroo"
             ],
@@ -3118,6 +3118,12 @@
                 "JRGC9RRQG"
             ],
             "recent_matches": [
+                {
+                    "time": "20261218T103023.017Z",
+                    "result": "loss",
+                    "player": "seroo",
+                    "tag": "JRGC9RRQG"
+                },
                 {
                     "time": "20261217T102509.598Z",
                     "result": "win",
@@ -7779,7 +7785,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/9XL5BP2mqzV8kza6KF8rOxrpCZTyuGLp2l413DTjEoM.png"
                 }
             ],
-            "wins": 1,
+            "wins": 0,
             "losses": 2,
             "players": [
                 "LUCASxxz_"
@@ -7797,12 +7803,6 @@
                 {
                     "time": "20261119T111854.000Z",
                     "result": "loss",
-                    "player": "LUCASxxz_",
-                    "tag": "G002YL80C"
-                },
-                {
-                    "time": "20261118T102910.000Z",
-                    "result": "win",
                     "player": "LUCASxxz_",
                     "tag": "G002YL80C"
                 }
@@ -7851,7 +7851,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
                 }
             ],
-            "wins": 2,
+            "wins": 1,
             "losses": 1,
             "players": [
                 "LUCASxxz_"
@@ -7869,12 +7869,6 @@
                 {
                     "time": "20261119T111630.000Z",
                     "result": "loss",
-                    "player": "LUCASxxz_",
-                    "tag": "G002YL80C"
-                },
-                {
-                    "time": "20261118T102450.000Z",
-                    "result": "win",
                     "player": "LUCASxxz_",
                     "tag": "G002YL80C"
                 }
@@ -739969,6 +739963,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000009-26000031-26000040-26000044-26000048-26000054-26000106-28000002": {
+            "cards": [
+                {
+                    "id": 26000040,
+                    "name": "Dart Goblin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
+                },
+                {
+                    "id": 26000044,
+                    "name": "Hunter",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/VNabB1WKnYtYRSG7X_FZfnZjQDHTBs9A96OGMFmecrA.png"
+                },
+                {
+                    "id": 26000048,
+                    "name": "Night Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NpCrXDEDBBJgNv9QrBAcJmmMFbS7pe3KCY8xJ5VB18A.png"
+                },
+                {
+                    "id": 26000031,
+                    "name": "Fire Spirit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/16-BqusVvynIgYI8_Jci3LDC-r8AI_xaIYLgXqtlmS8.png"
+                },
+                {
+                    "id": 26000106,
+                    "name": "Ronin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/X0dTFs7OGUavreDEzOtYd_YNZ8Zly6qgAE-dd-bNfWU.png"
+                },
+                {
+                    "id": 26000054,
+                    "name": "Cannon Cart",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/aqwxRz8HXzqlMCO4WMXNA1txynjXTsLinknqsgZLbok.png"
+                },
+                {
+                    "id": 28000002,
+                    "name": "Rage",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bGP21OOmcpHMJ5ZA79bHVV2D-NzPtDkvBskCNJb7pg0.png"
+                },
+                {
+                    "id": 26000009,
+                    "name": "Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/npdmCnET7jmVjJvjJQkFnNSNnDxYHDBigbvIAloFMds.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
