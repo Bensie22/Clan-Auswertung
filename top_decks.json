@@ -4,21 +4,21 @@
             "#22Q920RLR": "20261220T175640.320Z",
             "#L8PV090J": "20261220T150421.479Z",
             "#22CQPRR0J": "20260430T153050.000Z",
-            "#2QRVR9L8": "20261220T130948.975Z",
+            "#2QRVR9L8": "20261220T193944.079Z",
             "#ULYJ2CQP": "20261220T070657.386Z",
             "#UJ2P9UYUV": "20261219T140451.659Z",
             "#P0JYR9YUY": "20261220T134302.787Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261220T142858.698Z",
             "#G02LC9C8": "20261220T103931.373Z",
-            "#2U8288CVY": "20261220T193037.139Z",
+            "#2U8288CVY": "20261220T193926.082Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
             "#Y8PVULPU0": "20260410T091410.000Z",
             "#9CG2CRRJG": "20260510T191323.000Z",
             "#PPR2QQC0U": "20261219T211959.279Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261220T121443.181Z",
-            "#QVQGCV8Y9": "20261220T192935.286Z",
+            "#QVQGCV8Y9": "20261220T193320.509Z",
             "#Q8L0RJ8Y8": "20261220T091445.831Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261220T125845.918Z",
@@ -69,7 +69,7 @@
             "#8PJY2GUY9": "20260511T140746.000Z",
             "#Y29LJJCQ2": "20260502T202004.000Z",
             "#GJVVGUYJC": "20260518T141110.000Z",
-            "#UQVCVVVJL": "20261220T193048.706Z",
+            "#UQVCVVVJL": "20261220T193735.092Z",
             "#22CVYQP8R": "20260509T062429.000Z",
             "#89CJRRV8": "20261220T065916.190Z",
             "#VL989Y20J": "20260516T051537.000Z",
@@ -83,7 +83,7 @@
             "#JVRRPYQ9Q": "20260520T044915.000Z",
             "#VP82QGC8Y": "20261219T222039.378Z",
             "#GLGY98U08": "20260712T133249.000Z",
-            "#GRGCY0R8": "20261220T104338.261Z",
+            "#GRGCY0R8": "20261220T193203.136Z",
             "#P2YQ2QQUV": "20261220T174500.709Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
@@ -2384,7 +2384,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
                 }
             ],
-            "wins": 9,
+            "wins": 10,
             "losses": 9,
             "players": [
                 "HardcoreSoldier"
@@ -2393,6 +2393,12 @@
                 "GRGCY0R8"
             ],
             "recent_matches": [
+                {
+                    "time": "20261220T193203.136Z",
+                    "result": "win",
+                    "player": "HardcoreSoldier",
+                    "tag": "GRGCY0R8"
+                },
                 {
                     "time": "20261220T051230.264Z",
                     "result": "loss",
@@ -751942,6 +751948,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000006-26000011-26000015-26000026-26000051-26000055-27000002-28000007": {
+            "cards": [
+                {
+                    "id": 27000002,
+                    "name": "Mortar",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lPOSw6H7YOHq2miSCrf7ZDL3ANjhJdPPDYOTujdNrVE.png"
+                },
+                {
+                    "id": 26000011,
+                    "name": "Valkyrie",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0lIoYf3Y_plFTzo95zZL93JVxpfb3MMgFDDhgSDGU9A.png"
+                },
+                {
+                    "id": 26000006,
+                    "name": "Balloon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/qBipxLo-3hhCnPrApp2Nn3b2NgrSrvwzWytvREev0CY.png"
+                },
+                {
+                    "id": 26000026,
+                    "name": "Princess",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bAwMcqp9EKVIKH3ZLm_m0MqZFSG72zG-vKxpx8aKoVs.png"
+                },
+                {
+                    "id": 28000007,
+                    "name": "Lightning",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fpnESbYqe5GyZmaVVYe-SEu7tE0Kxh_HZyVigzvLjks.png"
+                },
+                {
+                    "id": 26000015,
+                    "name": "Baby Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cjC9n4AvEZJ3urkVh-rwBkJ-aRSsydIMqSAV48hAih0.png"
+                },
+                {
+                    "id": 26000051,
+                    "name": "Ram Rider",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/QaJyerT7f7oMyZ3Fv1glKymtLSvx7YUXisAulxl7zRI.png"
+                },
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
