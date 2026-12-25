@@ -7,7 +7,7 @@
             "#2QRVR9L8": "20261225T105445.234Z",
             "#ULYJ2CQP": "20261222T135425.255Z",
             "#UJ2P9UYUV": "20261224T232357.153Z",
-            "#P0JYR9YUY": "20261225T101618.619Z",
+            "#P0JYR9YUY": "20261225T125933.212Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261225T110048.960Z",
             "#G02LC9C8": "20261225T100424.375Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20261225T102236.961Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261225T103729.758Z",
+            "#2V800VCQ0": "20261225T125216.332Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261224T205024.038Z",
             "#2U09UULRR": "20261224T125730.314Z",
@@ -155,7 +155,7 @@
             "#JRY9YVV8C": "20261216T085403.803Z",
             "#9PLRJGQ0Q": "20261222T092738.787Z",
             "#P2CR2JPJV": "20261220T142758.867Z",
-            "#VC980GG9V": "20261224T231619.181Z",
+            "#VC980GG9V": "20261225T130136.563Z",
             "#99UQYLCJ": "20261225T063028.765Z",
             "#GRGGJJ0VU": "20261225T031231.247Z"
         }
@@ -6325,7 +6325,7 @@
                 }
             ],
             "wins": 7,
-            "losses": 5,
+            "losses": 6,
             "players": [
                 "Desteoyer"
             ],
@@ -6333,6 +6333,12 @@
                 "2V800VCQ0"
             ],
             "recent_matches": [
+                {
+                    "time": "20261225T125216.332Z",
+                    "result": "loss",
+                    "player": "Desteoyer",
+                    "tag": "2V800VCQ0"
+                },
                 {
                     "time": "20261224T130818.604Z",
                     "result": "loss",
@@ -759424,6 +759430,52 @@
                     "id": 26000046,
                     "name": "Bandit",
                     "icon": "https://api-assets.clashroyale.com/cards/300/QWDdXMKJNpv0go-HYaWQWP6p8uIOHjqn-zX7G0p3DyM.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000000-26000005-26000025-26000040-26000056-27000002-28000000-28000015": {
+            "cards": [
+                {
+                    "id": 26000056,
+                    "name": "Skeleton Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/vCB4DWCcrGbTkarjcOiVz4aNDx6GWLm0yUepg9E1MGo.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 27000002,
+                    "name": "Mortar",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lPOSw6H7YOHq2miSCrf7ZDL3ANjhJdPPDYOTujdNrVE.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 26000040,
+                    "name": "Dart Goblin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
+                },
+                {
+                    "id": 26000005,
+                    "name": "Minions",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/yHGpoEnmUWPGV_hBbhn-Kk-Bs838OjGzWzJJlQpQKQA.png"
+                },
+                {
+                    "id": 26000025,
+                    "name": "Guards",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/1ArKfLJxYo6_NU_S9cAeIrfbXqWH0oULVJXedxBXQlU.png"
+                },
+                {
+                    "id": 28000015,
+                    "name": "Barbarian Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Gb0G1yNy0i5cIGUHin8uoFWxqntNtRPhY_jeMXg7HnA.png"
                 }
             ],
             "seen": 1,
