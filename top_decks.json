@@ -17,11 +17,11 @@
             "#9CG2CRRJG": "20260510T191323.000Z",
             "#PPR2QQC0U": "20261225T083637.573Z",
             "#QULCQGGG": "20261129T130441.000Z",
-            "#JRGC9RRQG": "20261225T143759.880Z",
+            "#JRGC9RRQG": "20261225T184253.687Z",
             "#QVQGCV8Y9": "20261225T111440.887Z",
             "#Q8L0RJ8Y8": "20261225T172712.489Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
-            "#2CPRGY8G": "20261225T143053.339Z",
+            "#2CPRGY8G": "20261225T184547.078Z",
             "#LLQQJCLC": "20261225T000508.654Z",
             "#2VJR80RL": "20261225T102417.182Z",
             "#R0LGYVLP": "20260320T165616.000Z",
@@ -143,7 +143,7 @@
             "#UCY0RPGV2": "20261026T135508.000Z",
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261213T192556.301Z",
-            "#2YPY28Y2": "20261225T172843.857Z",
+            "#2YPY28Y2": "20261225T184910.710Z",
             "#CUQ2RUYQL": "20261214T100830.240Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261213T184829.465Z",
@@ -11356,7 +11356,7 @@
                 }
             ],
             "wins": 2,
-            "losses": 0,
+            "losses": 1,
             "players": [
                 "Hocho2000"
             ],
@@ -11364,6 +11364,12 @@
                 "2YPY28Y2"
             ],
             "recent_matches": [
+                {
+                    "time": "20261225T184910.710Z",
+                    "result": "loss",
+                    "player": "Hocho2000",
+                    "tag": "2YPY28Y2"
+                },
                 {
                     "time": "20261224T222705.336Z",
                     "result": "win",
@@ -761245,6 +761251,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000004-26000011-26000037-26000040-26000055-26000063-28000009-28000015": {
+            "cards": [
+                {
+                    "id": 26000055,
+                    "name": "Mega Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/O2NycChSNhn_UK9nqBXUhhC_lILkiANzPuJjtjoz0CE.png"
+                },
+                {
+                    "id": 28000015,
+                    "name": "Barbarian Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Gb0G1yNy0i5cIGUHin8uoFWxqntNtRPhY_jeMXg7HnA.png"
+                },
+                {
+                    "id": 26000004,
+                    "name": "P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/MlArURKhn_zWAZY-Xj1qIRKLVKquarG25BXDjUQajNs.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                },
+                {
+                    "id": 26000063,
+                    "name": "Electro Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/tN9h6lnMNPCNsx0LMFmvpHgznbDZ1fBRkx-C7UfNmfY.png"
+                },
+                {
+                    "id": 26000011,
+                    "name": "Valkyrie",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0lIoYf3Y_plFTzo95zZL93JVxpfb3MMgFDDhgSDGU9A.png"
+                },
+                {
+                    "id": 26000037,
+                    "name": "Inferno Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/y5HDbKtTbWG6En6TGWU0xoVIGs1-iQpIP4HC-VM7u8A.png"
+                },
+                {
+                    "id": 26000040,
+                    "name": "Dart Goblin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
