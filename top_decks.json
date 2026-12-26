@@ -17,7 +17,7 @@
             "#9CG2CRRJG": "20260510T191323.000Z",
             "#PPR2QQC0U": "20261225T213829.515Z",
             "#QULCQGGG": "20261129T130441.000Z",
-            "#JRGC9RRQG": "20261225T184253.687Z",
+            "#JRGC9RRQG": "20261226T100005.676Z",
             "#QVQGCV8Y9": "20261225T111440.887Z",
             "#Q8L0RJ8Y8": "20261225T172712.489Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20261225T150123.815Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261226T092143.095Z",
+            "#2V800VCQ0": "20261226T095752.513Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261225T181416.850Z",
             "#2U09UULRR": "20261226T063445.685Z",
@@ -158,7 +158,7 @@
             "#VC980GG9V": "20261225T223705.576Z",
             "#99UQYLCJ": "20261226T053944.640Z",
             "#GRGGJJ0VU": "20261225T031231.247Z",
-            "#J0RVGYVV": "20261226T095015.546Z",
+            "#J0RVGYVV": "20261226T100106.382Z",
             "#RLLLRR0YY": "20261226T010345.247Z"
         }
     },
@@ -3224,7 +3224,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
                 }
             ],
-            "wins": 9,
+            "wins": 10,
             "losses": 4,
             "players": [
                 "seroo"
@@ -3233,6 +3233,12 @@
                 "JRGC9RRQG"
             ],
             "recent_matches": [
+                {
+                    "time": "20261226T100005.676Z",
+                    "result": "win",
+                    "player": "seroo",
+                    "tag": "JRGC9RRQG"
+                },
                 {
                     "time": "20261220T121044.574Z",
                     "result": "loss",
@@ -4604,7 +4610,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/Ubu0oUl8tZkusnkZf8Xv9Vno5IO29Y-jbZ4fhoNJ5oc.png"
                 }
             ],
-            "wins": 12,
+            "wins": 11,
             "losses": 6,
             "players": [
                 "Dolphin"
@@ -4714,12 +4720,6 @@
                     "result": "loss",
                     "player": "Dolphin",
                     "tag": "2U09UULRR"
-                },
-                {
-                    "time": "20261126T095520.000Z",
-                    "result": "win",
-                    "player": "Dolphin",
-                    "tag": "2U09UULRR"
                 }
             ]
         },
@@ -4767,7 +4767,7 @@
                 }
             ],
             "wins": 10,
-            "losses": 8,
+            "losses": 7,
             "players": [
                 "Dolphin"
             ],
@@ -4873,12 +4873,6 @@
                 },
                 {
                     "time": "20261127T153708.000Z",
-                    "result": "loss",
-                    "player": "Dolphin",
-                    "tag": "2U09UULRR"
-                },
-                {
-                    "time": "20261126T095931.000Z",
                     "result": "loss",
                     "player": "Dolphin",
                     "tag": "2U09UULRR"
@@ -763112,6 +763106,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000010-26000011-26000013-26000024-26000036-27000003-27000010-28000001": {
+            "cards": [
+                {
+                    "id": 26000024,
+                    "name": "Royal Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/mnlRaNtmfpQx2e6mp70sLd0ND-pKPF70Cf87_agEKg4.png"
+                },
+                {
+                    "id": 26000011,
+                    "name": "Valkyrie",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0lIoYf3Y_plFTzo95zZL93JVxpfb3MMgFDDhgSDGU9A.png"
+                },
+                {
+                    "id": 26000036,
+                    "name": "Battle Ram",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dyc50V2cplKi4H7pq1B3I36pl_sEH5DQrNHboS_dbbM.png"
+                },
+                {
+                    "id": 27000010,
+                    "name": "Furnace",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/iqbDiG7yYRIzvCPXdt9zPb3IvMt7F7Gi4wIPnh2x4aI.png"
+                },
+                {
+                    "id": 26000013,
+                    "name": "Bomber",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
+                },
+                {
+                    "id": 27000003,
+                    "name": "Inferno Tower",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/GSHY_wrooMMLET6bG_WJB8redtwx66c4i80ipi4gYOM.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                },
+                {
+                    "id": 26000010,
+                    "name": "Skeletons",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/oO7iKMU5m0cdxhYPZA3nWQiAUh2yoGgdThLWB1rVSec.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
