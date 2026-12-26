@@ -37,7 +37,7 @@
             "#8QYYL8LCQ": "20261226T012837.753Z",
             "#8P0J8P0L": "20261226T105344.076Z",
             "#Y882QLJQJ": "",
-            "#CUJ9PJ2UV": "20261226T140403.957Z",
+            "#CUJ9PJ2UV": "20261226T155128.094Z",
             "#2P0U2RLGY": "20261220T205911.110Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20261226T102032.157Z",
@@ -158,7 +158,7 @@
             "#VC980GG9V": "20261225T223705.576Z",
             "#99UQYLCJ": "20261226T053944.640Z",
             "#GRGGJJ0VU": "20261225T031231.247Z",
-            "#J0RVGYVV": "20261226T154406.995Z",
+            "#J0RVGYVV": "20261226T160029.431Z",
             "#RLLLRR0YY": "20261226T010345.247Z"
         }
     },
@@ -3530,7 +3530,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/SoW16cY3jXBwaTDvb39DkqiVsoFVaDWbzf5QBYphJrY.png"
                 }
             ],
-            "wins": 7,
+            "wins": 8,
             "losses": 8,
             "players": [
                 "AaleDieter"
@@ -3539,6 +3539,12 @@
                 "CUJ9PJ2UV"
             ],
             "recent_matches": [
+                {
+                    "time": "20261226T155128.094Z",
+                    "result": "win",
+                    "player": "AaleDieter",
+                    "tag": "CUJ9PJ2UV"
+                },
                 {
                     "time": "20261225T160002.070Z",
                     "result": "win",
@@ -764774,6 +764780,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000012-26000017-26000034-26000040-26000074-27000001-28000000-28000002": {
+            "cards": [
+                {
+                    "id": 26000040,
+                    "name": "Dart Goblin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
+                },
+                {
+                    "id": 26000074,
+                    "name": "Golden Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/WJd207D0O1sN-l1FTb8P9KhYL2oF5jY26vRUfTUW3FQ.png"
+                },
+                {
+                    "id": 26000017,
+                    "name": "Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Mej7vnv4H_3p_8qPs_N6_GKahy6HDr7pU7i9eTHS84U.png"
+                },
+                {
+                    "id": 26000034,
+                    "name": "Bowler",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/SU4qFXmbQXWjvASxVI6z9IJuTYolx4A0MKK90sTIE88.png"
+                },
+                {
+                    "id": 26000012,
+                    "name": "Skeleton Army",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fAOToOi1pRy7svN2xQS6mDkhQw2pj9m_17FauaNqyl4.png"
+                },
+                {
+                    "id": 28000002,
+                    "name": "Rage",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bGP21OOmcpHMJ5ZA79bHVV2D-NzPtDkvBskCNJb7pg0.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 27000001,
+                    "name": "Goblin Hut",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/l8ZdzzNLcwB4u7ihGgxNFQOjCT_njFuAhZr7D6PRF7E.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
