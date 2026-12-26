@@ -6,10 +6,10 @@
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261226T085621.343Z",
             "#ULYJ2CQP": "20261222T135425.255Z",
-            "#UJ2P9UYUV": "20261224T232357.153Z",
+            "#UJ2P9UYUV": "20261226T131559.408Z",
             "#P0JYR9YUY": "20261226T112850.405Z",
             "#R22R8GYG": "20260512T134220.000Z",
-            "#YQ82VR9JQ": "20261226T113243.076Z",
+            "#YQ82VR9JQ": "20261226T131718.182Z",
             "#G02LC9C8": "20261226T100956.310Z",
             "#2U8288CVY": "20261225T170753.149Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
@@ -18,7 +18,7 @@
             "#PPR2QQC0U": "20261225T213829.515Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261226T102759.032Z",
-            "#QVQGCV8Y9": "20261226T122330.812Z",
+            "#QVQGCV8Y9": "20261226T131352.527Z",
             "#Q8L0RJ8Y8": "20261225T172712.489Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261226T125808.716Z",
@@ -93,7 +93,7 @@
             "#P00PQ9CUQ": "20260613T120503.000Z",
             "#PVYJ80YCL": "20260619T140927.000Z",
             "#RP9RVGQJU": "20260615T092432.000Z",
-            "#P0G2GYJQ9": "20261225T114039.963Z",
+            "#P0G2GYJQ9": "20261226T131442.937Z",
             "#8P2GV8UQY": "20260718T102217.000Z",
             "#VV2JR990": "20260622T193820.000Z",
             "#YYJR9R0GR": "20260713T093713.000Z",
@@ -6615,7 +6615,7 @@
                 }
             ],
             "wins": 12,
-            "losses": 8,
+            "losses": 9,
             "players": [
                 "Reklaminator"
             ],
@@ -6623,6 +6623,12 @@
                 "P0G2GYJQ9"
             ],
             "recent_matches": [
+                {
+                    "time": "20261226T131442.937Z",
+                    "result": "loss",
+                    "player": "Reklaminator",
+                    "tag": "P0G2GYJQ9"
+                },
                 {
                     "time": "20261225T112214.417Z",
                     "result": "win",
@@ -764448,6 +764454,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000009-26000017-26000043-26000064-28000002-28000006-28000017-28000024": {
+            "cards": [
+                {
+                    "id": 28000006,
+                    "name": "Mirror",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/wC6Cm9rKLEOk72zTsukVwxewKIoO4ZcMJun54zCPWvA.png"
+                },
+                {
+                    "id": 26000064,
+                    "name": "Firecracker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
+                },
+                {
+                    "id": 26000017,
+                    "name": "Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Mej7vnv4H_3p_8qPs_N6_GKahy6HDr7pU7i9eTHS84U.png"
+                },
+                {
+                    "id": 26000009,
+                    "name": "Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/npdmCnET7jmVjJvjJQkFnNSNnDxYHDBigbvIAloFMds.png"
+                },
+                {
+                    "id": 26000043,
+                    "name": "Elite Barbarians",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/C88C5JH_F3lLZj6K-tLcMo5DPjrFmvzIb1R2M6xCfTE.png"
+                },
+                {
+                    "id": 28000017,
+                    "name": "Giant Snowball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/7MaJLa6hK9WN2_VIshuh5DIDfGwm0wEv98gXtAxLDPs.png"
+                },
+                {
+                    "id": 28000002,
+                    "name": "Rage",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bGP21OOmcpHMJ5ZA79bHVV2D-NzPtDkvBskCNJb7pg0.png"
+                },
+                {
+                    "id": 28000024,
+                    "name": "Goblin Curse",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OQPfGgT5mHEUvPuKKt0plZT0PNtIjCqUgQ3Rm86dQ2k.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
