@@ -4,13 +4,13 @@
             "#22Q920RLR": "20261226T183338.813Z",
             "#L8PV090J": "20261227T142730.432Z",
             "#22CQPRR0J": "20260430T153050.000Z",
-            "#2QRVR9L8": "20261227T145044.455Z",
+            "#2QRVR9L8": "20261227T153802.562Z",
             "#ULYJ2CQP": "20261227T091154.186Z",
             "#UJ2P9UYUV": "20261226T132434.856Z",
             "#P0JYR9YUY": "20261226T140050.326Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261227T151957.410Z",
-            "#G02LC9C8": "20261227T152550.446Z",
+            "#G02LC9C8": "20261227T153310.577Z",
             "#2U8288CVY": "20261226T214032.261Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
             "#Y8PVULPU0": "20260410T091410.000Z",
@@ -18,7 +18,7 @@
             "#PPR2QQC0U": "20261226T204524.964Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261227T121517.902Z",
-            "#QVQGCV8Y9": "20261227T152813.440Z",
+            "#QVQGCV8Y9": "20261227T153335.246Z",
             "#Q8L0RJ8Y8": "20261227T111631.393Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261227T143908.404Z",
@@ -115,7 +115,7 @@
             "#V8VGG0LUG": "20260803T085547.000Z",
             "#2V2QYJGCG": "20260804T011752.000Z",
             "#UQV90UP09": "20260810T190628.000Z",
-            "#JV80YYJRJ": "20261227T153009.557Z",
+            "#JV80YYJRJ": "20261227T153904.590Z",
             "#VP8P9UG8V": "20260817T002911.000Z",
             "#G9QR0YVU": "20260908T165202.000Z",
             "#200PGVGQ9U": "20260811T201941.000Z",
@@ -158,7 +158,7 @@
             "#VC980GG9V": "20261227T134038.338Z",
             "#99UQYLCJ": "20261226T172130.642Z",
             "#GRGGJJ0VU": "20261225T031231.247Z",
-            "#J0RVGYVV": "20261227T153034.457Z",
+            "#J0RVGYVV": "20261227T154034.614Z",
             "#RLLLRR0YY": "20261227T051959.343Z"
         }
     },
@@ -4779,7 +4779,7 @@
                 }
             ],
             "wins": 12,
-            "losses": 7,
+            "losses": 6,
             "players": [
                 "Dolphin"
             ],
@@ -4892,12 +4892,6 @@
                 {
                     "time": "20261128T153213.000Z",
                     "result": "win",
-                    "player": "Dolphin",
-                    "tag": "2U09UULRR"
-                },
-                {
-                    "time": "20261127T153708.000Z",
-                    "result": "loss",
                     "player": "Dolphin",
                     "tag": "2U09UULRR"
                 }
@@ -9141,66 +9135,6 @@
                 }
             ]
         },
-        "26000019-26000049-26000056-26000064-26000103-27000009-28000001-28000013": {
-            "cards": [
-                {
-                    "id": 26000049,
-                    "name": "Bats",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
-                },
-                {
-                    "id": 26000103,
-                    "name": "Boss Bandit",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/nuceG9o7rAyvyc7D3sp2QSiRYtSOEgraq0NJkDf729s.png"
-                },
-                {
-                    "id": 26000056,
-                    "name": "Skeleton Barrel",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/vCB4DWCcrGbTkarjcOiVz4aNDx6GWLm0yUepg9E1MGo.png"
-                },
-                {
-                    "id": 26000019,
-                    "name": "Spear Goblins",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/FSDFotjaXidI4ku_WFpVCTWS1hKGnFh1sxX0lxM43_E.png"
-                },
-                {
-                    "id": 26000064,
-                    "name": "Firecracker",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
-                },
-                {
-                    "id": 28000001,
-                    "name": "Arrows",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
-                },
-                {
-                    "id": 28000013,
-                    "name": "Clone",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/mHVCet-1TkwWq-pxVIU2ZWY9_2z7Z7wtP25ArEUsP_g.png"
-                },
-                {
-                    "id": 27000009,
-                    "name": "Tombstone",
-                    "icon": "https://api-assets.clashroyale.com/cards/300/LjSfSbwQfkZuRJY4pVxKspZ-a0iM5KAhU8w-a_N5Z7Y.png"
-                }
-            ],
-            "wins": 0,
-            "losses": 1,
-            "players": [
-                "chris"
-            ],
-            "tags": [
-                "YQ82VR9JQ"
-            ],
-            "recent_matches": [
-                {
-                    "time": "20261128T102005.000Z",
-                    "result": "loss",
-                    "player": "chris",
-                    "tag": "YQ82VR9JQ"
-                }
-            ]
-        },
         "26000019-26000021-26000042-26000049-26000055-27000006-28000007-28000008": {
             "cards": [
                 {
@@ -11970,6 +11904,66 @@
                     "result": "win",
                     "player": "Reklaminator",
                     "tag": "P0G2GYJQ9"
+                }
+            ]
+        },
+        "26000007-26000013-26000015-26000024-26000031-26000040-26000056-27000006": {
+            "cards": [
+                {
+                    "id": 26000024,
+                    "name": "Royal Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/mnlRaNtmfpQx2e6mp70sLd0ND-pKPF70Cf87_agEKg4.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000040,
+                    "name": "Dart Goblin",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 26000015,
+                    "name": "Baby Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cjC9n4AvEZJ3urkVh-rwBkJ-aRSsydIMqSAV48hAih0.png"
+                },
+                {
+                    "id": 26000031,
+                    "name": "Fire Spirit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/16-BqusVvynIgYI8_Jci3LDC-r8AI_xaIYLgXqtlmS8.png"
+                },
+                {
+                    "id": 26000056,
+                    "name": "Skeleton Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/vCB4DWCcrGbTkarjcOiVz4aNDx6GWLm0yUepg9E1MGo.png"
+                },
+                {
+                    "id": 26000013,
+                    "name": "Bomber",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
+                }
+            ],
+            "wins": 1,
+            "losses": 0,
+            "players": [
+                "Rainer"
+            ],
+            "tags": [
+                "QVQGCV8Y9"
+            ],
+            "recent_matches": [
+                {
+                    "time": "20261227T153335.246Z",
+                    "result": "win",
+                    "player": "Rainer",
+                    "tag": "QVQGCV8Y9"
                 }
             ]
         }
@@ -768368,6 +768362,52 @@
                     "id": 26000023,
                     "name": "Ice Wizard",
                     "icon": "https://api-assets.clashroyale.com/cards/300/W3dkw0HTw9n1jB-zbknY2w3wHuyuLxSRIAV5fUT1SEY.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
+        },
+        "26000025-26000027-26000049-26000059-26000064-27000006-28000000-28000017": {
+            "cards": [
+                {
+                    "id": 26000059,
+                    "name": "Royal Hogs",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
+                },
+                {
+                    "id": 26000027,
+                    "name": "Dark Prince",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/M7fXlrKXHu2IvpSGpk36kXVstslbR08Bbxcy0jQcln8.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000064,
+                    "name": "Firecracker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 26000025,
+                    "name": "Guards",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/1ArKfLJxYo6_NU_S9cAeIrfbXqWH0oULVJXedxBXQlU.png"
+                },
+                {
+                    "id": 28000017,
+                    "name": "Giant Snowball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/7MaJLa6hK9WN2_VIshuh5DIDfGwm0wEv98gXtAxLDPs.png"
                 }
             ],
             "seen": 1,
