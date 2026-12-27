@@ -10,7 +10,7 @@
             "#P0JYR9YUY": "20261226T140050.326Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261227T151957.410Z",
-            "#G02LC9C8": "20261227T141153.579Z",
+            "#G02LC9C8": "20261227T152550.446Z",
             "#2U8288CVY": "20261226T214032.261Z",
             "#2L8LLRUYV": "20260418T100346.000Z",
             "#Y8PVULPU0": "20260410T091410.000Z",
@@ -18,7 +18,7 @@
             "#PPR2QQC0U": "20261226T204524.964Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261227T121517.902Z",
-            "#QVQGCV8Y9": "20261226T131352.527Z",
+            "#QVQGCV8Y9": "20261227T152813.440Z",
             "#Q8L0RJ8Y8": "20261227T111631.393Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
             "#2CPRGY8G": "20261227T143908.404Z",
@@ -52,7 +52,7 @@
             "#Q2GRGLQR": "20261227T080917.436Z",
             "#J9RQPGLVP": "20260713T204019.000Z",
             "#8GYCJY0U": "20260413T131504.000Z",
-            "#9VLRQ9GR9": "20261226T194540.394Z",
+            "#9VLRQ9GR9": "20261227T152532.872Z",
             "#29RLRYLQL": "20260420T155237.000Z",
             "#QGGU22L9": "20260420T144732.000Z",
             "#2RQU00RLR": "20260421T120601.000Z",
@@ -115,7 +115,7 @@
             "#V8VGG0LUG": "20260803T085547.000Z",
             "#2V2QYJGCG": "20260804T011752.000Z",
             "#UQV90UP09": "20260810T190628.000Z",
-            "#JV80YYJRJ": "20261227T140227.368Z",
+            "#JV80YYJRJ": "20261227T153009.557Z",
             "#VP8P9UG8V": "20260817T002911.000Z",
             "#G9QR0YVU": "20260908T165202.000Z",
             "#200PGVGQ9U": "20260811T201941.000Z",
@@ -158,7 +158,7 @@
             "#VC980GG9V": "20261227T134038.338Z",
             "#99UQYLCJ": "20261226T172130.642Z",
             "#GRGGJJ0VU": "20261225T031231.247Z",
-            "#J0RVGYVV": "20261227T142155.666Z",
+            "#J0RVGYVV": "20261227T153034.457Z",
             "#RLLLRR0YY": "20261227T051959.343Z"
         }
     },
@@ -482,7 +482,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/QWDdXMKJNpv0go-HYaWQWP6p8uIOHjqn-zX7G0p3DyM.png"
                 }
             ],
-            "wins": 2,
+            "wins": 3,
             "losses": 3,
             "players": [
                 "Rainer"
@@ -491,6 +491,12 @@
                 "QVQGCV8Y9"
             ],
             "recent_matches": [
+                {
+                    "time": "20261227T152813.440Z",
+                    "result": "win",
+                    "player": "Rainer",
+                    "tag": "QVQGCV8Y9"
+                },
                 {
                     "time": "20261225T110307.978Z",
                     "result": "loss",
@@ -768320,6 +768326,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000007-26000010-26000014-26000023-26000059-26000069-27000006-28000001": {
+            "cards": [
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000069,
+                    "name": "Skeleton King",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dCd69_wN9f8DxwuqOGtR4QgWhHIPIaTNxZ1e23RzAAc.png"
+                },
+                {
+                    "id": 26000010,
+                    "name": "Skeletons",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/oO7iKMU5m0cdxhYPZA3nWQiAUh2yoGgdThLWB1rVSec.png"
+                },
+                {
+                    "id": 26000059,
+                    "name": "Royal Hogs",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
+                },
+                {
+                    "id": 26000014,
+                    "name": "Musketeer",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Tex1C48UTq9FKtAX-3tzG0FJmc9jzncUZG3bb5Vf-Ds.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 26000023,
+                    "name": "Ice Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W3dkw0HTw9n1jB-zbknY2w3wHuyuLxSRIAV5fUT1SEY.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
