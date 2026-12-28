@@ -15,7 +15,7 @@
             "#2L8LLRUYV": "20260418T100346.000Z",
             "#Y8PVULPU0": "20260410T091410.000Z",
             "#9CG2CRRJG": "20260510T191323.000Z",
-            "#PPR2QQC0U": "20261228T081032.944Z",
+            "#PPR2QQC0U": "20261228T081359.605Z",
             "#QULCQGGG": "20261129T130441.000Z",
             "#JRGC9RRQG": "20261228T014922.112Z",
             "#QVQGCV8Y9": "20261227T171436.878Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20261227T113352.677Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261228T071504.939Z",
+            "#2V800VCQ0": "20261228T081513.661Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261227T211009.542Z",
             "#2U09UULRR": "20261228T041711.705Z",
@@ -143,7 +143,7 @@
             "#UCY0RPGV2": "20261026T135508.000Z",
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261213T192556.301Z",
-            "#2YPY28Y2": "20261228T061739.839Z",
+            "#2YPY28Y2": "20261228T081247.837Z",
             "#CUQ2RUYQL": "20261214T100830.240Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261213T184829.465Z",
@@ -2655,7 +2655,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
                 }
             ],
-            "wins": 8,
+            "wins": 9,
             "losses": 6,
             "players": [
                 "Flauschos"
@@ -2664,6 +2664,12 @@
                 "PPR2QQC0U"
             ],
             "recent_matches": [
+                {
+                    "time": "20261228T081359.605Z",
+                    "result": "win",
+                    "player": "Flauschos",
+                    "tag": "PPR2QQC0U"
+                },
                 {
                     "time": "20261225T213829.515Z",
                     "result": "win",
@@ -6447,7 +6453,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/yHGpoEnmUWPGV_hBbhn-Kk-Bs838OjGzWzJJlQpQKQA.png"
                 }
             ],
-            "wins": 7,
+            "wins": 6,
             "losses": 6,
             "players": [
                 "Desteoyer"
@@ -6524,12 +6530,6 @@
                 },
                 {
                     "time": "20261128T112442.000Z",
-                    "result": "win",
-                    "player": "Desteoyer",
-                    "tag": "2V800VCQ0"
-                },
-                {
-                    "time": "20261128T081804.000Z",
                     "result": "win",
                     "player": "Desteoyer",
                     "tag": "2V800VCQ0"
@@ -771023,6 +771023,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000000-26000001-26000007-26000041-26000049-26000059-26000069-28000008": {
+            "cards": [
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000069,
+                    "name": "Skeleton King",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dCd69_wN9f8DxwuqOGtR4QgWhHIPIaTNxZ1e23RzAAc.png"
+                },
+                {
+                    "id": 26000001,
+                    "name": "Archers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W4Hmp8MTSdXANN8KdblbtHwtsbt0o749BbxNqmJYfA8.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 28000008,
+                    "name": "Zap",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/7dxh2-yCBy1x44GrBaL29vjqnEEeJXHEAlsi5g6D1eY.png"
+                },
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000059,
+                    "name": "Royal Hogs",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
