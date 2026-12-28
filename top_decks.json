@@ -4,7 +4,7 @@
             "#22Q920RLR": "20261226T183338.813Z",
             "#L8PV090J": "20261227T193547.417Z",
             "#22CQPRR0J": "20260430T153050.000Z",
-            "#2QRVR9L8": "20261228T090517.054Z",
+            "#2QRVR9L8": "20261228T093044.434Z",
             "#ULYJ2CQP": "20261228T092044.705Z",
             "#UJ2P9UYUV": "20261228T065231.852Z",
             "#P0JYR9YUY": "20261228T073912.699Z",
@@ -38,7 +38,7 @@
             "#8P0J8P0L": "20261227T114251.223Z",
             "#Y882QLJQJ": "",
             "#CUJ9PJ2UV": "20261227T131527.323Z",
-            "#2P0U2RLGY": "20261228T092024.698Z",
+            "#2P0U2RLGY": "20261228T092259.934Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20261228T064259.636Z",
             "#RG02LG88": "20260405T075546.000Z",
@@ -115,7 +115,7 @@
             "#V8VGG0LUG": "20260803T085547.000Z",
             "#2V2QYJGCG": "20260804T011752.000Z",
             "#UQV90UP09": "20260810T190628.000Z",
-            "#JV80YYJRJ": "20261228T090043.664Z",
+            "#JV80YYJRJ": "20261228T093025.639Z",
             "#VP8P9UG8V": "20260817T002911.000Z",
             "#G9QR0YVU": "20260908T165202.000Z",
             "#200PGVGQ9U": "20260811T201941.000Z",
@@ -2296,7 +2296,7 @@
                 }
             ],
             "wins": 1,
-            "losses": 2,
+            "losses": 1,
             "players": [
                 "Citykingalex"
             ],
@@ -2313,12 +2313,6 @@
                 {
                     "time": "20261128T142453.000Z",
                     "result": "win",
-                    "player": "Citykingalex",
-                    "tag": "QULCQGGG"
-                },
-                {
-                    "time": "20261128T092833.000Z",
-                    "result": "loss",
                     "player": "Citykingalex",
                     "tag": "QULCQGGG"
                 }
@@ -7763,7 +7757,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/QJB-QK1QJHdw4hjpAwVSyZBozc2ZWAR9pQ-SMUyKaT0.png"
                 }
             ],
-            "wins": 7,
+            "wins": 8,
             "losses": 5,
             "players": [
                 "mauza"
@@ -7772,6 +7766,12 @@
                 "2P0U2RLGY"
             ],
             "recent_matches": [
+                {
+                    "time": "20261228T092259.934Z",
+                    "result": "win",
+                    "player": "mauza",
+                    "tag": "2P0U2RLGY"
+                },
                 {
                     "time": "20261220T205911.110Z",
                     "result": "win",
@@ -771097,6 +771097,52 @@
                     "id": 28000012,
                     "name": "Tornado",
                     "icon": "https://api-assets.clashroyale.com/cards/300/QJB-QK1QJHdw4hjpAwVSyZBozc2ZWAR9pQ-SMUyKaT0.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
+        },
+        "26000007-26000009-26000042-26000058-26000059-26000067-26000085-28000004": {
+            "cards": [
+                {
+                    "id": 28000004,
+                    "name": "Goblin Barrel",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/CoZdp5PpsTH858l212lAMeJxVJ0zxv9V-f5xC8Bvj5g.png"
+                },
+                {
+                    "id": 26000058,
+                    "name": "Wall Breakers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/_xPphEfC8eEwFNrfU3cMQG9-f5JaLQ31ARCA7l3XtW4.png"
+                },
+                {
+                    "id": 26000059,
+                    "name": "Royal Hogs",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000009,
+                    "name": "Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/npdmCnET7jmVjJvjJQkFnNSNnDxYHDBigbvIAloFMds.png"
+                },
+                {
+                    "id": 26000085,
+                    "name": "Electro Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/_uChZkNHAMq6tPb3v6A49xinOe3CnhjstOhG6OZbPYc.png"
+                },
+                {
+                    "id": 26000067,
+                    "name": "Elixir Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/puhMsZjCIqy21HW3hYxjrk_xt8NIPyFqjRy-BeLKZwo.png"
+                },
+                {
+                    "id": 26000042,
+                    "name": "Electro Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/RsFaHgB3w6vXsTjXdPr3x8l_GbV9TbOUCvIx07prbrQ.png"
                 }
             ],
             "seen": 1,
