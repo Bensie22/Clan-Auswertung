@@ -21,7 +21,7 @@
             "#QVQGCV8Y9": "20261228T135605.532Z",
             "#Q8L0RJ8Y8": "20261228T095016.767Z",
             "#P2GUCG2Y": "20260607T121252.000Z",
-            "#2CPRGY8G": "20261228T120605.517Z",
+            "#2CPRGY8G": "20261228T143002.242Z",
             "#LLQQJCLC": "20261227T191135.512Z",
             "#2VJR80RL": "20261227T204303.096Z",
             "#R0LGYVLP": "20260320T165616.000Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20261227T113352.677Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261228T142038.300Z",
+            "#2V800VCQ0": "20261228T143015.662Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261227T211009.542Z",
             "#2U09UULRR": "20261228T041711.705Z",
@@ -43,7 +43,7 @@
             "#RLJPJL8C2": "20261228T064259.636Z",
             "#RG02LG88": "20260405T075546.000Z",
             "#29L2P9YJ": "20260331T230948.000Z",
-            "#UUPCULU9V": "20261226T204557.782Z",
+            "#UUPCULU9V": "20261228T142858.713Z",
             "#202VP2QL9P": "20260724T185949.000Z",
             "#LVUGLUCP9": "20261227T200046.420Z",
             "#20QGJVPG8Q": "20260712T214357.000Z",
@@ -161,7 +161,7 @@
             "#J0RVGYVV": "20261228T135600.541Z",
             "#RLLLRR0YY": "20261227T051959.343Z",
             "#2UCJ9JCUV": "20261228T112420.925Z",
-            "#8L92LPRLG": "20261228T141750.683Z"
+            "#8L92LPRLG": "20261228T143009.086Z"
         }
     },
     "decks": {
@@ -2284,7 +2284,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/X0dTFs7OGUavreDEzOtYd_YNZ8Zly6qgAE-dd-bNfWU.png"
                 }
             ],
-            "wins": 1,
+            "wins": 0,
             "losses": 1,
             "players": [
                 "Citykingalex"
@@ -2296,12 +2296,6 @@
                 {
                     "time": "20261129T124556.000Z",
                     "result": "loss",
-                    "player": "Citykingalex",
-                    "tag": "QULCQGGG"
-                },
-                {
-                    "time": "20261128T142453.000Z",
-                    "result": "win",
                     "player": "Citykingalex",
                     "tag": "QULCQGGG"
                 }
@@ -3922,7 +3916,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
                 }
             ],
-            "wins": 15,
+            "wins": 16,
             "losses": 10,
             "players": [
                 "OmniOni"
@@ -3931,6 +3925,12 @@
                 "UUPCULU9V"
             ],
             "recent_matches": [
+                {
+                    "time": "20261228T142858.713Z",
+                    "result": "win",
+                    "player": "OmniOni",
+                    "tag": "UUPCULU9V"
+                },
                 {
                     "time": "20261226T203614.045Z",
                     "result": "loss",
@@ -771606,6 +771606,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000001-26000005-26000014-26000034-26000059-26000067-26000103-28000009": {
+            "cards": [
+                {
+                    "id": 26000014,
+                    "name": "Musketeer",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Tex1C48UTq9FKtAX-3tzG0FJmc9jzncUZG3bb5Vf-Ds.png"
+                },
+                {
+                    "id": 26000103,
+                    "name": "Boss Bandit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/nuceG9o7rAyvyc7D3sp2QSiRYtSOEgraq0NJkDf729s.png"
+                },
+                {
+                    "id": 26000034,
+                    "name": "Bowler",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/SU4qFXmbQXWjvASxVI6z9IJuTYolx4A0MKK90sTIE88.png"
+                },
+                {
+                    "id": 26000001,
+                    "name": "Archers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W4Hmp8MTSdXANN8KdblbtHwtsbt0o749BbxNqmJYfA8.png"
+                },
+                {
+                    "id": 26000005,
+                    "name": "Minions",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/yHGpoEnmUWPGV_hBbhn-Kk-Bs838OjGzWzJJlQpQKQA.png"
+                },
+                {
+                    "id": 26000067,
+                    "name": "Elixir Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/puhMsZjCIqy21HW3hYxjrk_xt8NIPyFqjRy-BeLKZwo.png"
+                },
+                {
+                    "id": 26000059,
+                    "name": "Royal Hogs",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
+                },
+                {
+                    "id": 28000009,
+                    "name": "Poison",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/98HDkG2189yOULcVG9jz2QbJKtfuhH21DIrIjkOjxI8.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
