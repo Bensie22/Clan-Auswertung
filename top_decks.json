@@ -2,11 +2,11 @@
     "_metadata": {
         "last_battles": {
             "#22Q920RLR": "20261230T122822.393Z",
-            "#L8PV090J": "20261230T084942.041Z",
+            "#L8PV090J": "20261230T143001.951Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261230T071404.223Z",
             "#ULYJ2CQP": "20261230T081739.122Z",
-            "#UJ2P9UYUV": "20261228T185714.567Z",
+            "#UJ2P9UYUV": "20261230T142902.317Z",
             "#P0JYR9YUY": "20261230T123841.336Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261230T062652.986Z",
@@ -35,7 +35,7 @@
             "#2U09UULRR": "20261230T111219.491Z",
             "#YJ0LUU0JJ": "20260506T153037.000Z",
             "#8QYYL8LCQ": "20261230T013736.316Z",
-            "#8P0J8P0L": "20261229T210406.240Z",
+            "#8P0J8P0L": "20261230T143035.328Z",
             "#Y882QLJQJ": "",
             "#CUJ9PJ2UV": "20261227T131527.323Z",
             "#2P0U2RLGY": "20261228T092259.934Z",
@@ -84,7 +84,7 @@
             "#VP82QGC8Y": "20261229T224419.954Z",
             "#GLGY98U08": "20260712T133249.000Z",
             "#GRGCY0R8": "20261230T094313.124Z",
-            "#P2YQ2QQUV": "20261230T141854.741Z",
+            "#P2YQ2QQUV": "20261230T143121.941Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
             "#JQ08UR882": "20260619T100820.000Z",
@@ -10225,7 +10225,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/LPg7AGjGI3_xmi7gLLgGC50yKM1jJ2teWkZfoHJcIZo.png"
                 }
             ],
-            "wins": 2,
+            "wins": 3,
             "losses": 2,
             "players": [
                 "rote sonne"
@@ -10234,6 +10234,12 @@
                 "L8PV090J"
             ],
             "recent_matches": [
+                {
+                    "time": "20261230T143001.951Z",
+                    "result": "win",
+                    "player": "rote sonne",
+                    "tag": "L8PV090J"
+                },
                 {
                     "time": "20261229T150639.094Z",
                     "result": "loss",
@@ -772179,6 +772185,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000047-26000052-26000057-26000059-26000084-27000012-28000000-28000018": {
+            "cards": [
+                {
+                    "id": 26000059,
+                    "name": "Royal Hogs",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/ASSQJG_MoVq9e81HZzo4bynMnyLNpNJMfSLb3hqydOw.png"
+                },
+                {
+                    "id": 26000047,
+                    "name": "Royal Recruits",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jcNyYGUiXXNz3kuz8NBkHNKNREQKraXlb_Ts7rhCIdM.png"
+                },
+                {
+                    "id": 26000057,
+                    "name": "Flying Machine",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/hzKNE3QwFcrSrDDRuVW3QY_OnrDPijSiIp-PsWgFevE.png"
+                },
+                {
+                    "id": 26000052,
+                    "name": "Zappies",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/QZfHRpLRmutZbCr5fpLnTpIp89vLI6NrAwzGZ8tHEc4.png"
+                },
+                {
+                    "id": 26000084,
+                    "name": "Electro Spirit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/WKd4-IAFsgPpMo7dDi9sujmYjRhOMEWiE07OUJpvD9g.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 27000012,
+                    "name": "Goblin Cage",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/vD24bBgK4rSq7wx5QEbuqChtPMRFviL_ep76GwQw1yA.png"
+                },
+                {
+                    "id": 28000018,
+                    "name": "Royal Delivery",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/LPg7AGjGI3_xmi7gLLgGC50yKM1jJ2teWkZfoHJcIZo.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
