@@ -2,11 +2,11 @@
     "_metadata": {
         "last_battles": {
             "#22Q920RLR": "20261230T122822.393Z",
-            "#L8PV090J": "20261230T143001.951Z",
+            "#L8PV090J": "20261230T143804.474Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261230T071404.223Z",
             "#ULYJ2CQP": "20261230T081739.122Z",
-            "#UJ2P9UYUV": "20261230T142902.317Z",
+            "#UJ2P9UYUV": "20261230T143237.795Z",
             "#P0JYR9YUY": "20261230T123841.336Z",
             "#R22R8GYG": "20260512T134220.000Z",
             "#YQ82VR9JQ": "20261230T062652.986Z",
@@ -35,7 +35,7 @@
             "#2U09UULRR": "20261230T111219.491Z",
             "#YJ0LUU0JJ": "20260506T153037.000Z",
             "#8QYYL8LCQ": "20261230T013736.316Z",
-            "#8P0J8P0L": "20261230T143035.328Z",
+            "#8P0J8P0L": "20261230T143847.786Z",
             "#Y882QLJQJ": "",
             "#CUJ9PJ2UV": "20261227T131527.323Z",
             "#2P0U2RLGY": "20261228T092259.934Z",
@@ -84,7 +84,7 @@
             "#VP82QGC8Y": "20261229T224419.954Z",
             "#GLGY98U08": "20260712T133249.000Z",
             "#GRGCY0R8": "20261230T094313.124Z",
-            "#P2YQ2QQUV": "20261230T143121.941Z",
+            "#P2YQ2QQUV": "20261230T143914.451Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
             "#JQ08UR882": "20260619T100820.000Z",
@@ -3689,7 +3689,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
                 }
             ],
-            "wins": 14,
+            "wins": 13,
             "losses": 11,
             "players": [
                 "OmniOni"
@@ -3839,12 +3839,6 @@
                 {
                     "time": "20261201T151914.826Z",
                     "result": "loss",
-                    "player": "OmniOni",
-                    "tag": "UUPCULU9V"
-                },
-                {
-                    "time": "20261130T143506.000Z",
-                    "result": "win",
                     "player": "OmniOni",
                     "tag": "UUPCULU9V"
                 }
@@ -10310,7 +10304,7 @@
                 }
             ],
             "wins": 4,
-            "losses": 2,
+            "losses": 3,
             "players": [
                 "rote sonne"
             ],
@@ -10318,6 +10312,12 @@
                 "L8PV090J"
             ],
             "recent_matches": [
+                {
+                    "time": "20261230T143417.112Z",
+                    "result": "loss",
+                    "player": "rote sonne",
+                    "tag": "L8PV090J"
+                },
                 {
                     "time": "20261229T151158.331Z",
                     "result": "loss",
@@ -772231,6 +772231,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000000-26000004-26000006-26000007-26000011-26000026-26000037-26000045": {
+            "cards": [
+                {
+                    "id": 26000011,
+                    "name": "Valkyrie",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/0lIoYf3Y_plFTzo95zZL93JVxpfb3MMgFDDhgSDGU9A.png"
+                },
+                {
+                    "id": 26000006,
+                    "name": "Balloon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/qBipxLo-3hhCnPrApp2Nn3b2NgrSrvwzWytvREev0CY.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000037,
+                    "name": "Inferno Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/y5HDbKtTbWG6En6TGWU0xoVIGs1-iQpIP4HC-VM7u8A.png"
+                },
+                {
+                    "id": 26000026,
+                    "name": "Princess",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bAwMcqp9EKVIKH3ZLm_m0MqZFSG72zG-vKxpx8aKoVs.png"
+                },
+                {
+                    "id": 26000045,
+                    "name": "Executioner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/9XL5BP2mqzV8kza6KF8rOxrpCZTyuGLp2l413DTjEoM.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 26000004,
+                    "name": "P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/MlArURKhn_zWAZY-Xj1qIRKLVKquarG25BXDjUQajNs.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
