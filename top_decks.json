@@ -161,7 +161,7 @@
             "#J0RVGYVV": "20261230T123052.716Z",
             "#RLLLRR0YY": "20261229T043830.945Z",
             "#2UCJ9JCUV": "20261230T012937.908Z",
-            "#8L92LPRLG": "20261230T131606.179Z",
+            "#8L92LPRLG": "20261230T132252.850Z",
             "#ULPL9GUCR": "20261230T005539.193Z"
         }
     },
@@ -11042,7 +11042,7 @@
                 }
             ],
             "wins": 1,
-            "losses": 0,
+            "losses": 1,
             "players": [
                 "ReaZZoR"
             ],
@@ -11050,6 +11050,12 @@
                 "8L92LPRLG"
             ],
             "recent_matches": [
+                {
+                    "time": "20261230T132252.850Z",
+                    "result": "loss",
+                    "player": "ReaZZoR",
+                    "tag": "8L92LPRLG"
+                },
                 {
                     "time": "20261229T102552.736Z",
                     "result": "win",
@@ -772081,6 +772087,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000049-26000063-26000064-26000067-26000068-26000095-27000000-28000001": {
+            "cards": [
+                {
+                    "id": 26000063,
+                    "name": "Electro Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/tN9h6lnMNPCNsx0LMFmvpHgznbDZ1fBRkx-C7UfNmfY.png"
+                },
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000064,
+                    "name": "Firecracker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
+                },
+                {
+                    "id": 26000068,
+                    "name": "Battle Healer",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/KdwXcoigS2Kg-cgA7BJJIANbUJG6SNgjetRQ-MegZ08.png"
+                },
+                {
+                    "id": 26000067,
+                    "name": "Elixir Golem",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/puhMsZjCIqy21HW3hYxjrk_xt8NIPyFqjRy-BeLKZwo.png"
+                },
+                {
+                    "id": 27000000,
+                    "name": "Cannon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/nZK1y-beLxO5vnlyUhK6-2zH2NzXJwqykcosqQ1cmZ8.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                },
+                {
+                    "id": 26000095,
+                    "name": "Goblin Demolisher",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/KVVOgdn40xasFLYuQv8Go_U_LCV7wSG9q9eE1H7f3Qk.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
