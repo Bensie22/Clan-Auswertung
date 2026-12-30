@@ -34,7 +34,7 @@
             "#JUUR8UGL8": "20261227T211009.542Z",
             "#2U09UULRR": "20261229T041811.253Z",
             "#YJ0LUU0JJ": "20260506T153037.000Z",
-            "#8QYYL8LCQ": "20261229T222958.329Z",
+            "#8QYYL8LCQ": "20261230T013018.426Z",
             "#8P0J8P0L": "20261229T210406.240Z",
             "#Y882QLJQJ": "",
             "#CUJ9PJ2UV": "20261227T131527.323Z",
@@ -79,7 +79,7 @@
             "#GC2VQJVQR": "20260518T075040.000Z",
             "#UP0G0P09L": "20260517T192640.000Z",
             "#YPURGGJQ": "20260528T170655.000Z",
-            "#YUQVVVLQ": "20261229T222018.701Z",
+            "#YUQVVVLQ": "20261230T012842.371Z",
             "#JVRRPYQ9Q": "20260520T044915.000Z",
             "#VP82QGC8Y": "20261229T224419.954Z",
             "#GLGY98U08": "20260712T133249.000Z",
@@ -160,7 +160,7 @@
             "#GRGGJJ0VU": "20261229T154323.870Z",
             "#J0RVGYVV": "20261229T194707.532Z",
             "#RLLLRR0YY": "20261229T043830.945Z",
-            "#2UCJ9JCUV": "20261229T001055.346Z",
+            "#2UCJ9JCUV": "20261230T012937.908Z",
             "#8L92LPRLG": "20261229T194505.400Z",
             "#ULPL9GUCR": "20261230T005539.193Z"
         }
@@ -8396,7 +8396,7 @@
                 }
             ],
             "wins": 9,
-            "losses": 6,
+            "losses": 7,
             "players": [
                 "April#"
             ],
@@ -8404,6 +8404,12 @@
                 "YUQVVVLQ"
             ],
             "recent_matches": [
+                {
+                    "time": "20261230T012842.371Z",
+                    "result": "loss",
+                    "player": "April#",
+                    "tag": "YUQVVVLQ"
+                },
                 {
                     "time": "20261227T213314.633Z",
                     "result": "loss",
@@ -771831,6 +771837,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000000-26000013-26000015-26000072-26000085-27000010-27000013-28000000": {
+            "cards": [
+                {
+                    "id": 27000013,
+                    "name": "Goblin Drill",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/eN2TKUYbih-26yBi0xy5LVFOA0zDftgDqxxnVfdIg1o.png"
+                },
+                {
+                    "id": 26000072,
+                    "name": "Archer Queen",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/p7OQmOAFTery7zCzlpDdm-LOD1kINTm42AwIHchZfWk.png"
+                },
+                {
+                    "id": 26000085,
+                    "name": "Electro Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/_uChZkNHAMq6tPb3v6A49xinOe3CnhjstOhG6OZbPYc.png"
+                },
+                {
+                    "id": 26000013,
+                    "name": "Bomber",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 26000015,
+                    "name": "Baby Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cjC9n4AvEZJ3urkVh-rwBkJ-aRSsydIMqSAV48hAih0.png"
+                },
+                {
+                    "id": 27000010,
+                    "name": "Furnace",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/iqbDiG7yYRIzvCPXdt9zPb3IvMt7F7Gi4wIPnh2x4aI.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
