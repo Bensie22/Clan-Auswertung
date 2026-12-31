@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20261231T152249.290Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261231T142824.850Z",
+            "#2V800VCQ0": "20261231T160804.688Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261231T131726.649Z",
             "#2U09UULRR": "20261231T054410.843Z",
@@ -84,7 +84,7 @@
             "#VP82QGC8Y": "20261230T222716.252Z",
             "#GLGY98U08": "20260712T133249.000Z",
             "#GRGCY0R8": "20261231T155617.237Z",
-            "#P2YQ2QQUV": "20261231T143153.274Z",
+            "#P2YQ2QQUV": "20261231T160730.476Z",
             "#JG8Q0GPU9": "20260713T010600.000Z",
             "#9QV99QVCV": "20260701T045607.000Z",
             "#JQ08UR882": "20260619T100820.000Z",
@@ -143,7 +143,7 @@
             "#UCY0RPGV2": "20261026T135508.000Z",
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261213T192556.301Z",
-            "#2YPY28Y2": "20261231T155948.753Z",
+            "#2YPY28Y2": "20261231T160256.059Z",
             "#CUQ2RUYQL": "20261214T100830.240Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261213T184829.465Z",
@@ -10453,7 +10453,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/npdmCnET7jmVjJvjJQkFnNSNnDxYHDBigbvIAloFMds.png"
                 }
             ],
-            "wins": 2,
+            "wins": 3,
             "losses": 3,
             "players": [
                 "Hocho2000"
@@ -10462,6 +10462,12 @@
                 "2YPY28Y2"
             ],
             "recent_matches": [
+                {
+                    "time": "20261231T160256.059Z",
+                    "result": "win",
+                    "player": "Hocho2000",
+                    "tag": "2YPY28Y2"
+                },
                 {
                     "time": "20261227T095024.535Z",
                     "result": "loss",
@@ -774973,6 +774979,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000000-26000004-26000007-26000013-26000016-26000017-26000041-28000001": {
+            "cards": [
+                {
+                    "id": 26000017,
+                    "name": "Wizard",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Mej7vnv4H_3p_8qPs_N6_GKahy6HDr7pU7i9eTHS84U.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 26000013,
+                    "name": "Bomber",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                },
+                {
+                    "id": 26000004,
+                    "name": "P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/MlArURKhn_zWAZY-Xj1qIRKLVKquarG25BXDjUQajNs.png"
+                },
+                {
+                    "id": 26000007,
+                    "name": "Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/cfwk1vzehVyHC-uloEIH6NOI0hOdofCutR5PyhIgO6w.png"
+                },
+                {
+                    "id": 26000016,
+                    "name": "Prince",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/3JntJV62aY0G1Qh6LIs-ek-0ayeYFY3VItpG7cb9I60.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
