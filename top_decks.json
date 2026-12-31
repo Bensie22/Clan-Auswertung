@@ -2,7 +2,7 @@
     "_metadata": {
         "last_battles": {
             "#22Q920RLR": "20261230T193318.381Z",
-            "#L8PV090J": "20261230T203625.017Z",
+            "#L8PV090J": "20261231T081017.252Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20261230T193058.349Z",
             "#ULYJ2CQP": "20261230T081739.122Z",
@@ -29,7 +29,7 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20261230T172950.482Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20261230T181108.619Z",
+            "#2V800VCQ0": "20261231T080147.192Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20261230T074511.068Z",
             "#2U09UULRR": "20261231T054410.843Z",
@@ -52,7 +52,7 @@
             "#Q2GRGLQR": "20261229T063339.549Z",
             "#J9RQPGLVP": "20260713T204019.000Z",
             "#8GYCJY0U": "20260413T131504.000Z",
-            "#9VLRQ9GR9": "20261231T073749.126Z",
+            "#9VLRQ9GR9": "20261231T080846.333Z",
             "#29RLRYLQL": "20260420T155237.000Z",
             "#QGGU22L9": "20260420T144732.000Z",
             "#2RQU00RLR": "20260421T120601.000Z",
@@ -157,7 +157,7 @@
             "#P2CR2JPJV": "20261220T142758.867Z",
             "#VC980GG9V": "20261230T223646.868Z",
             "#99UQYLCJ": "20261229T005428.378Z",
-            "#GRGGJJ0VU": "20261231T075018.094Z",
+            "#GRGGJJ0VU": "20261231T080550.265Z",
             "#J0RVGYVV": "20261230T225159.741Z",
             "#RLLLRR0YY": "20261230T190038.946Z",
             "#2UCJ9JCUV": "20261231T040127.248Z",
@@ -1955,7 +1955,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/Ubu0oUl8tZkusnkZf8Xv9Vno5IO29Y-jbZ4fhoNJ5oc.png"
                 }
             ],
-            "wins": 12,
+            "wins": 13,
             "losses": 13,
             "players": [
                 "Desteoyer"
@@ -1964,6 +1964,12 @@
                 "2V800VCQ0"
             ],
             "recent_matches": [
+                {
+                    "time": "20261231T080147.192Z",
+                    "result": "win",
+                    "player": "Desteoyer",
+                    "tag": "2V800VCQ0"
+                },
                 {
                     "time": "20261228T132435.775Z",
                     "result": "win",
@@ -772725,6 +772731,52 @@
             ],
             "seen": 1,
             "losses": 1
+        },
+        "26000018-26000024-26000026-26000032-26000041-26000072-27000006-28000011": {
+            "cards": [
+                {
+                    "id": 26000024,
+                    "name": "Royal Giant",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/mnlRaNtmfpQx2e6mp70sLd0ND-pKPF70Cf87_agEKg4.png"
+                },
+                {
+                    "id": 26000018,
+                    "name": "Mini P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Fmltc4j3Ve9vO_xhHHPEO3PRP3SmU2oKp2zkZQHRZT4.png"
+                },
+                {
+                    "id": 26000072,
+                    "name": "Archer Queen",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/p7OQmOAFTery7zCzlpDdm-LOD1kINTm42AwIHchZfWk.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 28000011,
+                    "name": "The Log",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/_iDwuDLexHPFZ_x4_a0eP-rxCS6vwWgTs6DLauwwoaY.png"
+                },
+                {
+                    "id": 26000041,
+                    "name": "Goblin Gang",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/NHflxzVAQT4oAz7eDfdueqpictb5vrWezn1nuqFhE4w.png"
+                },
+                {
+                    "id": 26000032,
+                    "name": "Miner",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Y4yWvdwBCg2FpAZgs8T09Gy34WOwpLZW-ttL52Ae8NE.png"
+                },
+                {
+                    "id": 26000026,
+                    "name": "Princess",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bAwMcqp9EKVIKH3ZLm_m0MqZFSG72zG-vKxpx8aKoVs.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
         }
     }
 }
