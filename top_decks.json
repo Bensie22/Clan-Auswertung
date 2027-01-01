@@ -1,7 +1,7 @@
 {
     "_metadata": {
         "last_battles": {
-            "#22Q920RLR": "20270101T134010.895Z",
+            "#22Q920RLR": "20270101T195556.547Z",
             "#L8PV090J": "20270101T185212.584Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20270101T154548.059Z",
@@ -37,7 +37,7 @@
             "#8QYYL8LCQ": "20270101T024614.725Z",
             "#8P0J8P0L": "20270101T144605.020Z",
             "#Y882QLJQJ": "",
-            "#CUJ9PJ2UV": "20270101T183323.614Z",
+            "#CUJ9PJ2UV": "20270101T195528.712Z",
             "#2P0U2RLGY": "20261231T214824.608Z",
             "#8P89UPQ0": "",
             "#RLJPJL8C2": "20270101T144852.350Z",
@@ -128,7 +128,7 @@
             "#JJVYUP8C": "20260919T184831.000Z",
             "#CCPC2Q9GU": "20260927T092950.000Z",
             "#G8L2Q900": "20261221T082350.739Z",
-            "#88QGQUUY": "20270101T021715.046Z",
+            "#88QGQUUY": "20270101T195313.020Z",
             "#UJCPPUJLJ": "20261118T072016.000Z",
             "#98QP8YG2G": "20261004T195105.000Z",
             "#QVRCRP0LY": "20261002T204613.000Z",
@@ -5232,7 +5232,7 @@
                 }
             ],
             "wins": 2,
-            "losses": 4,
+            "losses": 5,
             "players": [
                 "LazyFrog"
             ],
@@ -5240,6 +5240,12 @@
                 "22Q920RLR"
             ],
             "recent_matches": [
+                {
+                    "time": "20270101T195112.006Z",
+                    "result": "loss",
+                    "player": "LazyFrog",
+                    "tag": "22Q920RLR"
+                },
                 {
                     "time": "20261224T140642.365Z",
                     "result": "win",
@@ -779217,6 +779223,52 @@
                     "id": 26000062,
                     "name": "Magic Archer",
                     "icon": "https://api-assets.clashroyale.com/cards/300/Avli3W7BxU9HQ2SoLiXnBgGx25FoNXUSFm7OcAk68ek.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
+        },
+        "26000004-26000006-26000016-26000063-26000064-27000003-28000000-28000002": {
+            "cards": [
+                {
+                    "id": 26000063,
+                    "name": "Electro Dragon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/tN9h6lnMNPCNsx0LMFmvpHgznbDZ1fBRkx-C7UfNmfY.png"
+                },
+                {
+                    "id": 26000006,
+                    "name": "Balloon",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/qBipxLo-3hhCnPrApp2Nn3b2NgrSrvwzWytvREev0CY.png"
+                },
+                {
+                    "id": 26000064,
+                    "name": "Firecracker",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/c1rL3LO1U2D9-TkeFfAC18gP3AO8ztSwrcHMZplwL2Q.png"
+                },
+                {
+                    "id": 28000000,
+                    "name": "Fireball",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/lZD9MILQv7O-P3XBr_xOLS5idwuz3_7Ws9G60U36yhc.png"
+                },
+                {
+                    "id": 26000004,
+                    "name": "P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/MlArURKhn_zWAZY-Xj1qIRKLVKquarG25BXDjUQajNs.png"
+                },
+                {
+                    "id": 28000002,
+                    "name": "Rage",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/bGP21OOmcpHMJ5ZA79bHVV2D-NzPtDkvBskCNJb7pg0.png"
+                },
+                {
+                    "id": 27000003,
+                    "name": "Inferno Tower",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/GSHY_wrooMMLET6bG_WJB8redtwx66c4i80ipi4gYOM.png"
+                },
+                {
+                    "id": 26000016,
+                    "name": "Prince",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/3JntJV62aY0G1Qh6LIs-ek-0ayeYFY3VItpG7cb9I60.png"
                 }
             ],
             "seen": 1,
