@@ -4,7 +4,7 @@
             "#22Q920RLR": "20270102T112353.081Z",
             "#L8PV090J": "20270101T185212.584Z",
             "#22CQPRR0J": "20260430T153050.000Z",
-            "#2QRVR9L8": "20270102T081800.315Z",
+            "#2QRVR9L8": "20270102T113232.201Z",
             "#ULYJ2CQP": "20270102T111007.533Z",
             "#UJ2P9UYUV": "20261231T055345.703Z",
             "#P0JYR9YUY": "20270102T080127.641Z",
@@ -29,13 +29,13 @@
             "#2CJYG9UG": "20261214T081341.138Z",
             "#2PUQYJC02": "20270102T101443.480Z",
             "#YQVQYUYRV": "20260525T095543.000Z",
-            "#2V800VCQ0": "20270102T092734.693Z",
+            "#2V800VCQ0": "20270102T113923.879Z",
             "#2UQUPYQCJ": "20260810T113227.000Z",
             "#JUUR8UGL8": "20270101T112758.289Z",
             "#2U09UULRR": "20270102T112414.043Z",
             "#YJ0LUU0JJ": "20260506T153037.000Z",
             "#8QYYL8LCQ": "20270102T032035.302Z",
-            "#8P0J8P0L": "20270101T144605.020Z",
+            "#8P0J8P0L": "20270102T113920.367Z",
             "#Y882QLJQJ": "",
             "#CUJ9PJ2UV": "20270101T195528.712Z",
             "#2P0U2RLGY": "20270101T204834.983Z",
@@ -2016,7 +2016,7 @@
                 }
             ],
             "wins": 11,
-            "losses": 15,
+            "losses": 16,
             "players": [
                 "Desteoyer"
             ],
@@ -2024,6 +2024,12 @@
                 "2V800VCQ0"
             ],
             "recent_matches": [
+                {
+                    "time": "20270102T113923.879Z",
+                    "result": "loss",
+                    "player": "Desteoyer",
+                    "tag": "2V800VCQ0"
+                },
                 {
                     "time": "20270101T104709.303Z",
                     "result": "loss",
@@ -3089,7 +3095,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/BmpK3bqEAviflqHCdxxnfm-_l3pRPJw3qxHkwS55nCY.png"
                 }
             ],
-            "wins": 9,
+            "wins": 8,
             "losses": 4,
             "players": [
                 "seroo"
@@ -3166,12 +3172,6 @@
                 },
                 {
                     "time": "20261204T102508.242Z",
-                    "result": "win",
-                    "player": "seroo",
-                    "tag": "JRGC9RRQG"
-                },
-                {
-                    "time": "20261203T113321.568Z",
                     "result": "win",
                     "player": "seroo",
                     "tag": "JRGC9RRQG"
@@ -7874,7 +7874,7 @@
                 }
             ],
             "wins": 3,
-            "losses": 11,
+            "losses": 10,
             "players": [
                 "seroo"
             ],
@@ -7956,12 +7956,6 @@
                 },
                 {
                     "time": "20261204T103240.523Z",
-                    "result": "loss",
-                    "player": "seroo",
-                    "tag": "JRGC9RRQG"
-                },
-                {
-                    "time": "20261203T113857.583Z",
                     "result": "loss",
                     "player": "seroo",
                     "tag": "JRGC9RRQG"
@@ -780897,6 +780891,52 @@
             ],
             "seen": 1,
             "losses": 0
+        },
+        "26000000-26000001-26000013-26000014-26000018-26000025-26000036-28000001": {
+            "cards": [
+                {
+                    "id": 26000036,
+                    "name": "Battle Ram",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/dyc50V2cplKi4H7pq1B3I36pl_sEH5DQrNHboS_dbbM.png"
+                },
+                {
+                    "id": 26000018,
+                    "name": "Mini P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Fmltc4j3Ve9vO_xhHHPEO3PRP3SmU2oKp2zkZQHRZT4.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 26000025,
+                    "name": "Guards",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/1ArKfLJxYo6_NU_S9cAeIrfbXqWH0oULVJXedxBXQlU.png"
+                },
+                {
+                    "id": 26000013,
+                    "name": "Bomber",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/12n1CesxKIcqVYntjxcF36EFA-ONw7Z-DoL0_rQrbdo.png"
+                },
+                {
+                    "id": 26000001,
+                    "name": "Archers",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/W4Hmp8MTSdXANN8KdblbtHwtsbt0o749BbxNqmJYfA8.png"
+                },
+                {
+                    "id": 26000014,
+                    "name": "Musketeer",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Tex1C48UTq9FKtAX-3tzG0FJmc9jzncUZG3bb5Vf-Ds.png"
+                },
+                {
+                    "id": 28000001,
+                    "name": "Arrows",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/Flsoci-Y6y8ZFVi5uRFTmgkPnCmMyMVrU7YmmuPvSBo.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 1
         }
     }
 }
