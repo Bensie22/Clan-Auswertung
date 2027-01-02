@@ -1,7 +1,7 @@
 {
     "_metadata": {
         "last_battles": {
-            "#22Q920RLR": "20270102T115542.404Z",
+            "#22Q920RLR": "20270102T125033.030Z",
             "#L8PV090J": "20270101T185212.584Z",
             "#22CQPRR0J": "20260430T153050.000Z",
             "#2QRVR9L8": "20270102T121715.241Z",
@@ -143,7 +143,7 @@
             "#UCY0RPGV2": "20261026T135508.000Z",
             "#80UYP82PG": "20261026T233457.000Z",
             "#2R9YVUCU8": "20261213T192556.301Z",
-            "#2YPY28Y2": "20270102T124121.368Z",
+            "#2YPY28Y2": "20270102T124433.428Z",
             "#CUQ2RUYQL": "20261214T100830.240Z",
             "#JVGUJ00RP": "20261127T133432.000Z",
             "#V9CJGLYR9": "20261213T184829.465Z",
@@ -158,7 +158,7 @@
             "#VC980GG9V": "20270101T173518.377Z",
             "#99UQYLCJ": "20261229T005428.378Z",
             "#GRGGJJ0VU": "20270102T063742.056Z",
-            "#J0RVGYVV": "20270102T123923.333Z",
+            "#J0RVGYVV": "20270102T125042.031Z",
             "#RLLLRR0YY": "20270101T053219.525Z",
             "#2UCJ9JCUV": "20270101T230812.581Z",
             "#8L92LPRLG": "20270101T175906.175Z",
@@ -1248,7 +1248,7 @@
                 }
             ],
             "wins": 8,
-            "losses": 5,
+            "losses": 4,
             "players": [
                 "Johan"
             ],
@@ -1325,12 +1325,6 @@
                 {
                     "time": "20261210T120907.327Z",
                     "result": "win",
-                    "player": "Johan",
-                    "tag": "UQVCVVVJL"
-                },
-                {
-                    "time": "20261203T124542.537Z",
-                    "result": "loss",
                     "player": "Johan",
                     "tag": "UQVCVVVJL"
                 }
@@ -2015,7 +2009,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/Ubu0oUl8tZkusnkZf8Xv9Vno5IO29Y-jbZ4fhoNJ5oc.png"
                 }
             ],
-            "wins": 11,
+            "wins": 10,
             "losses": 16,
             "players": [
                 "Desteoyer"
@@ -2177,12 +2171,6 @@
                 {
                     "time": "20261204T110624.544Z",
                     "result": "loss",
-                    "player": "Desteoyer",
-                    "tag": "2V800VCQ0"
-                },
-                {
-                    "time": "20261203T124655.193Z",
-                    "result": "win",
                     "player": "Desteoyer",
                     "tag": "2V800VCQ0"
                 }
@@ -10705,7 +10693,7 @@
                     "icon": "https://api-assets.clashroyale.com/cards/300/npdmCnET7jmVjJvjJQkFnNSNnDxYHDBigbvIAloFMds.png"
                 }
             ],
-            "wins": 4,
+            "wins": 5,
             "losses": 3,
             "players": [
                 "Hocho2000"
@@ -10714,6 +10702,12 @@
                 "2YPY28Y2"
             ],
             "recent_matches": [
+                {
+                    "time": "20270102T124433.428Z",
+                    "result": "win",
+                    "player": "Hocho2000",
+                    "tag": "2YPY28Y2"
+                },
                 {
                     "time": "20270101T132646.238Z",
                     "result": "win",
@@ -781497,6 +781491,52 @@
                     "id": 26000096,
                     "name": "Goblin Machine",
                     "icon": "https://api-assets.clashroyale.com/cards/300/-iLlotr6GCFndL_1BSBqWBb6DnsHBhLerd5EblZDNfU.png"
+                }
+            ],
+            "seen": 1,
+            "losses": 0
+        },
+        "26000000-26000004-26000016-26000031-26000049-26000083-27000006-27000008": {
+            "cards": [
+                {
+                    "id": 26000049,
+                    "name": "Bats",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/EnIcvO21hxiNpoI-zO6MDjLmzwPbq8Z4JPo2OKoVUjU.png"
+                },
+                {
+                    "id": 26000000,
+                    "name": "Knight",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/jAj1Q5rclXxU9kVImGqSJxa4wEMfEhvwNQ_4jiGUuqg.png"
+                },
+                {
+                    "id": 27000006,
+                    "name": "Tesla",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/OiwnGrxFMNiHetYEerE-UZt0L_uYNzFY7qV_CA_OxR4.png"
+                },
+                {
+                    "id": 27000008,
+                    "name": "X-Bow",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/zVQ9Hme1hlj9Dc6e1ORl9xWwglcSrP7ejow5mAhLUJc.png"
+                },
+                {
+                    "id": 26000031,
+                    "name": "Fire Spirit",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/16-BqusVvynIgYI8_Jci3LDC-r8AI_xaIYLgXqtlmS8.png"
+                },
+                {
+                    "id": 26000083,
+                    "name": "Mother Witch",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/fO-Xah8XZkYKaSK9SCp3wnzwxtvIhun9NVY-zzte1Ng.png"
+                },
+                {
+                    "id": 26000016,
+                    "name": "Prince",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/3JntJV62aY0G1Qh6LIs-ek-0ayeYFY3VItpG7cb9I60.png"
+                },
+                {
+                    "id": 26000004,
+                    "name": "P.E.K.K.A",
+                    "icon": "https://api-assets.clashroyale.com/cards/300/MlArURKhn_zWAZY-Xj1qIRKLVKquarG25BXDjUQajNs.png"
                 }
             ],
             "seen": 1,
